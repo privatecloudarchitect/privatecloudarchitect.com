@@ -134,6 +134,7 @@ CLAUSES: dict[str, tuple[str, str]] = {
     "7.5": ("GATE-7", "an `input` value without who supplied it"),
     "7.6": ("GATE-7", "a required node of the reference portfolio that no approval covers"),
     "7.7": ("GATE-7", "an approval that names a node no longer present (listed, not refused)"),
+    "7.8": ("GATE-7", "a table's caption labelling its figures one kind while the table holds a figure of another"),
     "8.1": (
         "GATE-8",
         "in a portfolio, an initiative whose planning tier is nearer than the tier of the initiative that establishes "
@@ -2037,6 +2038,18 @@ def gate_7(s: Sources) -> list[Finding]:
                             line=_root_line(page),
                         )
                     )
+    for rel, page in s.views.items():  # a caption says what every figure in its table is (S9)
+        for start, kind, others in miscaptioned(page):
+            out.append(
+                _f(
+                    "7.8",
+                    rel,
+                    (),
+                    f"a table's caption labels its figures {kind} while it holds {', '.join(sorted(others))} ones",
+                    "render the table through render.table(), which captions only a table of one kind",
+                    line=_line_at(page, start),
+                )
+            )
     for rel, page in s.views.items():
         if not re.search(r'<div class="esl" data-source="[^"]+" data-view="[a-z]+"', page):
             out.append(
@@ -2238,6 +2251,33 @@ CHROME = re.compile(r"<(style|script)\b.*?</\1>", re.DOTALL)
 # kind): no reader reads them, so the voice rules do not; `data-label`, which the page shows on a phone, is read
 MACHINE_ATTRS = re.compile(r'\sdata-(?:node|kind|prov|source|view)="[^"]*"')
 FIGURE = re.compile(r"<(figure|svg|img|canvas)\b", re.IGNORECASE)
+# a strategy view's figure: a <figure> that declares a house pattern (figure-patterns.yaml), drawn in the house's HTML
+# form, carrying that pattern's marker where the catalog names one, and holding no svg, img, canvas or figure of its own
+# (the educator review, S10); every other figure stays refused
+PATTERN_FIGURE = re.compile(r'<figure\b[^>]*\bdata-pattern="([^"]*)"[^>]*>(.*?)</figure>', re.DOTALL | re.IGNORECASE)
+
+
+def pattern_figures(content: str, patterns: dict) -> tuple[str, list[tuple[int, str]]]:
+    """The content with each admitted pattern figure blanked, so the figure rule passes it, and (offset, why) for each
+    pattern figure refused, which stays in place and is refused as any figure is."""
+    markers = _site_module("figure_patterns").markers  # the site's own module, as GATE-9 loads it
+    problems: list[tuple[int, str]] = []
+
+    def judge(m: re.Match) -> str:
+        pid, inner = m.group(1), m.group(2)
+        why = None
+        if pid not in patterns:
+            why = f"a figure declares the pattern {pid!r}, which is not in figure-patterns.yaml"
+        elif FIGURE.search(inner):
+            why = f"a {pid!r} figure draws with <{FIGURE.search(inner).group(1)}>; a strategy view draws in HTML"
+        elif markers(patterns[pid]) and not any(k in m.group(0) for k in markers(patterns[pid])):
+            why = f"a {pid!r} figure carries none of {markers(patterns[pid])!r}, the components that pattern is built with"
+        if why:
+            problems.append((m.start(), why))
+            return m.group(0)
+        return " " * len(m.group(0))
+
+    return PATTERN_FIGURE.sub(judge, content), problems
 
 
 def _first_difference(a: str, b: str) -> int:
@@ -2415,6 +2455,19 @@ def gate_9(s: Sources, emitted: dict[str, str] | None = None) -> list[Finding]:
             ),
             content,
         )
+        # a figure that declares a house pattern and is drawn the house's way is admitted (S10); its refusal says why
+        outside, refused = pattern_figures(outside, patterns)
+        for offset, why in refused:
+            out.append(
+                _f(
+                    "9.2",
+                    rel,
+                    (),
+                    why,
+                    "declare a pattern from figure-patterns.yaml and draw it in HTML with that pattern's components",
+                    line=_line_at(page, start + offset),
+                )
+            )
         for m in FIGURE.finditer(outside):
             out.append(
                 _f(
@@ -3464,12 +3517,55 @@ def wrappers(page: str) -> list[tuple[str | None, str, int, int]]:
     return out
 
 
+TABLE = re.compile(r"<table\b[^>]*>.*?</table>", re.DOTALL)
+OWN_CAPTION = re.compile(r"<table\b[^>]*>\s*<caption\b[^>]*>(.*?)</caption>", re.DOTALL)
+
+
+def tables(page: str) -> list[tuple[int, int, str | None, set[str]]]:
+    """Each table on a page as (start, end, its own caption or None, the kinds of the figures it holds): a caption
+    labels only the figures of the table it heads (the educator review, S9)."""
+    out = []
+    for m in TABLE.finditer(page):
+        c = OWN_CAPTION.match(m.group(0))
+        body = m.group(0)[c.end() :] if c else m.group(0)
+        kinds = set(re.findall(r'data-kind="([^"]*)"', body))
+        # a label standing unwrapped says its kind too: a reading graded measured, a decision supplied by someone
+        for said in re.findall(r"<small>\((measured|not recorded|supplied by)\b", body):
+            kinds.add({"measured": "measured", "not recorded": "not_recorded", "supplied by": "input"}[said])
+        out.append((m.start(), m.end(), c.group(1) if c else None, kinds))
+    return out
+
+
+def labelled(page: str, kind: str, start: int, end: int, tabs: list | None = None) -> bool:
+    """Whether the figure whose wrapper runs from start to end carries its label: inside its wrapper, or in the caption
+    of the table it sits in, when that caption holds the label and the table holds no figure of another kind."""
+    if LABEL[kind] in page[start:end]:
+        return True
+    for t_start, t_end, caption, kinds in tables(page) if tabs is None else tabs:
+        if t_start < start < t_end:
+            return caption is not None and LABEL[kind] in caption and kinds == {kind}
+    return False
+
+
 def unlabelled(page: str) -> list[tuple[str | None, str, int]]:
-    """Each illustrative or input figure whose wrapper holds no label (clause 7.3 on a served page)."""
+    """Each illustrative or input figure carrying its label neither in its wrapper nor in its own table's caption
+    (clause 7.3 on a served page)."""
+    tabs = tables(page)
     return [
         (node, kind, start)
         for node, kind, start, end in wrappers(page)
-        if kind in LABEL and LABEL[kind] not in page[start:end]
+        if kind in LABEL and not labelled(page, kind, start, end, tabs)
+    ]
+
+
+def miscaptioned(page: str) -> list[tuple[int, str, set[str]]]:
+    """Each table whose caption labels its figures one kind while it holds a figure of another (clause 7.8): a caption
+    says what every figure in its table is, so one figure of another kind makes it false."""
+    return [
+        (start, kind, kinds - {kind})
+        for start, _end, caption, kinds in tables(page)
+        for kind, label in LABEL.items()
+        if caption is not None and label in caption and kinds - {kind}
     ]
 
 
@@ -3521,13 +3617,14 @@ def canary(s, pol) -> list[tuple[tuple, str]]:
     marked = _replace(s, portfolio=models.Portfolio.model_validate(data))
     page = render.render_served(marked, pol)[3]
     spans = wrappers(page)
+    tabs = tables(page)
     out = []
     for token, (address, kind) in planted.items():
         for m in re.finditer(rf"(?<![\w.]){re.escape(token)}(?![\w])", page):
             inside = [w for w in spans if w[2] < m.start() < w[3] and w[1] == kind]
             if not any(
                 (w[0] is None or tuple(w[0].split("/")) == address)
-                and LABEL[kind] in page[w[2] : w[3]]
+                and labelled(page, kind, w[2], w[3], tabs)
                 for w in inside
             ):
                 out.append(
@@ -3564,6 +3661,19 @@ def _served_labels(frags: dict[str, str]) -> list[str]:
     rel = "deploy/privatecloudarchitect/site/src/pages"
     out = []
     for file, page in sorted(frags.items()):
+        for start, kind, others in miscaptioned(page):
+            out.append(
+                str(
+                    _f(
+                        "7.8",
+                        f"{rel}/{file}",
+                        (),
+                        f"a table's caption labels its figures {kind} while it holds {', '.join(sorted(others))} ones",
+                        "render the table through render.table(), which captions only a table of one kind",
+                        line=_line_at(page, start),
+                    )
+                )
+            )
         for node, kind, start in unlabelled(page):
             out.append(
                 str(

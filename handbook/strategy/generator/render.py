@@ -73,6 +73,18 @@ def stamp_shaped(page: str) -> bool:
 
 STYLE = """<style>
 .esl table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
+.esl caption{caption-side:top;text-align:left;font-size:13px;color:var(--soft);padding:0 0 6px}
+.esl figure{margin:8px 0 18px}
+.esl figcaption{font-size:14px;color:var(--soft);margin:0 0 6px}
+.esl .bar{display:inline-block;position:relative;width:6em;height:.6em;border-radius:3px;background:var(--line);vertical-align:middle;overflow:hidden}
+.esl .bar>i{position:absolute;left:0;top:0;bottom:0;width:var(--share);background:var(--accent)}
+.esl .bar.over>i{background:var(--caution)}
+.esl .cut{font-size:12px;color:var(--caution);white-space:nowrap}
+.esl-ladder .rung.is-bar{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.esl-ladder .rung.is-reached{background:var(--accent-fill)}
+.esl-ladder .rung-mark{display:inline-block;margin-left:8px;font-size:12px;color:var(--accent)}
+.esl-ladder .rung-criterion{display:block;margin:2px 0;color:var(--ink)}
+.esl-ladder .rung-proof{display:block;font-size:13px}
 .esl th,.esl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
 .esl td{overflow-wrap:break-word}  /* a word breaks only when it cannot fit, so a column is never narrower than its words */
 .esl td small{display:block;white-space:normal;color:var(--soft)}
@@ -417,7 +429,7 @@ def amount(value: float, unit: str) -> str:
 # The renderer's format version: raised by hand when a change to the renderer changes what a served page says, and
 # pinned with a fingerprint of the served pages rendered from frozen slices (rendered/format.lock.yaml), so a served
 # page's digest names the renderer that wrote it (40-BREADTH.md step 2, S1).
-FORMAT = 16  # 16: the educator review's S2 and S5 (the capability's name heads its page and titles it, the outcome under it; the hub's "How to read these pages" from the charter's glossary through the vocabulary, each term's first use linked, every eyebrow linking the block; the board's headers carry their units). 15: 15: the educator review's round 3, part 4 (an aspirational target takes "an"; a driver's heading in sentence case; the provenance line folded at the foot as a chapter folds its sources); 14: the educator review's round 3, part 3 (a "Taught at" column on the establish and sustain tables in place of the hand-off table and the whole-capability line, the untaught parts listed under the tables); 13: the educator review's round 3, part 2 (every role's brief opens on what it owns and names the chapters that teach its work; its declarations, drift reads and watch sources as tables; its loops ordered by cadence; a capability page's declarations as a table and its effort column headed by the one period); 12: the educator review's round 3, part 1 (a capability page's dek leads with what it serves and who owns it and names the lead value in its unit; a reading-free verdict line under the dek; the reader's own count under the establish table); 11: the site's pages as a worked example under the lab-number rule (the reader's frame, the example's readings, standing and states as example output, a self-assessment of the establish steps; G-904); 10: the review's round 2 (the board as a worked example, the costs description in the reader's finance words, a driver defined); 9: the review's words (the index's holder column, the drivers' and role briefs' headings, one term per concept in the descriptions); 8: schema 7's versions in the provenance line and the input digest they enter (a typed door link's words); 7: schema 6's versions in the provenance line and the input digest they enter (the front door's readers, DEC-06); 6: the agentic page and the drivers' view served from their slices (step 12); 5: the layer's public name on every page (step 11, DEC-01); 4: the standing line, every value defined with its direction, the drift read's instrument and comparison, the levels in words, the public wording (step 10); 3: schema 5's versions in the provenance line (step 5); 2: schema 4's and a drift read no companion makes yet, said (step 4)
+FORMAT = 17  # 17: the educator review's S9 and S10 (a table whose every figure is illustrative says so once, in its caption, in place of each figure's label, a table of mixed kinds keeping each figure's own; the adoption ladder drawn on every capability page and the hub, each rung its criterion and its proof, the reached rung only beside the standing; the board's capacity line drawn as each funded item's share of the declared capacity, the cut where it runs out). 16: the educator review's S2 and S5 (the capability's name heads its page and titles it, the outcome under it; the hub's "How to read these pages" from the charter's glossary through the vocabulary, each term's first use linked, every eyebrow linking the block; the board's headers carry their units). 15: 15: the educator review's round 3, part 4 (an aspirational target takes "an"; a driver's heading in sentence case; the provenance line folded at the foot as a chapter folds its sources); 14: the educator review's round 3, part 3 (a "Taught at" column on the establish and sustain tables in place of the hand-off table and the whole-capability line, the untaught parts listed under the tables); 13: the educator review's round 3, part 2 (every role's brief opens on what it owns and names the chapters that teach its work; its declarations, drift reads and watch sources as tables; its loops ordered by cadence; a capability page's declarations as a table and its effort column headed by the one period); 12: the educator review's round 3, part 1 (a capability page's dek leads with what it serves and who owns it and names the lead value in its unit; a reading-free verdict line under the dek; the reader's own count under the establish table); 11: the site's pages as a worked example under the lab-number rule (the reader's frame, the example's readings, standing and states as example output, a self-assessment of the establish steps; G-904); 10: the review's round 2 (the board as a worked example, the costs description in the reader's finance words, a driver defined); 9: the review's words (the index's holder column, the drivers' and role briefs' headings, one term per concept in the descriptions); 8: schema 7's versions in the provenance line and the input digest they enter (a typed door link's words); 7: schema 6's versions in the provenance line and the input digest they enter (the front door's readers, DEC-06); 6: the agentic page and the drivers' view served from their slices (step 12); 5: the layer's public name on every page (step 11, DEC-01); 4: the standing line, every value defined with its direction, the drift read's instrument and comparison, the levels in words, the public wording (step 10); 3: schema 5's versions in the provenance line (step 5); 2: schema 4's and a drift read no companion makes yet, said (step 4)
 NAME = "The Architect's NOC"  # the layer's public name (DEC-01, 00-CHARTER.md section 10), on every page's eyebrow and the index's description, and on the companion's frame; "the strategy layer" stays the descriptive phrase in prose, and the pages' paths are unchanged (D-053)
 
 
@@ -502,6 +514,13 @@ def graded(reading) -> str:
     return f" <small>({E(head)}, {E(', '.join(said))})</small>"
 
 
+# A table whose every figure is illustrative says so once, in its caption, rather than beside each figure: the label
+# stays visible once, and a table that mixes kinds keeps each figure's own (the educator review, S9; GATE-7's 7.3 reads
+# the caption as the label of the figures inside its own table, and 7.8 refuses a caption over a figure of another kind)
+CAPTIONED = "illustrative"
+OTHER_LABEL = re.compile(r"<small>\((?:measured|not recorded|supplied by)\b")  # every other kind's words, as `illus` and `graded` say them
+
+
 def table(head: list[str], rows: list[list[str]]) -> str:
     th = "".join(f"<th>{E(h)}</th>" for h in head)
     body = "".join(
@@ -510,7 +529,17 @@ def table(head: list[str], rows: list[list[str]]) -> str:
         + "</tr>"
         for r in rows
     )
-    return f'<div class="scroll"><table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+    caption = ""
+    kinds = set(re.findall(r'data-kind="([^"]*)"', body))
+    # true by construction: the caption is written only when every figure is of its kind, and no label of another kind
+    # stands unwrapped in the table (a reading graded measured, a decision supplied by someone)
+    if kinds == {CAPTIONED} and not OTHER_LABEL.search(body):
+        body = body.replace(illus(CAPTIONED), "")
+        caption = (
+            f'<caption>Every figure and decision in this table is {illus(CAPTIONED)}, supplied for the worked example, '
+            "not measured.</caption>"
+        )
+    return f'<div class="scroll"><table>{caption}<thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
 # A served page is the site's, and only the reference portfolio is ever served (served.py): on the site the reference
@@ -781,6 +810,52 @@ def _costed(figs: list[dict], held: int, example: bool, one: str, many: str) -> 
     return said
 
 
+# What the strategy check reads for each level it grades (core.grade): a rung's proof beside its criterion. A level the
+# check does not grade yet says so in the proof's place, in the doctrine's form (`none: <reason>`), never left out
+# (figure-patterns.yaml's ladder rule; the educator review, S10)
+LADDER_PROOF = {
+    0: "the portfolio's state of each establish step, one not done or not recorded",
+    1: "the portfolio's state of each establish step, every one recorded done",
+    2: "the portfolio's assignment of the accountable role in the scope, each declaration's writer in the register, "
+    "and a drift read that judged (in sync or drifted)",
+}
+NO_PROOF = (
+    "none: the strategy check grades levels 0 to 2; levels 3 and 4 need a full cycle's evidence, which PH2 does not hold"
+)
+
+
+def adoption_ladder(ladder: list[str], bar: int, reached: int | None = None, where: str = "") -> str:
+    """The adoption levels, drawn (pattern `ladder`): one rung per level in the policy's order, each its criterion and
+    the proof the strategy check reads for it, the bar marked and never shown as passed. The reached rung is marked only
+    on the copy beside a standing (`reached`, `where` naming whose), which on the site sits in the example output."""
+    rungs = []
+    for n, lid in enumerate(ladder):
+        cls = "rung" + (" is-bar" if n == bar else "") + (" is-reached" if n == reached else "")
+        marks = ('<span class="rung-mark">the bar</span>' if n == bar else "") + (
+            f'<span class="rung-mark here">reached {E(where)}</span>' if n == reached else ""
+        )
+        rungs.append(
+            f'<div class="{cls}"><div><b>{E(words(lid))}</b>{marks}'
+            f'<span class="rung-criterion">{E(LEVEL_WORDS.get(n, ""))}</span>'
+            f'<span class="rung-proof">Proof: {E(LADDER_PROOF.get(n, NO_PROOF))}</span></div></div>'
+        )
+    ungraded = bar not in LADDER_PROOF
+    caption = (
+        "The adoption levels, in the policy's order: each rung's criterion and the evidence the strategy check reads "
+        "for it."
+        + (
+            " The bar is a target the check cannot grade yet, so no estate can yet be checked against it."
+            if ungraded
+            else ""
+        )
+    )
+    return (
+        f'<figure class="esl-ladder" data-pattern="ladder"><figcaption>{caption}</figcaption>'
+        # the house's rungs component; its counter starts one below, so each badge reads the level's ordinal
+        f'<div class="rungs" style="counter-reset: rung -1">{"".join(rungs)}</div></figure>'
+    )
+
+
 def _verdict_line(cap, cap_id, pc, g, roles, whole, served, estate: str, example: bool) -> str:
     """The verdict a reader takes in before any reading (the educator review, S3): who owns the capability, how many
     steps establish it and how many loops keep it with what they cost in the portfolio rendered, the pages that teach
@@ -879,6 +954,7 @@ def strategy_page(
             cap, cap_id, pc, g, roles, handoffs(cap, comp_map, pages), served, rep["estate"], example
         )
     )
+    parts.append(adoption_ladder(g.get("ladder", []), g["world_class_ordinal"]))
     if cap.practice:
         # the layer's own practice is keyed to the outside model's capability it implements, never to a handbook
         # job, and stays wired to the handbook through the capability whose output it reads (DEC-18)
@@ -1372,11 +1448,14 @@ def _standing(
         if scored
         else ""
     )
+    ladder = adoption_ladder(
+        g.get("ladder", []), g["world_class_ordinal"], g["ordinal"], f"on the {rep['estate']} estate"
+    )
     return (
         f"<p><b>Standing on the {E(rep['estate'])} estate.</b> Adoption {E(words(g['level']))}, "
         f"{count(g['steps_done'])} of {count(g['steps'])} establish steps done, against the bar "
         f"{E(words(g['world_class']))}. {E(lead.outcome)}: {lead_now} against a target of {lead_target}{verdict}."
-        f"{values_said}{drift} {initiatives}{waiting}{costs}</p>"
+        f"{values_said}{drift} {initiatives}{waiting}{costs}</p>" + ladder
     )
 
 
@@ -1484,6 +1563,48 @@ def _off_board_words(register, why: dict) -> str:
         "added_effort": "its added effort names a loop of {cap}, which is " + NOT_YET,
     }[why["why"]]
     return said.format(cap=E(named(register, why["capability"]))) if why["capability"] else said
+
+
+def capacity_share(c: dict, role_name: str, register, policy_version) -> str:
+    """The capacity line, drawn (the educator review, S10; pattern `share`): each funded item's cumulative share of the
+    constrained role's declared capacity for a period, one bar per row in rank order, the cut where the capacity runs
+    out. The cap is the portfolio's declaration, named once in the figure's caption with the policy it is read under;
+    every figure is printed through `fig`, so a share made from an illustrative figure is labelled as one."""
+    from generator.core import combine
+
+    cap = c["per_period"]
+    rows, cut = [], False
+    for f in c["funded"]:
+        share = 100 * f["cumulative"] / cap if cap else 0
+        kind, source = combine((f["cumulative_kind"], f["cumulative_source"]), (c["kind"], c["source"]))
+        past = share > 100
+        mark = ""
+        if past and not cut:
+            cut, mark = True, ' <span class="cut">the cut: past the capacity</span>'
+        bar = f'<span class="bar{" over" if past else ""}" style="--share:{min(share, 100):.0f}%"><i></i></span> '
+        rows.append(
+            [
+                E(named(register, f["id"])),
+                fig(f["duration"], None, f["duration_kind"], f["duration_source"]),
+                fig(f["cumulative"], None, f["cumulative_kind"], f["cumulative_source"]),
+                bar + fig(round(share), None, kind, source, text=f"{share:.0f}%") + mark,
+                f"{E(f['period'])}{illus(f['period_kind'], f['period_source'])}",
+            ]
+        )
+    under = f" under policy version {E(str(policy_version))}" if policy_version is not None else ""
+    caption = (
+        f"<figcaption>Each funded item's cumulative share of the {E(possessive(role_text(role_name)))} declared "
+        "capacity, "
+        + fig(cap, c["unit"], c["kind"], c["source"], node=("capacity", c["role"]))
+        + f", a period being {E(span(c['period']))}, as the portfolio states it{under}, in the board's rank order. "
+        "The cut falls where the capacity runs out.</figcaption>"
+    )
+    return (
+        '<figure class="esl-share" data-pattern="share">'
+        + caption
+        + table(["Item", _unit_head(c["funded"]), "Cumulative", "Share of the capacity", "Funded"], rows)
+        + "</figure>"
+    )
 
 
 def board_page(
@@ -1605,26 +1726,8 @@ def board_page(
         "<h2>The capacity line</h2>"
         + ("<p><small>Partial, as the rank is.</small></p>" if off else "")
     )
-    parts.append(
-        table(
-            ["Item", _unit_head(c["funded"]), "Cumulative", "Funded"],
-            [
-                [
-                    E(named(register, f["id"])),
-                    fig(f["duration"], None, f["duration_kind"], f["duration_source"]),
-                    fig(f["cumulative"], None, f["cumulative_kind"], f["cumulative_source"]),
-                    f"{E(f['period'])}{illus(f['period_kind'], f['period_source'])}",
-                ]
-                for f in c["funded"]
-            ],
-        )
-    )
     role_name = next((r.name for r in register.roles if r.id == c["role"]), c["role"])
-    parts.append(
-        f"<p>The {E(role_text(role_name))} gives "
-        + fig(c["per_period"], c["unit"], c["kind"], c["source"], node=("capacity", c["role"]))
-        + f", a period being {E(span(c['period']))}.</p>"
-    )
+    parts.append(capacity_share(c, role_name, register, rep.get("provenance", {}).get("policy_version")))
     s = b["sensitivity"]
     parts.append("<h2>Where the rank turns</h2>")
     rows = [
@@ -2243,9 +2346,8 @@ def _how_to_read(levels: list[tuple[int, str]] | None, bar: str | None, terms: l
     rows = "".join(f'<dt id="{term_id(e["term"])}">{E(e["term"])}</dt><dd>{E(_sentence(e["definition"]))}</dd>'
                    for e in terms)
     ladder = ""
-    if levels:
-        steps = "; ".join(f"{o}, {E(words(i))}: {E(LEVEL_WORDS.get(o, ''))}" for o, i in levels)
-        ladder = f"<p>The adoption levels, in order: {steps}.{f' The bar is {E(words(bar))}.' if bar else ''}</p>"
+    if levels:  # the levels drawn once, as every capability page draws them (S10), the bar's ordinal from the policy
+        ladder = adoption_ladder([i for _o, i in levels], next((o for o, i in levels if i == bar), -1))
     return (f'<h2 id="{GLOSSARY_ANCHOR}">How to read these pages</h2>'
             "<p>The words these pages use, as the strategy layer's charter defines them.</p>"
             f'<dl class="glossary">{rows}</dl>{ladder}')
