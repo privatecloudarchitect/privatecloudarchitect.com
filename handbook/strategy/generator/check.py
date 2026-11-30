@@ -103,6 +103,7 @@ READS = (
     "deploy/privatecloudarchitect/site/figure_patterns.py",
     "deploy/privatecloudarchitect/site/figure-patterns.yaml",
     "deploy/privatecloudarchitect/site/pattern-floors.yaml",
+    "deploy/privatecloudarchitect/site/ladder-floors.yaml",  # figure_patterns.check_page reads it (GATE-9)
     "deploy/privatecloudarchitect/companion/publish.py",
     "deploy/privatecloudarchitect/companion/staging/handbook/host-lifecycle",
     "deploy/privatecloudarchitect/companion/staging/handbook/platform-backup",
