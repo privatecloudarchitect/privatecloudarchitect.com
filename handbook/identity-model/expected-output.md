@@ -149,8 +149,8 @@ FAILED vcf-operations GET /api/fleet-management/iam/roles: 403 403
 ```
 
 The full run of 2026-10-13 beside it used a VCF single sign-on user's API token holding VCF Administrator, as the run
-at the top of this page does. A role between the two was not tried; an API client holding VCF Administrator was, the
-same day (the last section).
+at the top of this page does. An API client holding VCF Administrator ran the same day (the last section), and one holding a
+custom VCF role between the two on 2026-11-26 (the same section).
 
 ## An answer without its list
 
@@ -202,8 +202,12 @@ FAILED vcf-automation GET /cloudapi/1.0.0/orgs?page=1&pageSize=128: 200 1 organi
 On 2026-10-13, a throwaway API client holding VCF Administrator at realm scope ran the census on the fleet plane: every
 fleet identity read answered, and each fleet line (brokers, realm, provider, directories, emergency clients, settings,
 API clients other than itself, user tokens) was the same as a VCF single sign-on user's API token read straight
-after it. One run. With VCF Viewer every read was refused (above), and no role between the two was tried, so the
-census credential reads at the administrator's level: hold it as tier-0.
+after it. One run. With VCF Viewer every read was refused (above). On 2026-11-26 an API client holding a custom VCF
+role over one VCF Operations role with the ReadOnly role's privileges, `identity.management.view` and
+`administration.api_access` read every fleet line the same as the administrator's token straight after; without
+`administration.api_access`, a privilege named for writes, it answered every lookup and was refused the three
+searches, the API clients, the API tokens and the auth sources (403 each). One run per set. Either credential reads
+every identity in the fleet: hold it as tier-0.
 
 ## A replayed run
 

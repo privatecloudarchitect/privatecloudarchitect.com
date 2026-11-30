@@ -155,8 +155,11 @@ identity plane was not tried.
 - Measured on VCF 9.1.1 with the VCF Operations API token of a VCF single sign-on user holding the VCF
   Administrator role, and once with a bearer file from the same user. An API client holding VCF Administrator read
   every fleet line the same as that user's token, field by field (one run, 2026-10-13). An API client holding VCF
-  Viewer was refused on every fleet identity read (403, five reads, 2026-10-13); a role between the two was not
-  tried, so the census credential reads at the administrator's level: hold it as tier-0. A client you made in the
+  Viewer was refused on every fleet identity read (403, five reads, 2026-10-13). On 2026-11-26 an API client holding a
+  custom VCF role over one VCF Operations role with the ReadOnly role's privileges, `identity.management.view` and
+  `administration.api_access` read every line the same as the administrator's token (one run); without
+  `administration.api_access`, a privilege named for writes, the three searches (API clients, API tokens, auth sources)
+  answered 403. Either credential reads every identity in the fleet: hold it as tier-0. A client you made in the
   console for one read is removed in the console, on the API Clients tab, as the administrator who made it, never on
   its own token: integrations-identity's `api_client.py --teardown` refuses a client it did not make and the client the
   run is signed in as.

@@ -11,7 +11,7 @@
   },
   "pages": {
    "path": "deploy/privatecloudarchitect/site/src/pages.json",
-   "sha256": "a5492b66810f3e4a7645e777ce772c71aec98bb3657b8204a2b351e3d39c9915"
+   "sha256": "e31401ce1b0d070dd48c3531423826432c338dd97d69640d9dbd094b7351413a"
   },
   "ladder": {
    "path": "docs/design/standup-dependency-ladder/00-CHARTER.md",
