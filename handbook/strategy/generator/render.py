@@ -429,7 +429,7 @@ def amount(value: float, unit: str) -> str:
 # The renderer's format version: raised by hand when a change to the renderer changes what a served page says, and
 # pinned with a fingerprint of the served pages rendered from frozen slices (rendered/format.lock.yaml), so a served
 # page's digest names the renderer that wrote it (40-BREADTH.md step 2, S1).
-FORMAT = 17  # 17: the educator review's S9 and S10 (a table whose every figure is illustrative says so once, in its caption, in place of each figure's label, a table of mixed kinds keeping each figure's own; the adoption ladder drawn on every capability page and the hub, each rung its criterion and its proof, the reached rung only beside the standing; the board's capacity line drawn as each funded item's share of the declared capacity, the cut where it runs out). 16: the educator review's S2 and S5 (the capability's name heads its page and titles it, the outcome under it; the hub's "How to read these pages" from the charter's glossary through the vocabulary, each term's first use linked, every eyebrow linking the block; the board's headers carry their units). 15: 15: the educator review's round 3, part 4 (an aspirational target takes "an"; a driver's heading in sentence case; the provenance line folded at the foot as a chapter folds its sources); 14: the educator review's round 3, part 3 (a "Taught at" column on the establish and sustain tables in place of the hand-off table and the whole-capability line, the untaught parts listed under the tables); 13: the educator review's round 3, part 2 (every role's brief opens on what it owns and names the chapters that teach its work; its declarations, drift reads and watch sources as tables; its loops ordered by cadence; a capability page's declarations as a table and its effort column headed by the one period); 12: the educator review's round 3, part 1 (a capability page's dek leads with what it serves and who owns it and names the lead value in its unit; a reading-free verdict line under the dek; the reader's own count under the establish table); 11: the site's pages as a worked example under the lab-number rule (the reader's frame, the example's readings, standing and states as example output, a self-assessment of the establish steps; G-904); 10: the review's round 2 (the board as a worked example, the costs description in the reader's finance words, a driver defined); 9: the review's words (the index's holder column, the drivers' and role briefs' headings, one term per concept in the descriptions); 8: schema 7's versions in the provenance line and the input digest they enter (a typed door link's words); 7: schema 6's versions in the provenance line and the input digest they enter (the front door's readers, DEC-06); 6: the agentic page and the drivers' view served from their slices (step 12); 5: the layer's public name on every page (step 11, DEC-01); 4: the standing line, every value defined with its direction, the drift read's instrument and comparison, the levels in words, the public wording (step 10); 3: schema 5's versions in the provenance line (step 5); 2: schema 4's and a drift read no companion makes yet, said (step 4)
+FORMAT = 18  # 18: the adoption ladder's rungs carry their form for the catalog's ladder rule (data-rung and its proof, read back by figure_patterns.check_ladder), and the copy beside a standing is a run's output drawn as a div, never a figure. 17: the educator review's S9 and S10 (a table whose every figure is illustrative says so once, in its caption, in place of each figure's label, a table of mixed kinds keeping each figure's own; the adoption ladder drawn on every capability page and the hub, each rung its criterion and its proof, the reached rung only beside the standing; the board's capacity line drawn as each funded item's share of the declared capacity, the cut where it runs out). 16: the educator review's S2 and S5 (the capability's name heads its page and titles it, the outcome under it; the hub's "How to read these pages" from the charter's glossary through the vocabulary, each term's first use linked, every eyebrow linking the block; the board's headers carry their units). 15: 15: the educator review's round 3, part 4 (an aspirational target takes "an"; a driver's heading in sentence case; the provenance line folded at the foot as a chapter folds its sources); 14: the educator review's round 3, part 3 (a "Taught at" column on the establish and sustain tables in place of the hand-off table and the whole-capability line, the untaught parts listed under the tables); 13: the educator review's round 3, part 2 (every role's brief opens on what it owns and names the chapters that teach its work; its declarations, drift reads and watch sources as tables; its loops ordered by cadence; a capability page's declarations as a table and its effort column headed by the one period); 12: the educator review's round 3, part 1 (a capability page's dek leads with what it serves and who owns it and names the lead value in its unit; a reading-free verdict line under the dek; the reader's own count under the establish table); 11: the site's pages as a worked example under the lab-number rule (the reader's frame, the example's readings, standing and states as example output, a self-assessment of the establish steps; G-904); 10: the review's round 2 (the board as a worked example, the costs description in the reader's finance words, a driver defined); 9: the review's words (the index's holder column, the drivers' and role briefs' headings, one term per concept in the descriptions); 8: schema 7's versions in the provenance line and the input digest they enter (a typed door link's words); 7: schema 6's versions in the provenance line and the input digest they enter (the front door's readers, DEC-06); 6: the agentic page and the drivers' view served from their slices (step 12); 5: the layer's public name on every page (step 11, DEC-01); 4: the standing line, every value defined with its direction, the drift read's instrument and comparison, the levels in words, the public wording (step 10); 3: schema 5's versions in the provenance line (step 5); 2: schema 4's and a drift read no companion makes yet, said (step 4)
 NAME = "The Architect's NOC"  # the layer's public name (DEC-01, 00-CHARTER.md section 10), on every page's eyebrow and the index's description, and on the companion's frame; "the strategy layer" stays the descriptive phrase in prose, and the pages' paths are unchanged (D-053)
 
 
@@ -826,18 +826,25 @@ NO_PROOF = (
 
 def adoption_ladder(ladder: list[str], bar: int, reached: int | None = None, where: str = "") -> str:
     """The adoption levels, drawn (pattern `ladder`): one rung per level in the policy's order, each its criterion and
-    the proof the strategy check reads for it, the bar marked and never shown as passed. The reached rung is marked only
-    on the copy beside a standing (`reached`, `where` naming whose), which on the site sits in the example output."""
+    the proof the strategy check reads for it, the bar marked and never shown as passed. Each rung carries its form for
+    the catalog's ladder rule (`data-rung="criterion"` and its proof; figure_patterns.check_ladder reads them back).
+
+    The copy beside a standing (`reached`, `where` naming whose) marks the reached rung. It is a run's output, which on
+    the site sits in the example output, so it is drawn as the same rungs in a <div>, never a figure: it carries no
+    pattern and no rung forms, since a reading of an estate never sits inside a rung (G-904)."""
+    main = reached is None
     rungs = []
     for n, lid in enumerate(ladder):
         cls = "rung" + (" is-bar" if n == bar else "") + (" is-reached" if n == reached else "")
         marks = ('<span class="rung-mark">the bar</span>' if n == bar else "") + (
             f'<span class="rung-mark here">reached {E(where)}</span>' if n == reached else ""
         )
+        proof = LADDER_PROOF.get(n, NO_PROOF)
+        form = f' data-rung="criterion" data-rung-proof="{E(proof, quote=True)}"' if main else ""
         rungs.append(
-            f'<div class="{cls}"><div><b>{E(words(lid))}</b>{marks}'
+            f'<div class="{cls}"{form}><div><b>{E(words(lid))}</b>{marks}'
             f'<span class="rung-criterion">{E(LEVEL_WORDS.get(n, ""))}</span>'
-            f'<span class="rung-proof">Proof: {E(LADDER_PROOF.get(n, NO_PROOF))}</span></div></div>'
+            f'<span class="rung-proof">Proof: {E(proof)}</span></div></div>'
         )
     ungraded = bar not in LADDER_PROOF
     caption = (
@@ -849,11 +856,11 @@ def adoption_ladder(ladder: list[str], bar: int, reached: int | None = None, whe
             else ""
         )
     )
-    return (
-        f'<figure class="esl-ladder" data-pattern="ladder"><figcaption>{caption}</figcaption>'
-        # the house's rungs component; its counter starts one below, so each badge reads the level's ordinal
-        f'<div class="rungs" style="counter-reset: rung -1">{"".join(rungs)}</div></figure>'
-    )
+    # the house's rungs component; its counter starts one below, so each badge reads the level's ordinal
+    body = f'<div class="rungs" style="counter-reset: rung -1">{"".join(rungs)}</div>'
+    if not main:  # a run's output: the same rungs, no figure, no pattern, no rung forms
+        return f'<div class="esl-ladder esl-ladder-reading">{body}</div>'
+    return f'<figure class="esl-ladder" data-pattern="ladder"><figcaption>{caption}</figcaption>{body}</figure>'
 
 
 def _verdict_line(cap, cap_id, pc, g, roles, whole, served, estate: str, example: bool) -> str:

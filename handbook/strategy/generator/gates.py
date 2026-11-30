@@ -2272,6 +2272,9 @@ def pattern_figures(content: str, patterns: dict) -> tuple[str, list[tuple[int, 
             why = f"a {pid!r} figure draws with <{FIGURE.search(inner).group(1)}>; a strategy view draws in HTML"
         elif markers(patterns[pid]) and not any(k in m.group(0) for k in markers(patterns[pid])):
             why = f"a {pid!r} figure carries none of {markers(patterns[pid])!r}, the components that pattern is built with"
+        elif pid == "ladder":  # the ladder rule read from the figure as it ships: each rung's form and its proof
+            found = _site_module("figure_patterns").check_ladder("the strategy view", "ladder figure", m.group(0))
+            why = "; ".join(found) if found else None
         if why:
             problems.append((m.start(), why))
             return m.group(0)
