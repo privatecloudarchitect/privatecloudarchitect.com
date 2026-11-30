@@ -82,11 +82,11 @@ inputs:
     type: string
     title: Database password
     description: >-
-      Password for the application database user cloud-init creates. Encrypted at
-      rest by the platform. Lab/demo default only; source it from a secrets manager
-      for anything real. Referenced only inside cloud-init, never emitted.
+      Password for the application database user cloud-init creates, which you
+      supply: it has no default, so the request form asks for it, and a default would be written into the template, where everyone who can read it reads it.
+      Encrypted at rest by the platform; give the app tier's db-credentials Secret
+      the same value. Source it from a secrets manager for anything real. Referenced only inside cloud-init, never emitted.
     encrypted: true
-    default: change-me-on-first-use
 
   # --- VKS guest cluster (the container platform for the stateless tiers) -----
   kubernetes_release:

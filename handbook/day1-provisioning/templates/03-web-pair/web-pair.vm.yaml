@@ -9,7 +9,8 @@
 #
 # Prerequisite (once): a kubectl context on your namespace (00-reaching-the-supervisor.md).
 # Then:
-#   1. Set a real password and fill the three <REPLACE_ME-...> values below.
+#   1. Fill the four <REPLACE_ME-...> values below: a password of your own, from your
+#      secrets manager, and three estate values.
 #   2. kubectl apply -f web-pair.vm.yaml -n <your-namespace>
 #   3. Read the load balancer's external address (assigned asynchronously):
 #        kubectl get virtualmachineservice web-pair-lb -n <your-namespace> \
@@ -34,7 +35,7 @@ stringData:
     chpasswd:
       users:
         - name: appadmin
-          password: change-me-on-first-use    # set a strong password before you deploy
+          password: <REPLACE_ME-admin-password>    # set a strong password before you deploy
           type: text
       expire: false
     bootcmd:

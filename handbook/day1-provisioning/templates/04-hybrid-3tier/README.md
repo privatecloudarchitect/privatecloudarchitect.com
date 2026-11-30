@@ -53,7 +53,8 @@ configuration, so the app image stays free of environment specifics.
 
 Fill the inputs this template marks required (the ones with no default): the target
 namespace, the region, the database VM image, and the storage classes for the
-database and the Kubernetes nodes. Each carries its discovery command in its
+database and the Kubernetes nodes, and the database password, which has no default so
+that none is published with the template. Each estate value carries its discovery command in its
 description, and [00-reaching-the-supervisor](../../00-reaching-the-supervisor.md)
 collects those commands, including how to fetch the VKS cluster's kubeconfig for
 part 2. If you cannot yet run `kubectl get supervisornamespaces`, start there.

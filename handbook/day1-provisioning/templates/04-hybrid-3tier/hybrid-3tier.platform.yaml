@@ -9,7 +9,7 @@
 #
 # Prerequisite (once): a kubectl context on your namespace (00-reaching-the-supervisor.md).
 # Then, part one (the platform):
-#   1. Set a real db password and fill the <REPLACE_ME-...> values below.
+#   1. Fill the <REPLACE_ME-...> values below, a database password of your own among them.
 #   2. kubectl apply -f hybrid-3tier.platform.yaml -n <your-namespace>
 #   3. Watch both come up:
 #        kubectl get virtualmachine storefront-db-01 -n <your-namespace> -o wide
@@ -37,7 +37,7 @@ stringData:
       - |
         sudo -u postgres psql <<SQL
         CREATE DATABASE storefront;
-        CREATE USER appuser WITH ENCRYPTED PASSWORD 'change-me-on-first-use';
+        CREATE USER appuser WITH ENCRYPTED PASSWORD '<REPLACE_ME-db-password>';
         GRANT ALL PRIVILEGES ON DATABASE storefront TO appuser;
         SQL
       - sed -i "s/^#listen_addresses.*/listen_addresses = '*'/" /etc/postgresql/*/main/postgresql.conf

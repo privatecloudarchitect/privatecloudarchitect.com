@@ -92,13 +92,13 @@ inputs:
     type: string
     title: Admin password
     description: >-
-      Password for the admin user. Marked encrypted so the platform stores it as a
-      secret and the request form masks it. This is for a lab or demo; for anything
-      real, source the credential from your secrets manager and prefer an SSH key
-      over a password. It is referenced only where cloud-init consumes it, never
+      Password for the admin user, which you supply: it has no default, so the
+      request form asks for it, and a default would be written into the template, where everyone who can read it reads it. Marked encrypted so the platform stores
+      the value you give as a secret and the form masks it. For anything real,
+      source the credential from your secrets manager and prefer an SSH key over a
+      password. It is referenced only where cloud-init consumes it, never
       echoed back in an output.
     encrypted: true
-    default: change-me-on-first-use
 
 # -----------------------------------------------------------------------------
 # RESOURCES

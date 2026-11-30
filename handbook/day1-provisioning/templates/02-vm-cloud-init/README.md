@@ -53,7 +53,8 @@ behaviour meeting a first-boot timing window, not a defect.
 ## Before you deploy
 
 Fill the inputs this template marks required (the ones with no default): the target
-namespace, the region, the VM image, and the storage class. Each carries its
+namespace, the region, the VM image, the storage class, and the admin password, which
+has no default so that none is published with the template. Each estate value carries its
 discovery command in its description, and
 [00-reaching-the-supervisor](../../00-reaching-the-supervisor.md) collects those
 commands in one place. If you cannot yet run `kubectl get supervisornamespaces`,

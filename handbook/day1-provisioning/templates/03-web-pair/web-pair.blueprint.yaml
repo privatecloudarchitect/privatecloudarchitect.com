@@ -82,9 +82,11 @@ inputs:
   admin_password:
     type: string
     title: Admin password
-    description: 'Lab/demo only; prefer an SSH key and a vault for anything real.'
+    description: >-
+      Password for the admin user, which you supply: it has no default, so the
+      request form asks for it, and a default would be written into the template, where everyone who can read it reads it. Prefer an SSH key and a vault for
+      anything real.
     encrypted: true
-    default: change-me-on-first-use
 
 # -----------------------------------------------------------------------------
 # RESOURCES

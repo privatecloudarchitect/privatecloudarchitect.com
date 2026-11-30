@@ -8,8 +8,8 @@
 #
 # Prerequisite (once): a kubectl context on your namespace (00-reaching-the-supervisor.md).
 # Then:
-#   1. Set a real password (replace change-me-on-first-use) and fill the three
-#      <REPLACE_ME-...> values below; each has its discovery command beside it.
+#   1. Fill the four <REPLACE_ME-...> values below: a password of your own, from your
+#      secrets manager, and three estate values, each with its discovery command beside it.
 #   2. kubectl apply -f vm-cloud-init.vm.yaml -n <your-namespace>
 #   3. kubectl get virtualmachine hello-web-01 -n <your-namespace> -o wide
 # Success: the VM reaches PoweredOn with an address, and (after first boot)
@@ -34,7 +34,7 @@ stringData:
     chpasswd:
       users:
         - name: appadmin
-          password: change-me-on-first-use    # set a strong password before you deploy
+          password: <REPLACE_ME-admin-password>    # yours; never commit the filled-in file
           type: text
       expire: false
     bootcmd:

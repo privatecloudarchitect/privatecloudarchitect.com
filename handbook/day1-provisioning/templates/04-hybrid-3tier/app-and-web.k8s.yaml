@@ -27,7 +27,8 @@ data:
   DB_NAME: "storefront"              # matches the database cloud-init created
 ---
 # The database credentials, kept out of the ConfigMap because they are secret.
-# Populate DB_PASSWORD with the same value you passed to the blueprint's db_password.
+# Populate DB_PASSWORD with the same value the database was given: the blueprint's
+# db_password, or <REPLACE_ME-db-password> in hybrid-3tier.platform.yaml.
 apiVersion: v1
 kind: Secret
 metadata:
@@ -35,7 +36,7 @@ metadata:
 type: Opaque
 stringData:
   DB_USER: "appuser"
-  DB_PASSWORD: "REPLACE_WITH_DB_PASSWORD"
+  DB_PASSWORD: "<REPLACE_ME-db-password>"
 ---
 # The APP tier: the containers that talk to the database. Replace the image with your
 # application; the teaching point is the wiring, not the image. Its environment is
