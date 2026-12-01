@@ -23,7 +23,9 @@ Operations' fleet identity API, and nothing else:
                               --old-token-file it shows the old token trading before the delete and refused after
   --teardown --execute        deletes the client's tokens and the client, then reads both lists again for residue
 
-A client that already exists is refused, never adopted, so a run cannot take over an identity someone else made. The
+A client that already exists is refused, never adopted, so a run cannot take over an identity someone else made, and
+so is an id this script has removed before (the ledger, DELETED_LEDGER), since vCenter's privilege query has gone on
+reporting a deleted client's role for its id. The
 create writes a state file (STATE, default api_client.<client id>.state.json, mode 0600: the client's id and uuid, the
 realm it was made in and the ids of the tokens this script issued, no secret; keep it beside the record and do not
 publish it), and --rotate, --retire-old and --teardown act only on a client that file records with the same uuid, in
@@ -65,6 +67,10 @@ Env:  OPS_HOST                 VCF Operations FQDN (required)
                                OPS_REALM, its earlier name, is still read)
       OPS_BEARER_FILE          instead, a bearer you already hold
       STATE                    the state file (default api_client.<client id>.state.json)
+      DELETED_LEDGER           the ledger of deleted ids (default api_client.deleted.json): a teardown that reads back
+                               clean lists the id it removed, and a create refuses an id it lists (exit 2), since vCenter's
+                               privilege query has gone on reporting a deleted client's role for its id; keep one
+                               ledger per fleet
       TLS_VERIFY=false         only on a self-signed lab CA
       OUT                      the record (default api_client.json; api_client.replay.json under --replay)
 Use:  python3 api_client.py --client-id ID --role ROLE --api-token-ttl MIN --access-token-ttl MIN [--token-file PATH]
@@ -79,7 +85,8 @@ Use:  python3 api_client.py --client-id ID --role ROLE --api-token-ttl MIN --acc
                             that failed (exit 3)
 Exit, the first that applies, so a scheduler reads one state from one number:
       2 refused by this script before any write: a lifetime over a maximum the broker's token TTL policy publishes (for
-        a create or a rotation, read first); the client exists (for a create); no state file records the client
+        a create or a rotation, read first); the client exists (for a create); its id is in the ledger of deleted ids
+        (for a create, its plan included, before anything is sent); no state file records the client
         with this uuid (for a rotation, a retirement or a teardown), the state file records it in another realm, or
         there is no client by that id (for a rotation or a retirement, in the fleet's only realm or the realm the
         state file records); the run is signed in as the client, or its bearer is not a JWT this script can read or
@@ -1130,9 +1137,45 @@ def _old_token(a: argparse.Namespace) -> str | None:
     return held if held is not None else _read(a.old_token_file)
 
 
+# ── the ledger of deleted ids: a client is never made again under an id once deleted ────────────────────────────
+# On the reference estate vCenter's privilege query (FetchUserPrivilegeOnEntities) went on reporting a deleted API
+# client's role for the client's id: 101 minutes after the fleet deleted it on two management vCenters, and 48 days
+# after on one, a name never created reporting none. What it would enforce for a new client of that id was not tried,
+# so a teardown lists the id it removed, and a create refuses an id the ledger lists.
+def ledger_path() -> str:
+    return os.environ.get("DELETED_LEDGER") or "api_client.deleted.json"
+
+
+def ledger_ids(path: str) -> set[str] | None:
+    """The ids the ledger lists, lower-cased; none when there is no ledger yet; None when it cannot be read."""
+    if not os.path.exists(path):
+        return set()
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+        return {str(row["client_id"]).lower() for row in doc["deleted"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def ledger_add(path: str, client_id: str, removed: str) -> None:
+    """List one removed id, once; written whole to a file beside it, then moved over the ledger."""
+    doc = {"about": "API client ids removed by api_client.py --teardown; a create refuses each of them", "deleted": []}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    if client_id.lower() not in {str(row["client_id"]).lower() for row in doc["deleted"]}:
+        doc["deleted"].append({"client_id": client_id, "removed": removed})
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(json.dumps(doc, indent=1) + "\n")
+    os.replace(tmp, path)
+
+
 def teardown(fleet: Fleet, rid: str, client_id: str, record: dict) -> int:
     """Delete the client's tokens and the client, then read both lists for residue. Only a client this script made,
-    and never the client the run is signed in as; a client that is not there removes nothing and exits 0."""
+    and never the client the run is signed in as; a client that is not there removes nothing and exits 0. A removal
+    that reads back clean lists the id in the ledger of deleted ids (DELETED_LEDGER), never under --replay."""
     tk, cl = tokens(fleet, rid), clients(fleet, rid)
     if tk is None or cl is None:
         return EXIT_UNREAD
@@ -1161,6 +1204,16 @@ def teardown(fleet: Fleet, rid: str, client_id: str, record: dict) -> int:
     if clean and rows:
         state["removed"] = replay_now().strftime("%Y-%m-%dT%H:%M:%SZ")
         save_state(state_file, state)
+        if REPLAY is not None:
+            record["ledger"] = "not written under --replay"
+        else:
+            try:
+                ledger_add(ledger_path(), client_id, state["removed"])
+                record["ledger"] = "the removed id listed"
+            except (OSError, ValueError, KeyError, TypeError) as e:
+                record["undetermined"] = (f"the client was removed and the ledger of deleted ids was not written "
+                                          f"({type(e).__name__}): list the id in it by hand before any create")
+                return EXIT_UNREAD
     if "error" in rb:
         return EXIT_UNREAD
     return EXIT_OK if clean else EXIT_NOT_HELD
@@ -1432,6 +1485,16 @@ def _run(argv: list[str] | None = None) -> int:
     if a.realm is not None and not a.realm.strip():
         print("--realm is empty: give the realm's name or its id, as GET /ssorealms lists them", file=sys.stderr)
         return EXIT_USAGE
+    if not (a.teardown or a.retire_old or a.rotate):   # a create, its plan included: the ledger before anything else
+        gone = ledger_ids(ledger_path())
+        if gone is None:
+            print(f"{ledger_path()} cannot be read as the ledger of deleted ids; nothing was sent", file=sys.stderr)
+            return EXIT_USAGE
+        if a.client_id.lower() in gone:
+            print(f"refused: {a.client_id} is in the ledger of deleted ids ({ledger_path()}); a client is never made again "
+                  "under a deleted id, since vCenter's privilege query has gone on reporting a deleted client's role for its id;"
+                  "choose another id. Nothing was sent", file=sys.stderr)
+            return EXIT_REFUSED
     if not a.execute:
         lines = plan_lines(a)
         if a.redact:   # the plan carries the host, the client id and the realm you gave; a shared transcript none
