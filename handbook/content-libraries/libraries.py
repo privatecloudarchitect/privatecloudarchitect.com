@@ -39,7 +39,8 @@ project, namespace, library, image and file name, and for image ids; it refuses 
 
 Sign-in, one of:
   VCFA_REFRESH_TOKEN_FILE            a refresh token minted for the organization, in a file of mode 0600
-  VCFA_USER and VCFA_PASSWORD_FILE   a session login as user@org, the password in a file of mode 0600
+  VCFA_USER and VCFA_PASSWORD_FILE   a session login as <VCFA_USER>@<org>, VCFA_USER the login name your
+                                     organization's identity source maps, the password in a file of mode 0600
 A secret file open to group or other is refused before it is read.
 
 Run:
@@ -88,6 +89,14 @@ PLACEHOLDER = re.compile(r"(\{\{[^}]*\}\})")
 QUANTITY = re.compile(r"^([0-9]+)(Ki|Mi|Gi|Ti|Pi|Ei|k|M|G|T|P|E)?$")
 FACTOR = {None: 1, "k": 10**3, "M": 10**6, "G": 10**9, "T": 10**12, "P": 10**15, "E": 10**18,
           "Ki": 2**10, "Mi": 2**20, "Gi": 2**30, "Ti": 2**40, "Pi": 2**50, "Ei": 2**60}
+
+
+def session_login(user, org):
+    """The name a VCF Automation session signs in with: VCFA_USER exactly as given, then "@<org>". VCFA_USER is the
+    login name your organization's identity source maps (a UPN for a userPrincipalName source, a short name for
+    a sAMAccountName one), so nothing is split or trimmed: a UPN with its domain dropped is refused (read
+    2026-12-01: 200 with the UPN whole, 401 without its domain)."""
+    return f"{user}@{org}"
 
 
 def ctx():
@@ -187,7 +196,7 @@ class Tenant:
                 },
             )
         else:
-            basic = base64.b64encode(f"{user.split('@')[0]}@{org}:{password}".encode()).decode()
+            basic = base64.b64encode(f"{session_login(user, org)}:{password}".encode()).decode()
             req = urllib.request.Request(
                 f"https://{host}/cloudapi/1.0.0/sessions",
                 method="POST",
