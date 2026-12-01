@@ -2187,7 +2187,7 @@ capabilities:
         proven_by: "posture.py's record (posture.json): the capabilities block, entitled or not, and the design's license line"
         investment_unit: person-days
         handoff:
-          - {kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 03: the objects read the same, entitled or not; one call answers it, and its answer can change"}
+          - {kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 01: posture is a chain that ends at the VPC, and whether the region is entitled is not in it; the objects read the same, entitled or not, one call answers it, and its answer can change"}
       - id: strategy-per-vpc
         step: "The strategy chosen by its quoted description, the essential-services carve-out preferred to pure isolation, each VPC carrying the approved strategy"
         requires: [step:capabilities-read-first]
@@ -2201,33 +2201,33 @@ capabilities:
         proven_by: "posture.json's sections block: each rule with its disabled flag, the list view's trimming counted"
         investment_unit: person-days
         handoff:
-          - {kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 04: the default section is the floor, and every rule in it is disabled; read it by name"}
+          - {kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 03: the default section is the floor, and every rule in it is disabled; read it by name"}
       - id: category-and-owner-named
         step: "The policy category that enforces each isolation promise named, with its owner"
         requires: [step:strategy-per-vpc]
         proven_by: "the promise table on the record: each promise with its category and owner"
         investment_unit: person-days
         handoff:
-          - {kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 05: a tenant writes in the lowest of three categories; name the category and the owner for each promise"}
+          - {kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 04: a tenant writes in the lowest of three categories; name the category and the owner for each promise"}
       - id: rules-landed-disabled-then-enabled
         step: "Every rule landed disabled over a named group, Realized verified, then enabled with one field after a proof on throwaway objects"
         requires: [step:sections-read-by-name]
         proven_by: "the traffic test's dated record (traffic.json): landed disabled left traffic alone, enabled blocked, disabled released, no residue"
         investment_unit: person-days
         handoff:
-          - {kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 06: a rule is a document that ships disabled, and the change that alters traffic is one field"}
+          - {kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 05: a rule is a document that ships disabled, and the change that alters traffic is one field"}
       - id: four-reads-scheduled
         step: "The four reads scheduled beside the hardening loop, a page when posture.py exits non-zero"
         requires: [step:sections-read-by-name]
         proven_by: "the scheduled series of posture runs, the run failing the day a firewall capability turns off"
         investment_unit: person-days
         handoff:
-          - {kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 07: the audit is four reads, and the first one is not about posture"}
+          - {kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 06: the audit is four reads, and the first one is not about posture"}
     sustain:
-      - {id: posture-audit, loop: "Run the four reads and read the posture per VPC against the approved strategies", runner: security-team, cadence: P1M, trigger: [schedule], toil: engineering, toil_reason: "carried by a companion; a person reads only its findings", carried_by: "deploy/privatecloudarchitect/companion/staging/handbook/microsegmentation/posture.py", effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 07: the four reads, on a schedule"}]}
+      - {id: posture-audit, loop: "Run the four reads and read the posture per VPC against the approved strategies", runner: security-team, cadence: P1M, trigger: [schedule], toil: engineering, toil_reason: "carried by a companion; a person reads only its findings", carried_by: "deploy/privatecloudarchitect/companion/staging/handbook/microsegmentation/posture.py", effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 06: the four reads, on a schedule"}]}
       - {id: strategy-review, loop: "Approve or revise the strategy each VPC carries, by its quoted description", runner: security-team, cadence: P3M, trigger: [schedule], toil: toil, toil_reason: "manual: a reviewer decides per VPC, recorded by hand", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 02: the strategy chosen by its quoted description, reviewed each quarter"}]}
-      - {id: rule-proof, loop: "Prove each new or changed rule on a throwaway pair: landed disabled, enabled by one field, released", runner: security-team, cadence: P3M, trigger: [schedule, release], toil: engineering, toil_reason: "carried by a companion's round trip and traffic test on throwaway objects; a person reads the verdict", carried_by: "deploy/privatecloudarchitect/companion/staging/handbook/microsegmentation/traffic.py", effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 06: the pair's traffic stops on the enable, and nothing is left behind"}]}
-      - {id: drift-read, loop: "Read the region's capabilities, the strategies, the attachments and the sections", runner: security-team, cadence: P1W, trigger: [schedule], toil: engineering, toil_reason: "carried by a companion; a person reads only its findings", carried_by: "deploy/privatecloudarchitect/companion/staging/handbook/microsegmentation/posture.py", effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 03: the capability list, read on the cadence"}]}
+      - {id: rule-proof, loop: "Prove each new or changed rule on a throwaway pair: landed disabled, enabled by one field, released", runner: security-team, cadence: P3M, trigger: [schedule, release], toil: engineering, toil_reason: "carried by a companion's round trip and traffic test on throwaway objects; a person reads the verdict", carried_by: "deploy/privatecloudarchitect/companion/staging/handbook/microsegmentation/traffic.py", effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 05: the pair's traffic stops on the enable, and nothing is left behind"}]}
+      - {id: drift-read, loop: "Read the region's capabilities, the strategies, the attachments and the sections", runner: security-team, cadence: P1W, trigger: [schedule], toil: engineering, toil_reason: "carried by a companion; a person reads only its findings", carried_by: "deploy/privatecloudarchitect/companion/staging/handbook/microsegmentation/posture.py", effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/microsegmentation"], what: "[[ch:microsegmentation]]'s plate 01: the capability list, read on the cadence"}]}
       - {id: instrument-upkeep, loop: "Keep the posture read and the traffic test running and check both against each release's security objects", runner: security-team, cadence: P1M, trigger: [schedule, release], toil: engineering, toil_reason: "the upkeep an automation carries as its own sustain loop (research/r2 G2)", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: untaught, what: "the strategy layer's own instruments, which no handbook page teaches", category: "the strategy layer's instrument upkeep", lane: "64", message: {sent: "2026-10-30", answer: "the strategy pages of PH4; the upkeep stays each capability's sustain loop (DEC-18)", answered: "2026-10-30"}}]}
     value:
       - id: firewall-capabilities-unentitled
