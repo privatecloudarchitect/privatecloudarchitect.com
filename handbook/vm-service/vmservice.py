@@ -30,7 +30,7 @@ Everything here is read-only.
 
 Sign-in, one of:
   VCFA_REFRESH_TOKEN_FILE   a refresh token minted for the organization, in a file of mode 0600
-  VCFA_USER and VCFA_PASSWORD_FILE   a session login as user@org (the password from a file of mode 0600, or
+  VCFA_USER and VCFA_PASSWORD_FILE   a session login as <login>@<org>, <login> being the login name your organization's identity source maps (a short name, or a UPN name@domain kept whole; G-1014) (the password from a file of mode 0600, or
                             VCFA_PASSWORD, the value itself, which lands in the shell's history)
 A secret file open to group or other is refused before it is read.
 
@@ -153,7 +153,7 @@ class Labels:
 
 class Estate:
     def __init__(self, host, org, refresh_token=None, user=None, password=None):
-        """A tenant bearer, from the organization's refresh token or from a session login as user@org. A refused
+        """A tenant bearer, from the organization's refresh token or from a session login as <login>@<org>, <login> being the login name your organization's identity source maps (a short name, or a UPN name@domain kept whole; G-1014). A refused
         mint ends the run with the server's own answer: "invalid_grant" means the refresh token is dead, a 401 at
         the session means the login is."""
         self.host = host
@@ -165,7 +165,7 @@ class Estate:
                 headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"})
         else:
             self.kind = "session login"
-            basic = base64.b64encode(f"{user.split('@')[0]}@{org}:{password}".encode()).decode()
+            basic = base64.b64encode(f"{user}@{org}:{password}".encode()).decode()
             req = urllib.request.Request(f"https://{host}/cloudapi/1.0.0/sessions", method="POST",
                                          headers={"Authorization": f"Basic {basic}", "Accept": "application/json;version=40.0"})
         try:

@@ -26,6 +26,8 @@ underneath, and then the blueprints.
 Run:
   export VCFA_HOST=<automation-fqdn> VCFA_ORG=<org>
   export VCFA_USER=<account> VCFA_PASSWORD_FILE=~/.vcf/vcfa-password   # or VCFA_REFRESH_TOKEN_FILE
+                                   # VCFA_USER: the login name your organization's identity source maps,
+                                   # a short name or a UPN name@domain kept whole, sent as <login>@<org> (G-1014)
   export GUESTCFG_NAMESPACE=<a-throwaway-namespace-you-may-build-in>
   export TLS_VERIFY=false                                              # only on a self-signed lab CA
 
@@ -289,7 +291,7 @@ class Estate:
             req = urllib.request.Request(f"https://{self.host}/oauth/tenant/{self.org}/token", data=body, method="POST",
                                          headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"})
         else:
-            basic = base64.b64encode(f"{self._user.split('@')[0]}@{self.org}:{self._password}".encode()).decode()
+            basic = base64.b64encode(f"{self._user}@{self.org}:{self._password}".encode()).decode()
             req = urllib.request.Request(f"https://{self.host}/cloudapi/1.0.0/sessions", method="POST",
                                          headers={"Authorization": f"Basic {basic}", "Accept": "application/json;version=40.0"})
         try:

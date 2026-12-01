@@ -25,7 +25,7 @@ Every name that belongs to your estate is replaced by a stable placeholder on th
 can be published and diffed; the script refuses to write a record in which any estate name survived. Stdlib only. No token is printed or written.
 
 Env:  VCFA_HOST, VCFA_ORG, and either VCFA_REFRESH_TOKEN_FILE (an api-token minted for that org, mode 0600) or
-      VCFA_USER with VCFA_PASSWORD_FILE (a session login as user@org, which needs nothing pre-minted; the password
+      VCFA_USER with VCFA_PASSWORD_FILE (a session login as <login>@<org>, <login> being the login name your organization's identity source maps (a short name, or a UPN name@domain kept whole; G-1014), which needs nothing pre-minted; the password
       from a file of mode 0600, or VCFA_PASSWORD, the value itself, which lands in the shell's history); a secret
       file open to group or other is refused before it is read; TLS_VERIFY=false on a self-signed lab CA; OUT_DIR
       (default .); VCFA_PROVIDER_BEARER_FILE (optional, mode 0600) for the provider edges
@@ -131,7 +131,7 @@ class Cci:
                                          headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"})
         else:
             self.kind = "session"
-            basic = __import__("base64").b64encode(f"{user.split('@')[0]}@{org}:{password}".encode()).decode()
+            basic = __import__("base64").b64encode(f"{user}@{org}:{password}".encode()).decode()
             req = urllib.request.Request(f"https://{host}/cloudapi/1.0.0/sessions", method="POST",
                                          headers={"Authorization": f"Basic {basic}", "Accept": "application/json;version=40.0"})
         try:

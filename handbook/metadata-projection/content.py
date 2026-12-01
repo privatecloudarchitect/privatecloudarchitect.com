@@ -53,7 +53,7 @@ script refuses to write a record in which one survived.
 Run:
   export VCFA_HOST=<automation-fqdn>          # question 1 and 2
   export VCFA_ORG=<organization>
-  export VCFA_USER=<username>                 # the bare account, not the UPN
+  export VCFA_USER=<login>                    # the login name your org's identity source maps: short name or UPN
   export VCFA_PASSWORD_FILE=/path/to/pw       # mode 0600
   export VC_HOST=<vcenter-fqdn>               # question 3 and 6
   export VC_USER=<username@domain>            # needs tag read AND namespace read for question 6

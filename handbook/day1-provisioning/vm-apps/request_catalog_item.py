@@ -10,7 +10,7 @@ measured both 8.18 calls refused: the login answered 404, and /iaas/api/login re
 invalid_grant. This script signs in the 9.1.1 way, makes the request the way the 9.1 guide makes it, and prints the
 8.18 form of each step, so a migration can be read off its output.
 
-   1 sign in        the organization's API token, exchanged for a one-hour bearer; or a session as user@org
+   1 sign in        the organization's API token, exchanged for a one-hour bearer; or a session as <login>@<org>, <login> being the login name your organization's identity source maps (a short name, or a UPN name@domain kept whole; G-1014)
    2 organization   a VM Apps organization answers /iaas/api/projects; an All Apps one refuses it with 403
    3 project        found by name
    4 catalog item   found by name among the items shared to the project
@@ -39,7 +39,7 @@ Sign-in to VCF Automation, one of:
                         guide asks for the Assembler Administrator or Service Broker Administrator role. It lasts 90
                         days unless your administrator changed the lifetime. VCFA_API_TOKEN, the value itself, also
                         works and lands in the shell's history.
-  VCFA_USER and VCFA_PASSWORD_FILE   a session as user@org, the password from a file of mode 0600 (or VCFA_PASSWORD).
+  VCFA_USER and VCFA_PASSWORD_FILE   a session as <login>@<org>, <login> being the login name your organization's identity source maps (a short name, or a UPN name@domain kept whole; G-1014), the password from a file of mode 0600 (or VCFA_PASSWORD).
 A credential or inputs file that is missing, unreadable or open to group or other is refused before anything is sent.
 
 The request:
@@ -249,7 +249,7 @@ def say(step, text, was=True):
 
 def sign_in(v, org, token=None, user=None, password=None):
     """A bearer from the organization's API token (Broadcom's documented way for a VM Apps organization) or from a
-    session as user@org, and the name it signs in as. A refusal ends the run with the reason and what to do."""
+    session as <login>@<org>, <login> being the login name your organization's identity source maps (a short name, or a UPN name@domain kept whole; G-1014), and the name it signs in as. A refusal ends the run with the reason and what to do."""
     if token:
         path = f"/tm/oauth/tenant/{urllib.parse.quote(org, safe='')}/token"
         st, body, _ = v.call("POST", path, form={"grant_type": "refresh_token", "refresh_token": token}, auth=False)
@@ -263,13 +263,13 @@ def sign_in(v, org, token=None, user=None, password=None):
         else:
             raise Stop(2, f"the token exchange answered {st or 'nothing'}: {detail(body)}")
     else:
-        basic = base64.b64encode(f"{user.split('@')[0]}@{org}:{password}".encode()).decode()
+        basic = base64.b64encode(f"{user}@{org}:{password}".encode()).decode()
         st, body, headers = v.call("POST", "/cloudapi/1.0.0/sessions", accept=CLOUDAPI, basic=basic)
         if st == 200 and headers.get("x-vmware-vcloud-access-token"):
             v.bearer, v.how = headers["x-vmware-vcloud-access-token"], "session"
-            said = f"session as {user.split('@')[0]}@{org}"
+            said = f"session as {user}@{org}"
         elif st == 401:
-            raise Stop(2, f"the session sign-in was refused (401) for {user.split('@')[0]}@{org}: check the account, "
+            raise Stop(2, f"the session sign-in was refused (401) for {user}@{org}: check the account, "
                           "its password, and that VCFA_ORG is the organization's Name in Provider Management")
         else:
             raise Stop(2, f"the session sign-in answered {st or 'nothing'}: {detail(body)}")

@@ -69,7 +69,7 @@ whatever you have; a missing plane produces `not credentialed` in the record rat
 ```bash
 export VCFA_HOST=<automation-fqdn>
 export VCFA_ORG=<organization>
-export VCFA_USER=<username>                 # the bare account, not the UPN
+export VCFA_USER=<login>                    # the login name your org's identity source maps: short name or UPN
 export VCFA_PASSWORD_FILE=/path/to/pw       # mode 0600
 export VC_HOST=<vcenter-fqdn>
 export VC_USER=<username@domain>            # tag read, plus namespace read for the population

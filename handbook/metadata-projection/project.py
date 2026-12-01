@@ -30,7 +30,7 @@ neither passed nor failed. A ratio over nothing is not a pass.
 --apply attaches the tags a drifted assignment lacks, then reads every written machine back. A SINGLE-cardinality
 category holding another value is held, not changed, unless --allow-change, which detaches the old value first.
 
-Env:   VCFA_HOST, VCFA_ORG, VCFA_USER (the bare account), VCFA_PASSWORD_FILE (mode 0600);
+Env:   VCFA_HOST, VCFA_ORG, VCFA_USER (the login name your org's identity source maps), VCFA_PASSWORD_FILE (mode 0600);
        VC_HOST, VC_USER, VC_PASSWORD_FILE (mode 0600; tag read, namespace read, and tag attach for --apply);
        TLS_VERIFY=false only on a self-signed lab CA
 Usage: python3 project.py --mapping projection.json [--apply [--allow-change]] [--no-cluster-nodes] [--record FILE]

@@ -32,7 +32,7 @@ strings are the product's vocabulary and are kept, because they are the lesson.
 
 Sign-in to VCF Automation, one of:
   VCFA_REFRESH_TOKEN_FILE   a refresh token minted for the organization, in a file of mode 0600
-  VCFA_USER and VCFA_PASSWORD_FILE   a session login as user@org (the password from a file of mode 0600, or
+  VCFA_USER and VCFA_PASSWORD_FILE   a session login as <login>@<org>, <login> being the login name your organization's identity source maps (a short name, or a UPN name@domain kept whole; G-1014) (the password from a file of mode 0600, or
                             VCFA_PASSWORD, the value itself, which lands in the shell's history)
 vCenter, for the credential row and --probe-vcenter: VC_HOST, with VCENTER_USER and VCENTER_PASSWORD_FILE or
 VC_SESSION_FILE holding a vmware-api-session-id. A secret file open to group or other is refused before it is read.
@@ -161,7 +161,7 @@ class Estate:
     """One bearer, three base URLs: the org gateway, the classic API, and each namespace's own endpoint."""
 
     def __init__(self, host, org, refresh_token=None, user=None, password=None):
-        """A tenant bearer, from the organization's refresh token or from a session login as user@org. A refused
+        """A tenant bearer, from the organization's refresh token or from a session login as <login>@<org>, <login> being the login name your organization's identity source maps (a short name, or a UPN name@domain kept whole; G-1014). A refused
         mint ends the run with the server's own answer."""
         self.host = host
         if refresh_token:
@@ -171,7 +171,7 @@ class Estate:
                                          headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"})
         else:
             self.kind = "session login"
-            basic = base64.b64encode(f"{user.split('@')[0]}@{org}:{password}".encode()).decode()
+            basic = base64.b64encode(f"{user}@{org}:{password}".encode()).decode()
             req = urllib.request.Request(f"https://{host}/cloudapi/1.0.0/sessions", method="POST",
                                          headers={"Authorization": f"Basic {basic}", "Accept": "application/json;version=40.0"})
         try:

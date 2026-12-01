@@ -57,7 +57,7 @@ export OPS_API_TOKEN_FILE=<a file holding your api-token, mode 0600>
 export VCFA_HOST=<automation-fqdn> VCFA_ORG=<organization>
 ( umask 077; mkdir -p ~/.vcf && cat > ~/.vcf/vcfa-api-token )   # paste the API token, then Ctrl-D
 export VCFA_REFRESH_TOKEN_FILE=~/.vcf/vcfa-api-token              # mode 0600, exchanged for a bearer
-# or a session login: VCFA_USER=<account, without @domain> with VCFA_PASSWORD_FILE (mode 0600) or VCFA_PASSWORD
+# or a session login: VCFA_USER=<the account's login name> with VCFA_PASSWORD_FILE (mode 0600) or VCFA_PASSWORD
 # the run prints which way it signed in, and --record keeps it as planes.vcfa: api-token or session
 # the audit trail by a session sign-in of its own (optional): an API token's session reads only its own client's events
 export VCFA_TRAIL_USER=<login name: the UPN for a directory account>
@@ -80,8 +80,10 @@ Two details decide whether a plane reads or skips:
   client holding only a viewer role listed the policies and was refused the export with HTTP 403, and the
   alert-scope read became a skip that quotes the refusal. A skip of this kind names an owner whose credential
   lacks a right, not a plane without an owner.
-- **`VCFA_USER` is the bare account name.** The login principal is `<VCFA_USER>@<VCFA_ORG>`, so an
-  account written as `user@domain` is refused at sign-in.
+- **`VCFA_USER` is the account's login name, as your organization's identity source maps it.** That is the bare
+  name for a local account or a source that signs in by a short name, and the UPN `name@domain`, kept whole, for one
+  that maps the userPrincipalName. The principal sent is `<VCFA_USER>@<VCFA_ORG>`, so the other form is refused at
+  sign-in (G-1014).
 
 A refused sign-in skips that plane, not the run: its reads are recorded as skips that quote the refusal, the
 other planes still read, and the folder is written with exit code 2.
