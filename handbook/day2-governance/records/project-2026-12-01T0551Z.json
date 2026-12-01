@@ -1,0 +1,56 @@
+{
+ "project": "{{project-1}}",
+ "policiesHeld": 9,
+ "scopedElsewhere": 7,
+ "policies": [
+  {
+   "grade": "applied",
+   "type": "action",
+   "scope": "organization",
+   "fieldsNameAnotherProject": false,
+   "enforcement": "HARD",
+   "name": "{{policy-4}}",
+   "scopeClauses": 0,
+   "targetClauses": 0,
+   "inDecisions": 4,
+   "ranks": [
+    1
+   ]
+  },
+  {
+   "grade": "applied",
+   "type": "action",
+   "scope": "project",
+   "fieldsNameAnotherProject": false,
+   "enforcement": "HARD",
+   "name": "{{policy-9}}",
+   "scopeClauses": 0,
+   "targetClauses": 0,
+   "inDecisions": 4,
+   "ranks": [
+    2
+   ]
+  }
+ ],
+ "decisions": 4,
+ "decisionsByType": {
+  "action": 4
+ },
+ "rankOrder": {
+  "decisionsWithPolicies": 4,
+  "bothScopes": 4,
+  "organizationRankedFirst": 4,
+  "projectHoldsRankOneWithNoOrganizationPolicy": 0
+ },
+ "unmatchedDecisions": 0,
+ "membersByRole": {
+  "administrators": 2,
+  "advancedUsers": 0,
+  "auditors": 0,
+  "users": 0
+ },
+ "sharedItems": 0,
+ "sharedItemsStatus": 200,
+ "captured_utc": "2026-12-01T05:51:13Z",
+ "signIn": "session login"
+}

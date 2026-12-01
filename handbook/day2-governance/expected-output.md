@@ -186,3 +186,31 @@ wrote fences.json; no project, user, organization or host name is recorded; exit
 It exited 0: the lease was set from the policy, the first destroy request waited for approval and the rejection kept the
 deployment, and the second request, approved, removed it. The run before it, at 21:06Z, gave the same answer; its
 record is `records/fences-2026-10-22T2106Z.json`.
+
+## One project: `--project <name>`
+
+Run against one project of a VCF Automation 9.1.2.0 organization on 2026-12-01, signed in with a session login; the
+record is [`records/project-2026-12-01T0551Z.json`](records/project-2026-12-01T0551Z.json):
+
+```
+$ python3 governance.py --project <name>
+governance.py: one project, the policies that may and do apply to it, and who may request, read-only
+
+  project {{project-1}}
+  policies: 9 held in the organization; 2 may apply here by their scope fields, 7 scoped to other projects
+     APPLIED    action  organization HARD  {{policy-4}}: applied in 4 of 4 decision(s), at rank 1
+     APPLIED    action  project      HARD  {{policy-9}}: applied in 4 of 4 decision(s), at rank 2
+  decisions for it: 4, by type {'action': 4}; both scopes in 4, the organization ranked first in 4; a project policy at rank 1 with no organization policy: 0 of 4
+  who may request in it: membership and sharing, two conditions, both needed
+     membership, by role, from the project service's lists: administrators 2, advancedUsers 0, auditors 0, users 0
+     sharing, from the catalog's items for the project, as this sign-in reads them: 0 item(s); a member of a project with nothing shared to it can request nothing
+
+wrote project.json; the project, every policy and every identifier replaced by a placeholder
+exit 0
+```
+
+Both policies the fields allow were applied to every decision of the project: the organization-scoped one at rank 1,
+the project's own at rank 2, the order the 9.1.1 run above read across a whole organization's log. A policy the fields allow and no decision names
+prints as `CANDIDATE`, and a project no decision holds exits 1 with every policy a candidate. The organization held no
+released catalog item when this ran (its unfiltered item list also answered 0), so no member could request anything,
+and the sharing read's project filter met no item to filter.

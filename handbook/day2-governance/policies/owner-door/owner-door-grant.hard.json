@@ -1,0 +1,24 @@
+{
+  "name": "Members: (User) Owner Door | Action Scope: ALL | Visibility: what it created",
+  "typeId": "com.vmware.policy.deployment.action",
+  "enforcementType": "HARD",
+  "orgId": "<org-uuid>",
+  "projectId": "<project-uuid>",
+  "criteria": {
+    "matchExpression": [
+      {
+        "key": "createdBy",
+        "operator": "eq",
+        "value": "<owner-identity>"
+      }
+    ]
+  },
+  "definition": {
+    "allowedActions": [
+      {
+        "actions": ["*"],
+        "authorities": ["USER:<owner-identity>"]
+      }
+    ]
+  }
+}

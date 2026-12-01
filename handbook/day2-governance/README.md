@@ -10,17 +10,20 @@ Two HARD Day-2 action policies, shipped as one change, named per the sheet's con
 platform's validation answers were read again on VCF Automation 9.1.1.0100 on 2026-10-18
 ([`expected-output.md`](expected-output.md)). The two deletion fences that are policies, approval on destroy and a
 lease, were exercised on throwaway objects on 9.1.1 on 2026-10-22 by `fences.py`, twice, the same answer both times.
+The project view (`--project`) was read on VCF Automation 9.1.2.0 on 2026-12-01
+([`records/project-2026-12-01T0551Z.json`](records/project-2026-12-01T0551Z.json)).
 
 ## What is here
 
 | Step | File | What it does |
 |---|---|---|
 | 1 | [`governance.py`](governance.py) | Read-only. Asks the policy plane to describe itself: the types this build declares, the three schemas each publishes, the capability flags and limits that make them unequal, the action selectors and the tree their wildcards form, the policies your organization holds, and the decision log with the rank the plane gave each applied policy and the effective definition it computed. Writes two records with every organization value replaced by a placeholder. |
-| 2 | `--rehearse` | Optional. Runs the platform's own dry run of one more policy, reads back the decisions it would have produced, and proves the policy list is unchanged. |
-| 3 | [`policies/`](policies/) | The two-policy first change, as importable bodies. |
+| 2 | `--rehearse` | Optional. Runs the platform's own dry run of one more policy, reads back the decisions it would have produced, and proves the policy list is unchanged. With `--body <policy.json>` it rehearses your own body instead, checked first; see [About `--rehearse`](#about---rehearse). |
+| 3 | [`policies/`](policies/) | The two-policy first change, and the owner door's grant, as importable bodies. |
 | 4 | `--actions <deployment-id>` | Read-only. Reads one deployment's actions as you until two reads five seconds apart agree, and prints the count it settled on: the read to trust after a policy change. |
 | 5 | `--authority <authority>` | Holds one authority against the forms the decision log writes (prefix, case, the group's trailing `@`), sends it through the platform's own check with `validationOnly`, which creates nothing, and says whether any decision holds a bucket for it yet. |
-| 6 | [`fences.py`](fences.py) `--project <project>` | Writes, on objects it creates and deletes. A throwaway blueprint that provisions nothing, a lease and an approval on `Deployment.Delete` each scoped to that blueprint alone, one deployment, then two destroy requests: one you reject, one you approve. Records what each step did. See [the two deletion fences](#the-two-deletion-fences-that-are-policies). |
+| 6 | `--project <name>` | Read-only. One project's governance: each policy whose scope fields let it apply there, printed as a candidate, and as applied only where a decision of that project names it, with the rank the plane gave it; the project's decisions and their rank order; and who may request in it, as two conditions read apart, membership by role from the project service and the catalog items shared to the project. Writes `project.json` with the same placeholders. |
+| 7 | [`fences.py`](fences.py) `--project <project>` | Writes, on objects it creates and deletes. A throwaway blueprint that provisions nothing, a lease and an approval on `Deployment.Delete` each scoped to that blueprint alone, one deployment, then two destroy requests: one you reject, one you approve. Records what each step did. See [the two deletion fences](#the-two-deletion-fences-that-are-policies). |
 
 ```bash
 export VCFA_HOST=<automation-fqdn> VCFA_ORG=<org> VCFA_USER=<account>
@@ -30,16 +33,35 @@ export TLS_VERIFY=false                                    # only on a self-sign
 
 python3 governance.py                          # read-only
 python3 governance.py --rehearse               # also ask what one more policy would do
+python3 governance.py --rehearse --body policies/owner-door/owner-door-grant.hard.json   # ... your own body, filled in
 python3 governance.py --actions <deployment-id>
 python3 governance.py --authority 'GROUP:Engineers@'
+python3 governance.py --project <name>          # read-only
 python3 fences.py --project <a project nobody depends on>   # writes, then deletes; see below
 ```
 
-The sign-in is a session login as `<account>@<org>`, or a refresh token minted for the organization in a file of
-mode 0600. A secret file open to group or other is refused before it is read. Exit codes: 0 read (for `--actions`
-the count settled, for `--authority` well formed and held by a decision); 1 for `--actions` no two reads agreed
-within a minute, for `--authority` well formed and held by no decision yet; 2 a call failed or the sign-in was
-refused; 3 for `--authority` a form the decision log never holds; 5 an unknown argument.
+The sign-in is a session login as `<account>@<org>`, where `<account>` (`VCFA_USER`) is the login name your
+organization's identity source maps, a short name or a UPN `name@domain`, sent whole, or a refresh token minted for
+the organization in a file of
+mode 0600. A secret file open to group or other is refused before it is read, and a session login is signed out when
+the script exits. Exit codes: 0 read (for `--actions` the count settled, for `--authority` well formed and held by a
+decision, for `--project` decisions hold the project); 1 for `--actions` no two reads agreed within a minute, for
+`--authority` well formed and held by no decision yet, for `--project` no decision holds the project yet, so every
+policy printed is a candidate; 2 a call failed or the sign-in was refused; 3 for `--authority` a form the decision
+log never holds; 4 for `--project` no project of that name is visible to you; 5 an unknown argument, or `--body`
+without `--rehearse`; 6 for `--body` a file it will not rehearse, or a check that refused it, with nothing sent to the
+dry run.
+
+### About `--project`
+
+A policy's scope fields say where it can apply: a project-scoped policy names its project, and an organization-scoped
+one names none and may narrow itself with criteria only the platform evaluates. So a field match makes a policy a
+candidate, and the view prints it as one. The decision log says what the plane applied, so a policy prints as applied
+only where a decision of that project names it, with the rank it was given there. For a project no decision holds yet,
+every policy prints as a candidate under the line that no decision holds it. Who may request is two conditions, read
+apart: membership by role (the project
+service's lists, each the mirror of one project role's bindings on 9.1) and what is shared to the project (the
+catalog's items for it, as you read them). A member of a project with nothing shared to it can request nothing.
 
 `policy-model.json` and `decisions.json` are what it writes, and the chapter's plates render them. The decision
 log is read in full, every page sorted by id: the plane serves at most 200 entries a page, and a read without a
@@ -62,6 +84,15 @@ There is a narrower mode, `?validationOnly=true`, which checks the policy body a
 anything: the cheap gate for a pipeline. `--authority` uses it. It refuses an action that exists nowhere and a
 missing required field by name, and accepts an authority with no prefix, which is why the authority needs its
 own check.
+
+`--rehearse --body <policy.json>` rehearses your own body through the same dry run, and writes nothing. Before any
+call it refuses a file that is not a JSON object with a name, a typeId and a definition; one carrying an `id` (a
+policy that exists, which would need an update); one whose typeId `policy-model.json` does not know or marks with
+no dry run (the approval type); and one still carrying a `<placeholder>`. Then, for an action policy, each
+authority is held against the forms the decision log holds, as `--authority` holds it. A prefix the log holds none
+of yet, among the three the plane writes, is reported as not judged rather than refused: a log whose policies name
+only groups says nothing of a `USER:` authority. Then the platform's own check, `validationOnly`. Only a body that
+passes all of them is sent to the dry run.
 
 ## The two deletion fences that are policies
 
@@ -103,6 +134,17 @@ alone therefore strands the platform team in the same instant it governs the ten
 |---|---|---|
 | `policies/tenant-group-all-actions.hard.json` | every action, on what their role makes visible | the tenant group (bound to `edit`: own-only) |
 | `policies/operators-grant.hard.json` | every action | the operators' group |
+
+A separate change, in its own folder, grants an owner door (an automation identity that requests through its own door)
+every action on what it created:
+
+| File | Grants | To |
+|---|---|---|
+| `policies/owner-door/owner-door-grant.hard.json` | every action, on the deployments whose `createdBy` is the owner (its criteria) | the owner door's identity, as `USER:<owner-identity>` |
+
+It fences the other doors only where no other grant reaches what the owner created: grants add up and nothing
+overrides anything, so it ships with `operators-grant` in the same change, in a project whose other grants do not
+reach those deployments. Fill in its three placeholders, then rehearse it with `--rehearse --body` before you create it.
 
 ## The call
 

@@ -13,7 +13,7 @@ Read-only. It asks the policy plane to describe itself rather than describing it
      one, and the effective definition it computed from them. This is the composition rule stated by the
      thing that performs it, which is why this script exists.
 
-Nothing here writes. Every organization-specific value (names of policies, groups, projects, deployments,
+Nothing here writes, and the sign-in's session is signed out at exit (G-993). Every organization-specific value (names of policies, groups, projects, deployments,
 and every identifier) is replaced by a stable placeholder, and the script refuses to write a record in which
 one survived. Action selectors, schema keys and enum values are the product's own vocabulary and are kept.
 
@@ -26,9 +26,29 @@ Two read-only checks run on their own and write nothing:
                               accepts a policy naming it (validationOnly, which creates nothing), and whether any
                               decision holds a bucket for it yet
 
+The rehearsal can take your own body instead of its built-in one, and still writes nothing:
+
+  --rehearse --body <policy.json>
+                              the platform's own dry run of the policy body in that file. Before any call: it parses
+                              as JSON, names a typeId policy-model.json knows and marks dry-runnable, carries no id and
+                              no unfilled <placeholder>. Then the platform's own check (validationOnly, which creates
+                              nothing) and, for an action policy, each authority against the forms the decision log
+                              holds. Only a body that passes all of them is sent, through the same dryRun route; the
+                              policy list is read before and after, and the run stops hard if it changed
+
+One read-only view of a single project, GETs alone, which writes project.json with the same placeholders:
+
+  --project <name>            each policy whose scope fields let it apply to the project, printed as a CANDIDATE, and
+                              as APPLIED only where a decision of that project names it, with the rank the plane gave
+                              it; the project's decisions and rank order; and who may request in it, as two conditions
+                              read apart: membership by role, from the project service, and the catalog items shared
+                              to the project, without which no member can request anything
+
 Sign-in, one of:
   VCFA_REFRESH_TOKEN_FILE   a file holding a refresh token minted for the organization, mode 0600
-  VCFA_USER and VCFA_PASSWORD_FILE   a session login as user@org (the password from a file of mode 0600, or
+  VCFA_USER and VCFA_PASSWORD_FILE   a session login as <VCFA_USER>@<org>, VCFA_USER being the login name your
+                            organization's identity source maps, a short name or a UPN name@domain, kept whole
+                            (the password from a file of mode 0600, or
                             VCFA_PASSWORD, the value itself, which lands in the shell's history)
 A file open to group or other is refused before it is read.
 
@@ -38,15 +58,23 @@ Run:
   export TLS_VERIFY=false                                               # only on a self-signed lab CA
   python3 governance.py                       # the model, the policies and the decision log
   python3 governance.py --rehearse            # also the platform's own dry run of one more policy
+  python3 governance.py --rehearse --body policies/owner-door/owner-door-grant.hard.json   # ... of your own body
   python3 governance.py --actions <deployment-id>
   python3 governance.py --authority 'GROUP:Engineers@'
+  python3 governance.py --project <name>
 
-Exit: 0 read (for --actions: the count settled; for --authority: well formed and held by a decision)
-      1 --actions: no two reads agreed within a minute; --authority: well formed, no decision holds it yet
+Exit: 0 read (for --actions: the count settled; for --authority: well formed and held by a decision; for --project:
+        decisions hold the project, so applied is read from the plane)
+      1 --actions: no two reads agreed within a minute; --authority: well formed, no decision holds it yet;
+        --project: no decision holds the project yet, so every policy printed is a candidate
       2 a call failed or the sign-in was refused
       3 --authority: written in a form the decision log never holds
-      5 an unknown argument, or a flag without its value
+      4 --project: no project of that name is visible to this sign-in
+      5 an unknown argument, a flag without its value, or --body without --rehearse
+      6 --body: the file is not a body this script will rehearse, or the platform's check or the authority forms
+        refused it; nothing was sent to the dry run
 """
+import atexit
 import base64
 import http.client
 import json
@@ -138,6 +166,14 @@ def secret(name):
     return os.environ.get(name) or None
 
 
+def session_name(user, org):
+    """The name a session login sends: the login name your organization's identity source maps, kept whole, then
+    @<org>, nothing transformed. The source defines the form: a short name (such as a sAMAccountName) or a UPN
+    name@domain. A UPN split at its first at-sign is refused: lane f8 sent both forms on VCF Automation 9.1.2.0 on
+    2026-12-01, and name@domain@org signed in (200) while name@org answered 401."""
+    return f"{user}@{org}"
+
+
 class Policy:
     def __init__(self, host, org, refresh_token=None, user=None, password=None):
         """A tenant bearer, from the organization's refresh token or from a session login as user@org. A refused
@@ -152,7 +188,7 @@ class Policy:
                 headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"})
         else:
             self.kind = "session login"
-            basic = base64.b64encode(f"{user.split('@')[0]}@{org}:{password}".encode()).decode()
+            basic = base64.b64encode(f"{session_name(user, org)}:{password}".encode()).decode()
             req = urllib.request.Request(f"https://{host}/cloudapi/1.0.0/sessions", method="POST",
                                          headers={"Authorization": f"Basic {basic}", "Accept": "application/json;version=40.0"})
         try:
@@ -168,6 +204,25 @@ class Policy:
         if not self.bearer:
             print(f"FATAL: the {self.kind} answered without a bearer")
             sys.exit(2)
+
+    def close(self):
+        """Sign the bearer out at exit: every process closes the session it opened (G-993). A session login and a bearer
+        exchanged from a refresh token are both sessions, and this call answered 204 to each (G-991). Never raises; any
+        other answer is printed, so a 406 from a version this call no longer names shows. A sign-out ends the session,
+        not the bearer, which other planes may answer until it expires (G-994)."""
+        req = urllib.request.Request(f"https://{self.host}/cloudapi/1.0.0/sessions/current", method="DELETE",
+                                     headers={"Authorization": f"Bearer {self.bearer}",
+                                              "Accept": "application/json;version=40.0"})
+        try:
+            with urllib.request.urlopen(req, context=ctx(), timeout=30) as r:
+                st = r.status
+        except urllib.error.HTTPError as e:
+            st = e.code
+        except (urllib.error.URLError, OSError):
+            st = None
+        if st != 204:
+            print(f"the sign-out of the {self.kind} answered {f'HTTP {st}' if st else 'nothing'} rather than 204; "
+                  "its session idles out instead", file=sys.stderr)
 
     def get(self, path):
         req = urllib.request.Request(f"https://{self.host}{path}",
@@ -238,16 +293,19 @@ def action_tree(selectors):
 # naming the decisions it WOULD have produced, one per target the policy would touch. That is the only way to see
 # the regime flip and the union before they are real. This function sends that call with a grant naming a group
 # that exists nowhere, reads the rehearsal back, and then re-reads the policy list to prove nothing was created.
-def rehearse(c, org_id, project_id, L, decisions=()):
-    """Ask what one more policy would do. Returns (summary, None) or (None, why)."""
+def rehearse(c, org_id, project_id, L, decisions=(), body=None):
+    """Ask what one more policy would do: the built-in probe body, or `body` as given (--body, checked by the caller
+    first). Returns (summary, None) or (None, why)."""
     st, before = c.page("/policy/api/policies")
     if st != 200:
         return None, f"the policy list answered HTTP {st}"
-    probe_name = "zz-rehearsal-that-is-never-created"
-    body = {"name": probe_name, "typeId": ACTION_TYPE, "enforcementType": "HARD",
-            "orgId": org_id, "projectId": project_id,
-            "definition": {"allowedActions": [{"actions": ["Deployment.PowerOn"],
-                                               "authorities": ["GROUP:zz-rehearsal-group@"]}]}}
+    if body is None:
+        probe_name = "zz-rehearsal-that-is-never-created"
+        body = {"name": probe_name, "typeId": ACTION_TYPE, "enforcementType": "HARD",
+                "orgId": org_id, "projectId": project_id,
+                "definition": {"allowedActions": [{"actions": ["Deployment.PowerOn"],
+                                                   "authorities": ["GROUP:zz-rehearsal-group@"]}]}}
+    probe_name, before_ids = body.get("name"), {p.get("id") for p in before}
     st2, _, headers = c.send("POST", "/policy/api/policies?dryRun=true", body)
     if st2 != 202:
         return None, f"the plane answered HTTP {st2} to a dry run rather than 202"
@@ -262,7 +320,7 @@ def rehearse(c, org_id, project_id, L, decisions=()):
             rehearsed = page["content"]
             break
     st4, after = c.page("/policy/api/policies")
-    created = [p for p in after if p.get("name") == probe_name]
+    created = [p for p in after if p.get("name") == probe_name and p.get("id") not in before_ids]
     if created:
         raise SystemExit("FATAL: the dry run created a policy; delete it by hand and do not trust this path")
     # How many policies apply to each rehearsed target today, read from the decision log: the number the rehearsed
@@ -278,6 +336,98 @@ def rehearse(c, org_id, project_id, L, decisions=()):
                                           "actions": e.get("actions") or []}
                                          for e in ((rehearsed[0].get("effectivePolicyDefinition") or {}).get("allowedActions") or [])]}]
                        if rehearsed else [])}, None
+
+
+UNFILLED = re.compile(r"<[A-Za-z0-9 _.-]+>")  # the shipped bodies' placeholders, such as <org-uuid>
+FORMS_THE_PLANE_WRITES = ("GROUP", "ROLE", "USER")  # the prefixes the 9.1.1 decision log held (expected-output.md)
+
+
+def load_body(path, model_path=None):
+    """(body, None) or (None, why): a policy body this script will rehearse, judged before any call. It parses as a
+    JSON object with a name, a typeId and a definition; carries no id (a body naming a policy that exists would need an
+    update, which this script never sends); names a typeId policy-model.json knows and marks dry-runnable (any other
+    would need a call besides the dry run); and leaves no <placeholder> unfilled."""
+    model_path = model_path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "policy-model.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            body = json.load(f)
+    except OSError as e:
+        return None, f"could not be read ({e.strerror or e})"
+    except json.JSONDecodeError as e:
+        return None, f"is not JSON ({e.msg}, line {e.lineno})"
+    except ValueError:
+        return None, "is not JSON"
+    if not isinstance(body, dict):
+        return None, "is not a JSON object"
+    missing = [k for k in ("name", "typeId", "definition") if not body.get(k)]
+    if missing:
+        return None, "has no " + ", ".join(missing)
+    if "id" in body:
+        return None, ("carries an id: it names a policy that exists, and rehearsing it would need an update, which "
+                      "this script never sends")
+    try:
+        with open(model_path, encoding="utf-8") as f:
+            types = {t["id"]: t.get("config") or {} for t in (json.load(f).get("types") or [])}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, "cannot be judged: policy-model.json was not read beside the script (run governance.py once)"
+    if body["typeId"] not in types:
+        return None, f"names typeId {body['typeId']!r}, which policy-model.json does not know"
+    if not types[body["typeId"]].get("enableDryRun"):
+        return None, (f"names typeId {body['typeId']!r}, which the model marks with no dry run: rehearsing it would "
+                      "need a call besides the dry run")
+    left = sorted(set(UNFILLED.findall(json.dumps(body))))
+    if left:
+        return None, f"still carries {', '.join(left)}: fill in your own values first"
+    return body, None
+
+
+def rehearse_body(c, body, L, decisions):
+    """--rehearse --body: the authority forms (an action policy's), then the platform's own check (validationOnly),
+    then the same dry run as the built-in body. A refusal at either check exits 6 before the dry run is sent."""
+    label = L.get("policy", body["name"])
+    auths = [a for e in ((body.get("definition") or {}).get("allowedActions") or []) for a in (e.get("authorities") or [])]
+    for a in auths:
+        if ":" in a:
+            L.get("authority", a.split(":", 1)[1])
+    print(f"\n  rehearsal of {label} ({body['typeId'].split('.')[-1]}), from --body: checked first, then the dry run")
+    if body["typeId"] == ACTION_TYPE:
+        # A prefix this log holds is judged against it, as --authority judges it. One of the three forms the plane
+        # writes (expected-output.md's table, read on 9.1.1) that this log holds none of yet is left unjudged rather
+        # than refused: an organization whose policies name only groups holds no USER: authority, and that absence says
+        # nothing of whether USER:<name> matches. Any other prefix is refused.
+        forms = authority_forms(held_authorities(decisions))
+        unjudged = [a for a in auths if a.partition(":")[0].upper() in FORMS_THE_PLANE_WRITES
+                    and a.partition(":")[0].upper() not in forms["byPrefix"]]
+        bad = [(L.scrub(a), why) for a in auths if a not in unjudged for why in form_problems(a, forms)[2]]
+        for a, why in bad:
+            print(f"     not a form the log holds: {a}: {why}")
+        if bad:
+            print("     refused: a policy naming it would match nobody; nothing was sent to the dry run")
+            sys.exit(6)
+        judged = len(auths) - len(unjudged)
+        if judged:
+            print(f"     {judged} authorit{'y is' if judged == 1 else 'ies are'} written in forms the decision log holds")
+        for a in unjudged:
+            print(f"     not judged: {L.scrub(a)}: this organization's decision log holds no "
+                  f"{a.partition(':')[0].upper()}: authority yet; the form is one the plane writes (a 9.1.1 decision "
+                  "log held all three, expected-output.md)")
+    st, answer = validate_body(c, body)
+    if st != 200:
+        print(f"     the platform's own check (validationOnly) refused it with HTTP {st}: "
+              + L.scrub(UUID.sub("{{id}}", str(answer)))[:200])
+        print("     nothing was sent to the dry run")
+        sys.exit(6)
+    print("     the platform's own check (validationOnly) accepted it, and created nothing")
+    rehearsal, why = rehearse(c, None, None, L, decisions, body=body)
+    if rehearsal is None:
+        print(f"     skipped: {why}")
+        return None
+    print(f"     it would touch {rehearsal['targetsAffected']} target(s); policies applying per target would be "
+          f"{rehearsal['wouldApplyPerTarget']}, where {rehearsal['applyTodayPerTarget']} apply today")
+    print(f"     the policy list is {rehearsal['policiesBefore']} before and {rehearsal['policiesAfter']} after: "
+          "nothing was created")
+    rehearsal["body"] = {"name": label, "typeId": body["typeId"], "validationOnly": st}
+    return rehearsal
 
 
 def held_authorities(decisions):
@@ -346,19 +496,41 @@ def settle_actions(c, deployment, every=5, limit=60):
         time.sleep(every)
 
 
-def validate_only(c, text, org_id, project_id):
-    """The platform's own check of a body naming this authority, sent with validationOnly, which creates nothing:
-    the policy list is read before and after, and the run stops hard if it changed."""
+def validate_body(c, body):
+    """The platform's own check of one policy body, sent with validationOnly, which creates nothing: the policy list is
+    read before and after, and the run stops hard if it changed."""
     st0, before = c.page("/policy/api/policies")
-    probe = "zz-validation-that-is-never-created"
-    body = {"name": probe, "typeId": ACTION_TYPE, "enforcementType": "HARD", "orgId": org_id, "projectId": project_id,
-            "definition": {"allowedActions": [{"actions": ["Deployment.PowerOn"], "authorities": [text]}]}}
     st, answer, _ = c.send("POST", "/policy/api/policies?validationOnly=true", body)
     st1, after = c.page("/policy/api/policies")
-    if st0 != 200 or st1 != 200 or len(after) != len(before) or any(p.get("name") == probe for p in after):
+    known = {p.get("id") for p in before}
+    if (st0 != 200 or st1 != 200 or len(after) != len(before)
+            or any(p.get("name") == body.get("name") and p.get("id") not in known for p in after)):
         raise SystemExit("FATAL: the policy list changed across a validation-only call, or could not be read; "
                          "check it by hand and do not trust this path")
     return st, answer
+
+
+def validate_only(c, text, org_id, project_id):
+    """The platform's own check of a body naming this authority (validate_body), which creates nothing."""
+    probe = "zz-validation-that-is-never-created"
+    body = {"name": probe, "typeId": ACTION_TYPE, "enforcementType": "HARD", "orgId": org_id, "projectId": project_id,
+            "definition": {"allowedActions": [{"actions": ["Deployment.PowerOn"], "authorities": [text]}]}}
+    return validate_body(c, body)
+
+
+def form_problems(text, forms):
+    """(prefix, name, problems): why an authority is written in a form the decision log never holds, if it is."""
+    prefix, sep, name = text.partition(":")
+    pfx, problems = prefix.upper(), []
+    if not sep or pfx not in forms["byPrefix"]:
+        problems.append(f"its prefix ({prefix + ':' if sep else 'none'}) is not one the log holds")
+    else:
+        total, at = forms["byPrefix"][pfx], forms["trailingAt"].get(pfx, 0)
+        if at == total and not name.endswith("@"):
+            problems.append(f"every {pfx}: authority the log holds ends in an at-sign, and this one does not")
+        if at == 0 and name.endswith("@"):
+            problems.append(f"no {pfx}: authority the log holds ends in an at-sign, and this one does")
+    return pfx, name, problems
 
 
 def check_authority(text, decisions, c=None, scope=None):
@@ -371,16 +543,7 @@ def check_authority(text, decisions, c=None, scope=None):
           + ", ".join(f"{k}: {v}" for k, v in forms["byPrefix"].items())
           + "; with a trailing at-sign " + (", ".join(f"{k}: {v}" for k, v in forms["trailingAt"].items()) or "none")
           + f"; names in lower case {forms['lowercaseNames']} of {forms['total']}")
-    prefix, sep, name = text.partition(":")
-    pfx, problems = prefix.upper(), []
-    if not sep or pfx not in forms["byPrefix"]:
-        problems.append(f"its prefix ({prefix + ':' if sep else 'none'}) is not one the log holds")
-    else:
-        total, at = forms["byPrefix"][pfx], forms["trailingAt"].get(pfx, 0)
-        if at == total and not name.endswith("@"):
-            problems.append(f"every {pfx}: authority the log holds ends in an at-sign, and this one does not")
-        if at == 0 and name.endswith("@"):
-            problems.append(f"no {pfx}: authority the log holds ends in an at-sign, and this one does")
+    pfx, name, problems = form_problems(text, forms)
     if c is not None and scope:
         st, answer = validate_only(c, text, *scope)
         if st == 200:
@@ -411,6 +574,152 @@ def check_authority(text, decisions, c=None, scope=None):
     return 1
 
 
+# ---- one project: the policies that may apply to it, the ones the plane applied, and who may request in it
+#
+# A policy's scope fields say where it can apply: a project-scoped policy names its project; an organization-scoped one
+# names none and may narrow itself with criteria the platform evaluates. Fields alone give a candidate list. Only the
+# decision log says what the plane applied to the project, and at what rank, so only a policy a decision names prints as
+# applied; for a project no decision holds yet, every policy prints as a candidate under the line that none holds it.
+def project_by_name(c, name):
+    """(project, why): the project this sign-in sees under that name. The list refuses sort= on 9.1.1 (it names OData
+    $orderby; see the building-blueprints companion), so it is read unsorted, one page of 200, and a list that spans
+    pages stops the view rather than search an order that is not stable across pages."""
+    st, body = c.get("/project-service/api/projects?size=200&page=0")
+    if st != 200 or not isinstance(body, dict):
+        return None, f"the project list answered HTTP {st}"
+    if body.get("last") is False or (body.get("totalPages") or 1) > 1:
+        return None, "the project list spans pages, which read in no stable order: this view reads one page"
+    found = next((p for p in (body.get("content") or []) if p.get("name") == name), None)
+    return found, None if found else "no project of that name is visible to this sign-in"
+
+
+def member_arrays(project):
+    """The project's principal lists as the project service names them, counted and never named. On 9.1 each list
+    mirrors one project role's bindings (the access-control companion's derivation.json), so this is membership by
+    role. Every list of principals is read, whatever it is called."""
+    def principals(v):
+        return isinstance(v, list) and all(isinstance(x, dict) and ("email" in x or "type" in x) for x in v)
+    return {k: len(v) for k, v in sorted(project.items()) if principals(v)}
+
+
+def clauses(criteria):
+    return len((criteria or {}).get("matchExpression") or []) if isinstance(criteria, dict) else 0
+
+
+def grade_policies(pols, own, project_id, decisions):
+    """Each policy held against one project. A policy whose scope fields allow the project is a CANDIDATE; it is
+    APPLIED only where a decision of that project names it, with the ranks the plane gave it there. `own` maps a
+    policy id to its own record, which carries the criteria the list's summaries may leave out. A policy a decision
+    names is applied even when its fields name another project: the plane's record outranks the fields."""
+    named = {}
+    for d in decisions:
+        for p in d.get("policies") or []:
+            named.setdefault(p.get("id"), []).append(p.get("rank"))
+    rows, elsewhere = [], 0
+    for p in pols:
+        pid = p.get("projectId")
+        if pid and pid != project_id and p.get("id") not in named:
+            elsewhere += 1
+            continue
+        full = own.get(p.get("id")) or p
+        ranks = named.get(p.get("id")) or []
+        rows.append({"grade": "applied" if ranks else "candidate",
+                     "type": (p.get("typeId") or "").split(".")[-1],
+                     "scope": "project" if pid else "organization",
+                     "fieldsNameAnotherProject": bool(pid and pid != project_id),
+                     "enforcement": p.get("enforcementType"), "name": p.get("name", ""),
+                     "scopeClauses": clauses(full.get("scopeCriteria")), "targetClauses": clauses(full.get("criteria")),
+                     "inDecisions": len(ranks), "ranks": sorted({r for r in ranks if r is not None})})
+    rows.sort(key=lambda r: (r["grade"] != "applied", r["type"], r["scope"], r["name"]))
+    return rows, elsewhere
+
+
+def project_view(c, name, L):
+    """Read one project's governance, read-only: GETs alone. Returns (exit code, record or None); the caller writes
+    the record through the same leak check as every other record this script writes."""
+    print("governance.py: one project, the policies that may and do apply to it, and who may request, read-only\n")
+    project, why = project_by_name(c, name)
+    if project is None:
+        print(f"FATAL: {why}")
+        return (4 if why.startswith("no project") else 2), None
+    project_id, label = project.get("id"), L.get("project", name)
+    st, pols = c.page("/policy/api/policies")
+    if st != 200:
+        print(f"FATAL: the policy list answered HTTP {st}")
+        return 2, None
+    st, decisions = c.page(f"/policy/api/policyDecisions?projectId={urllib.parse.quote(str(project_id), safe='')}")
+    if st != 200:
+        print(f"FATAL: the decision log answered HTTP {st}")
+        return 2, None
+    mine = [d for d in decisions if d.get("projectId") == project_id]
+    unmatched = len(decisions) - len(mine)
+    own = {}
+    for p in pols:
+        if p.get("name"):  # an empty name registered would match everywhere
+            L.get("policy", p["name"])
+        if not p.get("projectId") or p.get("projectId") == project_id:
+            st_p, full = c.get(f"/policy/api/policies/{urllib.parse.quote(str(p.get('id')), safe='')}")
+            if st_p == 200 and isinstance(full, dict):
+                own[p.get("id")] = full
+    rows, elsewhere = grade_policies(pols, own, project_id, mine)
+    for r in rows:
+        r["name"] = L.scrub(r["name"])
+    order = rank_order(mine)
+    by_type = dict(sorted(Counter((d.get("typeId") or "(none)").split(".")[-1] for d in mine).items()))
+    print(f"  project {label}")
+    print(f"  policies: {len(pols)} held in the organization; {len(rows)} may apply here by their scope fields, "
+          f"{elsewhere} scoped to other projects")
+    for r in rows:
+        if r["grade"] == "applied":
+            seen = f"applied in {r['inDecisions']} of {len(mine)} decision(s), at rank {', '.join(map(str, r['ranks']))}"
+        else:
+            seen = f"in none of the project's {len(mine)} decision(s)" if mine else "no decision holds the project yet"
+        narrowed = [f"{n} {kind} clause(s) the platform evaluates" for kind, n in
+                    (("scope", r["scopeClauses"]), ("target", r["targetClauses"])) if n]
+        extra = ("; its fields name another project" if r["fieldsNameAnotherProject"] else "") + \
+                ("; narrowed by " + " and ".join(narrowed) if narrowed else "")
+        print(f"     {r['grade'].upper():<10} {r['type']:<7} {r['scope']:<12} {r['enforcement']!s:<5} "
+              f"{r['name']}: {seen}{extra}")
+    if mine:
+        print(f"  decisions for it: {len(mine)}, by type {by_type}; both scopes in {order['bothScopes']}, the "
+              f"organization ranked first in {order['organizationRankedFirst']}; a project policy at rank 1 with no "
+              f"organization policy: {order['projectHoldsRankOneWithNoOrganizationPolicy']} of {order['decisionsWithPolicies']}")
+    else:
+        print("  decisions for it: none. Every policy above is a candidate from its fields; none is shown applied")
+    if unmatched:
+        print(f"     {unmatched} decision(s) the filtered read returned name another project or none, and are not counted")
+    arrays = member_arrays(project)
+    st_i, items = c.get(f"/catalog/api/items?projects={urllib.parse.quote(str(project_id), safe='')}&size=1")
+    shared = (items or {}).get("totalElements") if st_i == 200 and isinstance(items, dict) else None
+    print("  who may request in it: membership and sharing, two conditions, both needed")
+    print("     membership, by role, from the project service's lists: "
+          + (", ".join(f"{k} {v}" for k, v in arrays.items()) or "none listed"))
+    print("     sharing, from the catalog's items for the project, as this sign-in reads them: "
+          + (f"{shared} item(s)" if shared is not None else f"not read (HTTP {st_i})")
+          + "; a member of a project with nothing shared to it can request nothing")
+    record = {"project": label, "policiesHeld": len(pols), "scopedElsewhere": elsewhere, "policies": rows,
+              "decisions": len(mine), "decisionsByType": by_type, "rankOrder": order,
+              "unmatchedDecisions": unmatched, "membersByRole": arrays,
+              "sharedItems": shared, "sharedItemsStatus": st_i}
+    return (0 if mine else 1), record
+
+
+def write_record(out_dir, fname, payload, L, values):
+    """One record, every identifier replaced; refused when an estate value or a name the labels hold survived."""
+    text = UUID.sub("{{id}}", json.dumps(payload, indent=1, ensure_ascii=False))
+    for value in values:
+        assert not value or value not in text, f"an estate value reached {fname}"
+    bare = re.sub(r"\{\{[^}]*\}\}", "", text)
+    for fam, m in L.maps.items():
+        for name in m:
+            if not name:
+                continue
+            if re.search(r"(?<![A-Za-z0-9-])" + re.escape(name) + r"(?![A-Za-z0-9-])", bare):
+                shape_of = re.sub(r"[A-Za-z]", "a", re.sub(r"[0-9]", "9", name))
+                raise SystemExit(f"FATAL: a {fam} name ({len(name)} characters, shape {shape_of}) reached {fname}; not writing it")
+    open(os.path.join(out_dir, fname), "w", encoding="utf-8").write(text + "\n")
+
+
 def refuse_unknown_args(known, takes_value=()):
     """Refuse any argument this script does not recognise, before a client opens: a stray flag such as --check
     must never reach a write. --help prints the usage above."""
@@ -425,11 +734,21 @@ def refuse_unknown_args(known, takes_value=()):
 
 
 def main():
-    refuse_unknown_args({"--rehearse", "--actions", "--authority"}, takes_value=("--actions", "--authority"))
-    for flag in ("--actions", "--authority"):
+    refuse_unknown_args({"--rehearse", "--actions", "--authority", "--project", "--body"},
+                        takes_value=("--actions", "--authority", "--project", "--body"))
+    for flag in ("--actions", "--authority", "--project", "--body"):
         if flag in sys.argv and sys.argv.index(flag) + 1 >= len(sys.argv):
             print(f"{flag} takes a value (see --help)", file=sys.stderr)
             sys.exit(5)
+    body = None
+    if "--body" in sys.argv:
+        if "--rehearse" not in sys.argv:
+            print("--body names the body --rehearse rehearses: pass both (see --help)", file=sys.stderr)
+            sys.exit(5)
+        body, why = load_body(sys.argv[sys.argv.index("--body") + 1])
+        if body is None:
+            print(f"FATAL: the --body file {why}; nothing was sent")
+            sys.exit(6)
     host, org = os.environ["VCFA_HOST"], os.environ["VCFA_ORG"]
     try:
         refresh, password = secret("VCFA_REFRESH_TOKEN"), secret("VCFA_PASSWORD")
@@ -442,6 +761,7 @@ def main():
         sys.exit(2)
     out_dir = os.environ.get("OUT_DIR", ".")
     c = Policy(host, org, refresh, None if refresh else user, None if refresh else password)
+    atexit.register(c.close)  # on every exit below, sys.exit included
     if "--actions" in sys.argv:
         sys.exit(settle_actions(c, sys.argv[sys.argv.index("--actions") + 1]))
     if "--authority" in sys.argv:
@@ -453,6 +773,16 @@ def main():
         scoped = next((p for p in pols if p.get("projectId")), None) if st == 200 else None
         scope = (scoped.get("orgId"), scoped.get("projectId")) if scoped else None
         sys.exit(check_authority(sys.argv[sys.argv.index("--authority") + 1], decisions, c, scope))
+    if "--project" in sys.argv:
+        L = Labels()
+        code, record = project_view(c, sys.argv[sys.argv.index("--project") + 1], L)
+        if record is not None:
+            record["captured_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            record["signIn"] = c.kind
+            os.makedirs(out_dir, exist_ok=True)
+            write_record(out_dir, "project.json", record, L, (c.bearer, refresh, password, user, host, org))
+            print("\nwrote project.json; the project, every policy and every identifier replaced by a placeholder")
+        sys.exit(code)
     L = Labels()
     print("governance.py: the policy model, read from the platform through the policy plane, read-only\n")
 
@@ -559,7 +889,9 @@ def main():
 
     # ---- 4b. optional: rehearse one more policy, which the plane will do without creating it
     rehearsal = None
-    if "--rehearse" in sys.argv:
+    if "--rehearse" in sys.argv and body is not None:
+        rehearsal = rehearse_body(c, body, L, decisions)
+    elif "--rehearse" in sys.argv:
         scoped = next((p for p in pols if p.get("projectId")), None)
         if not scoped:
             print("\n  rehearsal: skipped (no project-scoped policy to borrow an organization and project from)")
@@ -607,18 +939,7 @@ def main():
                            "worked": worked, "rehearsal": rehearsal},
     }
     for fname, payload in records.items():
-        text = UUID.sub("{{id}}", json.dumps(payload, indent=1, ensure_ascii=False))
-        for value in (c.bearer, refresh, password, user, host, org):
-            assert not value or value not in text, f"an estate value reached {fname}"
-        bare = re.sub(r"\{\{[^}]*\}\}", "", text)
-        for fam, m in L.maps.items():
-            for name in m:
-                if not name:
-                    continue
-                if re.search(r"(?<![A-Za-z0-9-])" + re.escape(name) + r"(?![A-Za-z0-9-])", bare):
-                    shape_of = re.sub(r"[A-Za-z]", "a", re.sub(r"[0-9]", "9", name))
-                    raise SystemExit(f"FATAL: a {fam} name ({len(name)} characters, shape {shape_of}) reached {fname}; not writing it")
-        open(os.path.join(out_dir, fname), "w", encoding="utf-8").write(text + "\n")
+        write_record(out_dir, fname, payload, L, (c.bearer, refresh, password, user, host, org))
     print(f"\nwrote policy-model.json ({len(model)} types, {len(selectors)} selectors) and decisions.json "
           f"({len(decisions)} decisions, {len(worked)} worked shapes); every organization value replaced by a placeholder")
 
