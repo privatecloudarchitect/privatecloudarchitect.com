@@ -68,6 +68,12 @@ Four things the script refuses to do:
 | `runs[].steps[].results[].mark` | the run's own marker: `✓` observed, `⚠` warned, `✗` failed, `ℹ` narration |
 | `runs[].stages[]` | the lifecycle arc the story script narrates, with who owns each stage |
 | `estateCoordinatesReplaced` | the coordinate families the scrub registered, so you can see what was hidden |
+| `captured` | where the run's cited files resolve: the commit they stood at when this capture was published, the bundle's version as its `blueprint.yaml` read there, and the catalog version the run requested (`null`, since the transcript does not print it). Added by hand, not by `chronology.py` |
+
+The capture is a record of a run of hybrid-3tier-tiny 3.x, and its steps say what that run printed. A later bundle
+changed those files: 4.0.0 removed `gitops/base/db-discovery-config.yaml` and the `pca-supervisor-api-creds` Secret the
+run's step 6 reports applying. So each path in `file` resolves at `captured.commit`, not at the repository's head. The
+record is not edited to say what no run printed. A capture of a 4.0.0 run replaces it.
 
 Quoted output has em dashes normalised to commas. The published pages forbid the character and
 assert on it at build time; this is a presentational change to a quoted string, not a factual one.

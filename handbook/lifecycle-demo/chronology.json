@@ -1,4 +1,5 @@
 {
+ "captured": {"bundle": "hybrid-3tier-tiny", "commit": "b6cc3474c", "blueprint_file_version": "1.5.0", "requested_version": null, "note": "the cited files as they stood when this capture was published (b6cc3474c, 2026-09-22); the catalog version the run requested is not in the transcript"},
  "runs": [
   {
    "source": "exec3.log",
