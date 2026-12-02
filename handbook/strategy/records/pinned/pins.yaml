@@ -50,9 +50,9 @@ pins:
     sha256: c4310f91c31be82d946fa7201801331ba9bb824f2e95995c18bbede08c9c9506
     pinned: "2026-11-02"
   - file: docs/design/enterprise-strategy-layer/records/pinned/handbook-platform-lifecycle.lifecycle.json
-    source: deploy/privatecloudarchitect/companion/staging/handbook/platform-lifecycle/records/lifecycle-2026-10-21.json
-    sha256: c20835a5a719057f36de93b73cfa0cd2b073d02c994a28d2e51bd267591a8144
-    pinned: "2026-11-02"
+    source: deploy/privatecloudarchitect/companion/staging/handbook/platform-lifecycle/records/lifecycle-2026-11-27.json
+    sha256: 7002148ebcd785d9cc9301cd9035c3460539ae0c442d3161fed359f730f8cf36
+    pinned: "2026-11-27"
   - file: docs/design/enterprise-strategy-layer/records/pinned/handbook-content-libraries.libraries.json
     source: deploy/privatecloudarchitect/companion/staging/handbook/content-libraries/libraries.json
     sha256: 0c982e4ac467c8e0cd4f44544dc4fd7495d2c087bf565282f21d5e2a8a4c4abc
@@ -105,3 +105,7 @@ pins:
     source: deploy/privatecloudarchitect/companion/staging/handbook/service-accounts/catalog_check.json
     sha256: dae478352eeb977ae0ea08bda7ac1436256317491297d22f23f5dae5037e5c28
     pinned: "2026-11-02"
+  - file: docs/design/enterprise-strategy-layer/records/pinned/handbook-platform-map.inventory.json
+    source: deploy/privatecloudarchitect/companion/staging/handbook/platform-map/inventory.json
+    sha256: c520774f16928b2369d54abcc5c111735c83785f9c1c6d2b0ebf27cf01f6b587
+    pinned: "2026-11-27"

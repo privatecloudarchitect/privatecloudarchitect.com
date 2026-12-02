@@ -2,16 +2,18 @@
 drift-read lines out, at the contract version `policy.yaml` selects. No adapter changes a companion's record.
 
 This module is the registry, the loader and the one builder every line passes through. `ADAPTERS` maps the companion
-string a capability's `drift_read` names to the pinned copies of the records its adapter reads and the adapter's module
+string a capability's drift read names to the pinned copies of the records its adapter reads and the adapter's module
 under `generator/adapters/`, imported on first use so the generator's import cost does not grow with the adapters. The
-register, not the adapter, decides what a read is for: the capability a line belongs to is the one whose `drift_read`
-names the companion.
+register, not the adapter, decides what a read is for: the capability a line belongs to is the one whose drift read
+names the companion, and the declarations it reads are the ones that read's `systems` name (`declarations`; all of
+them for a read that names none, schema 9).
 
-The loader alone opens files. It verifies each copy against its sha256 in `records/pinned/pins.yaml` and refuses a
-replayed record; a copy that is missing, altered or replayed, or an adapter that refuses its records, yields one
-`check_failed` line per declaration, so a page still renders and the read never counts as in sync. An adapter is pure
-over the records it is given, and every declaration gets a line on every read: one its companion does not read is
-`unread` and `not_covered`, so the denominator is whole.
+The loader alone opens files, read by read (`Capability.reads()`). It verifies each copy against its sha256 in
+`records/pinned/pins.yaml` and refuses a replayed record; a copy that is missing, altered or replayed, or an adapter that
+refuses its records, yields one `check_failed` line per declaration of that read only, so one read's broken pin fails
+none of another read's lines, a page still renders and the read never counts as in sync. An adapter is pure over the
+records it is given, and every declaration gets a line on every read: one its companion does not read is `unread` and
+`not_covered`, so the denominator is whole.
 """
 
 from __future__ import annotations
@@ -93,6 +95,10 @@ ADAPTERS: dict[str, Adapter] = {
     ),
     "handbook/platform-lifecycle": Adapter(
         (f"{PINNED}/handbook-platform-lifecycle.lifecycle.json",), "platform_lifecycle"
+    ),
+    # the appliance half of fleet-patch-window: inventory.py's bill-of-materials read, on f8's rules (2026-11-27)
+    "handbook/platform-map": Adapter(
+        (f"{PINNED}/handbook-platform-map.inventory.json",), "platform_map"
     ),
     # 64's companions, on 64's rulings as their lane (2026-11-02)
     "handbook/identity-lifecycle": Adapter(
@@ -222,8 +228,19 @@ def unread(
     )
 
 
-def _failed(cap, companion: str, record: str, read_at: str, why: str, pol: Loaded) -> list[dict]:
-    """One check_failed line per declaration: a read that could not judge, never counted as in sync."""
+def declarations(register: Register, capability: str, companion: str | None) -> list:
+    """The declarations of a capability that its drift read naming `companion` covers, in the register's order: the
+    ones whose system the read's `systems` names, or every declaration for a read that names none (schema 9). A
+    companion no read of the capability names covers nothing."""
+    cap = next(c for c in register.capabilities if c.id == capability)
+    read = next((r for r in cap.reads() if r.companion == companion), None)
+    if read is None:
+        return []
+    return [d for d in cap.declarations if not read.systems or d.system in read.systems]
+
+
+def _failed(cap, companion: str, record: str, read_at: str, why: str, pol: Loaded, decls=None) -> list[dict]:
+    """One check_failed line per declaration of the read: a read that could not judge, never counted as in sync."""
     return [
         line(
             capability=cap.id,
@@ -244,7 +261,7 @@ def _failed(cap, companion: str, record: str, read_at: str, why: str, pol: Loade
             exit=None,
             pol=pol,
         )
-        for d in cap.declarations
+        for d in (cap.declarations if decls is None else decls)
     ]
 
 
@@ -268,9 +285,9 @@ def _pins(root: Path, pins_dir: Path | None = None) -> dict[str, object]:
     return by_name
 
 
-def _unread(cap, companion: str, record: str, read_at: str, why: str, pol: Loaded) -> list[dict]:
-    """One not_covered line per declaration: a companion the estate did not supply a record of holds none of its
-    declarations (R4), so nothing is counted, in sync or failed."""
+def _unread(cap, companion: str, record: str, read_at: str, why: str, pol: Loaded, decls=None) -> list[dict]:
+    """One not_covered line per declaration of the read: a companion the estate did not supply a record of holds none
+    of its declarations (R4), so nothing is counted, in sync or failed."""
     return [
         unread(
             capability=cap.id,
@@ -283,7 +300,7 @@ def _unread(cap, companion: str, record: str, read_at: str, why: str, pol: Loade
             exit=None,
             pol=pol,
         )
-        for d in cap.declarations
+        for d in (cap.declarations if decls is None else decls)
     ]
 
 
@@ -295,20 +312,41 @@ def read_capability(
     parameters: Mapping[str, Parameter] | None = None,
     pins_dir: Path | None = None,
 ) -> list[dict]:
-    """The capability's drift lines from its companion's pinned records; none where no adapter is built yet.
+    """The capability's drift lines from its companions' pinned records, read by read in the register's order; none for
+    a read whose adapter is not built yet. Each read is judged on its own (schema 9): a record missing, altered or replayed
+    fails only that read's declarations, so one companion's stale pin never fails another's lines.
     `parameters` are the capability's figures in the portfolio being rendered; an adapter that reads them is handed
     them, and one absent, or of kind not_recorded, reads as not read (64's ruling, 2026-11-02). `pins_dir` is an
     adopter's records folder (40-BREADTH.md step 9): pins.yaml beside the copies, flat, each record found by its
     basename; a record the adopter did not supply is a declaration no record holds, not_covered (R4), where the
     reference run's missing pin is a broken repository, check_failed (1b, 2026-11-02). An adapter that reads two
-    records stops at the first one not supplied, so the capability's every declaration is then not covered, the one the
+    records stops at the first one not supplied, so the read's every declaration is then not covered, the one the
     supplied record could have read included; reading what is supplied and leaving the rest not covered is a later
     change, adapter by adapter, with each lane."""
     cap = next(c for c in register.capabilities if c.id == cap_id)
-    companion = cap.drift_read.companion
-    adapter = ADAPTERS.get(companion) if companion else None
-    if adapter is None:
-        return []
+    out: list[dict] = []
+    for read in cap.reads():
+        adapter = ADAPTERS.get(read.companion) if read.companion else None
+        if adapter is None:
+            continue
+        out += _read_one(cap, read.companion, adapter, pol, register, root, parameters, pins_dir)
+    return out
+
+
+def _read_one(
+    cap,
+    companion: str,
+    adapter: Adapter,
+    pol: Loaded,
+    register: Register,
+    root: Path,
+    parameters: Mapping[str, Parameter] | None,
+    pins_dir: Path | None,
+) -> list[dict]:
+    """One drift read's lines: its adapter over its verified pinned records, or one line per declaration of the read
+    that says why the read could not judge."""
+    cap_id = cap.id
+    decls = declarations(register, cap_id, companion)
     pins = _pins(root, pins_dir)
     if not pins:
         where = (pins_dir / "pins.yaml") if pins_dir is not None else PINS.relative_to(ROOT)
@@ -333,14 +371,15 @@ def read_capability(
                     read_at,
                     f"not read: no record {key} of {companion} supplied",
                     pol,
+                    decls,
                 )
-            return _failed(cap, companion, path, read_at, "the record is not pinned", pol)
+            return _failed(cap, companion, path, read_at, "the record is not pinned", pol, decls)
         if not file.is_file():
-            return _failed(cap, companion, path, read_at, "the pinned record is missing", pol)
+            return _failed(cap, companion, path, read_at, "the pinned record is missing", pol, decls)
         data = file.read_bytes()
         if hashlib.sha256(data).hexdigest() != pin.sha256:
             return _failed(
-                cap, companion, path, read_at, "the pinned record differs from its pin", pol
+                cap, companion, path, read_at, "the pinned record differs from its pin", pol, decls
             )
         try:
             rec = json.loads(data)
@@ -349,11 +388,11 @@ def read_capability(
         if not isinstance(rec, dict):
             # a transcript or any other non-object is no record an adapter can read (3c's batch, 2026-11-02)
             return _failed(
-                cap, companion, path, read_at, "the pinned record is not a JSON object", pol
+                cap, companion, path, read_at, "the pinned record is not a JSON object", pol, decls
             )
         if rec.get("replay"):
             return _failed(
-                cap, companion, path, read_at, "a replayed record is no read of an estate", pol
+                cap, companion, path, read_at, "a replayed record is no read of an estate", pol, decls
             )
         records[path] = rec
     module = importlib.import_module(f"{__package__}.adapters.{adapter.module}")
@@ -363,7 +402,8 @@ def read_capability(
         return module.lines(records, pol, register, cap_id)
     except RefusedError as e:
         first = adapter.records[0]
-        return _failed(cap, companion, first, str(pins[first].pinned), str(e), pol)
+        pin = pins.get(Path(first).name if pins_dir is not None else first)
+        return _failed(cap, companion, first, str(pin.pinned) if pin else newest, str(e), pol, decls)
 
 
 PRINCIPAL_KEYS = frozenset(
@@ -447,6 +487,8 @@ def lines(
     if record.get("replay"):
         raise RefusedError("a replayed record is no read of an estate")
     capability = capability or next(
-        c.id for c in register.capabilities if c.drift_read.companion == host_lifecycle.COMPANION
+        c.id
+        for c in register.capabilities
+        if any(r.companion == host_lifecycle.COMPANION for r in c.reads())
     )
     return host_lifecycle.lines({record_path: record}, pol, register, capability)

@@ -8,7 +8,7 @@ stored, so the mode is `detected` and `checked_at` is the platform's own evaluat
 
 from __future__ import annotations
 
-from ..drift import line
+from ..drift import declarations, line
 from ..models import Register
 from ..policy import Loaded
 
@@ -17,9 +17,11 @@ DRIFTED = {"NON_COMPLIANT", "NOT_COMPLIANT", "INCOMPATIBLE"}
 
 
 def lines(records: dict[str, dict], pol: Loaded, register: Register, capability: str) -> list[dict]:
-    """The capability's image declaration, as the register declares it, read against each cluster's stored result."""
+    """The capability's image declaration, as the register declares it, read against each cluster's stored result: the
+    first declaration the capability's host-lifecycle read covers (drift.declarations; on a capability with one read,
+    its first declaration)."""
     ((record_path, record),) = records.items()
-    decl = next(c for c in register.capabilities if c.id == capability).declarations[0]
+    decl = declarations(register, capability, COMPANION)[0]
     out = []
     for v in record["vcenters"]:
         for c in v["clusters"]:

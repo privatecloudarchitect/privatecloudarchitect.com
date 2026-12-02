@@ -429,7 +429,7 @@ def amount(value: float, unit: str) -> str:
 # The renderer's format version: raised by hand when a change to the renderer changes what a served page says, and
 # pinned with a fingerprint of the served pages rendered from frozen slices (rendered/format.lock.yaml), so a served
 # page's digest names the renderer that wrote it (40-BREADTH.md step 2, S1).
-FORMAT = 18  # 18: the adoption ladder's rungs carry their form for the catalog's ladder rule (data-rung and its proof, read back by figure_patterns.check_ladder), and the copy beside a standing is a run's output drawn as a div, never a figure. 17: the educator review's S9 and S10 (a table whose every figure is illustrative says so once, in its caption, in place of each figure's label, a table of mixed kinds keeping each figure's own; the adoption ladder drawn on every capability page and the hub, each rung its criterion and its proof, the reached rung only beside the standing; the board's capacity line drawn as each funded item's share of the declared capacity, the cut where it runs out). 16: the educator review's S2 and S5 (the capability's name heads its page and titles it, the outcome under it; the hub's "How to read these pages" from the charter's glossary through the vocabulary, each term's first use linked, every eyebrow linking the block; the board's headers carry their units). 15: 15: the educator review's round 3, part 4 (an aspirational target takes "an"; a driver's heading in sentence case; the provenance line folded at the foot as a chapter folds its sources); 14: the educator review's round 3, part 3 (a "Taught at" column on the establish and sustain tables in place of the hand-off table and the whole-capability line, the untaught parts listed under the tables); 13: the educator review's round 3, part 2 (every role's brief opens on what it owns and names the chapters that teach its work; its declarations, drift reads and watch sources as tables; its loops ordered by cadence; a capability page's declarations as a table and its effort column headed by the one period); 12: the educator review's round 3, part 1 (a capability page's dek leads with what it serves and who owns it and names the lead value in its unit; a reading-free verdict line under the dek; the reader's own count under the establish table); 11: the site's pages as a worked example under the lab-number rule (the reader's frame, the example's readings, standing and states as example output, a self-assessment of the establish steps; G-904); 10: the review's round 2 (the board as a worked example, the costs description in the reader's finance words, a driver defined); 9: the review's words (the index's holder column, the drivers' and role briefs' headings, one term per concept in the descriptions); 8: schema 7's versions in the provenance line and the input digest they enter (a typed door link's words); 7: schema 6's versions in the provenance line and the input digest they enter (the front door's readers, DEC-06); 6: the agentic page and the drivers' view served from their slices (step 12); 5: the layer's public name on every page (step 11, DEC-01); 4: the standing line, every value defined with its direction, the drift read's instrument and comparison, the levels in words, the public wording (step 10); 3: schema 5's versions in the provenance line (step 5); 2: schema 4's and a drift read no companion makes yet, said (step 4)
+FORMAT = 19  # 19: a capability page states each value's latest measure of each advisory, named by its outcome, closed or open by its state and graded only where the output carries a grade, and its drift read by read (schema 9's drift reads); a role brief's dek counts the capabilities it reads, not the reads (the patch window's appliance half, R1); 18: the adoption ladder's rungs carry their form for the catalog's ladder rule (data-rung and its proof, read back by figure_patterns.check_ladder), and the copy beside a standing is a run's output drawn as a div, never a figure. 17: the educator review's S9 and S10 (a table whose every figure is illustrative says so once, in its caption, in place of each figure's label, a table of mixed kinds keeping each figure's own; the adoption ladder drawn on every capability page and the hub, each rung its criterion and its proof, the reached rung only beside the standing; the board's capacity line drawn as each funded item's share of the declared capacity, the cut where it runs out). 16: the educator review's S2 and S5 (the capability's name heads its page and titles it, the outcome under it; the hub's "How to read these pages" from the charter's glossary through the vocabulary, each term's first use linked, every eyebrow linking the block; the board's headers carry their units). 15: the educator review's round 3, part 4 (an aspirational target takes "an"; a driver's heading in sentence case; the provenance line folded at the foot as a chapter folds its sources); 14: the educator review's round 3, part 3 (a "Taught at" column on the establish and sustain tables in place of the hand-off table and the whole-capability line, the untaught parts listed under the tables); 13: the educator review's round 3, part 2 (every role's brief opens on what it owns and names the chapters that teach its work; its declarations, drift reads and watch sources as tables; its loops ordered by cadence; a capability page's declarations as a table and its effort column headed by the one period); 12: the educator review's round 3, part 1 (a capability page's dek leads with what it serves and who owns it and names the lead value in its unit; a reading-free verdict line under the dek; the reader's own count under the establish table); 11: the site's pages as a worked example under the lab-number rule (the reader's frame, the example's readings, standing and states as example output, a self-assessment of the establish steps; G-904); 10: the review's round 2 (the board as a worked example, the costs description in the reader's finance words, a driver defined); 9: the review's words (the index's holder column, the drivers' and role briefs' headings, one term per concept in the descriptions); 8: schema 7's versions in the provenance line and the input digest they enter (a typed door link's words); 7: schema 6's versions in the provenance line and the input digest they enter (the front door's readers, DEC-06); 6: the agentic page and the drivers' view served from their slices (step 12); 5: the layer's public name on every page (step 11, DEC-01); 4: the standing line, every value defined with its direction, the drift read's instrument and comparison, the levels in words, the public wording (step 10); 3: schema 5's versions in the provenance line (step 5); 2: schema 4's and a drift read no companion makes yet, said (step 4)
 NAME = "The Architect's NOC"  # the layer's public name (DEC-01, 00-CHARTER.md section 10), on every page's eyebrow and the index's description, and on the companion's frame; "the strategy layer" stays the descriptive phrase in prose, and the pages' paths are unchanged (D-053)
 
 
@@ -911,14 +911,15 @@ def strategy_page(
     rep: dict,
     register,
     portfolio,
-    measure: dict | None,
+    measures: list[dict],
     drift_lines: list[dict],
     comp_map: dict,
     pages: dict[str, str],
     served=None,
 ) -> str:
     """A capability's page. A served one (`served`, its slice) says "not yet published" where the projection withheld a
-    node (40-BREADTH.md step 2, S3)."""
+    node (40-BREADTH.md step 2, S3). `measures` are the measure outputs its values read, each `{value, output}`
+    (`_measures`)."""
     cap = next(c for c in register.capabilities if c.id == cap_id)
     pc = next((c for c in portfolio.capabilities if c.id == cap_id), None)
     if (
@@ -1059,21 +1060,12 @@ def strategy_page(
         parts.append(
             f"<p><small>{E(v.outcome)}: {E(v.measure)} ({E(v.direction)} is better{note}).</small></p>"
         )
-    if measure:
-        b = measure["total_days"] or {}
-        status = _status_words(next(iter(measure["provenance"]["methods"].values()))["status"])
-        closed = (
-            f"graded {E(str(measure['grade']))}, at most {fig(b.get('upper'), 'days', 'measured', label=False)} "
-            "from its publication on "
-            f"{E(measure['t0'])}"
-            if measure.get("grade") and b.get("upper") is not None
-            else f"open since its publication on {E(measure['t0'])}, so neither graded nor bounded yet"
-        )
-        (ex if example else parts).append(
-            f'<p>The latest reading of {E(measure["advisory"])}: <span class="state">{E(measure["state"])}</span>, '
-            f"measured on {E(measure['provenance']['generated_at'][:10])} and {closed}; the method that reads it is "
-            f"{E(status)}.</p>"
-        )
+    # one sentence per measure output: each value's latest reading of each advisory, named by the value's outcome
+    # (FORMAT 19; a page that states one output loses every other value's and advisory's)
+    outcomes = {v.id: v.outcome for v in cap.value}
+    measures = measures or []
+    for m in measures:
+        (ex if example else parts).append(_measure_said(outcomes.get(m["value"], ""), m["output"]))
 
     parts.append("<h2>What it costs once</h2>")
     taught_at, untaught = part_handoffs(cap, pages)  # the hand-off beside each part (the educator review, S4)
@@ -1201,8 +1193,6 @@ def strategy_page(
         else f"no department{illus('not_recorded')}"
     )
     mine = [x for x in drift_lines if x["capability"] == cap_id]
-    judged = [x for x in mine if x["result"] in JUDGED]
-    in_sync = sum(1 for x in judged if x["result"] == "in_sync")
     # a declaration a row: what is declared, where it is kept, who writes it (the educator review, S7)
     writers = (
         ("<p>Each declaration has one writer.</p>" if cap.declarations else "<p>No declaration of it is recorded.</p>")
@@ -1226,14 +1216,7 @@ def strategy_page(
         f'<p>The <a href="/strategy/roles/{E(cap.accountable)}">{E(role_text(roles[cap.accountable]))}</a>, held by '
         f"{dept}."
     )
-    drift_said = (
-        f". The drift read ({_drift_when(judged, cap_id)}{_drift_how(judged)}) finds {count(in_sync)} of "
-        f"{count(len(judged))} reads in sync, {_drift_per(judged, cap_id)}{_drifted_words(judged)}{_unread(mine)}.</p>"
-        if judged
-        else f". No declaration of it is read yet{_unread(mine)}.</p>"
-        if mine
-        else ". No drift read is recorded for it yet.</p>"
-    )
+    drift_said = _drift_said(cap, mine)
     if example:
         # the role and its writers are the capability's own; the department and the drift read are the example's
         parts.append(
@@ -1282,7 +1265,11 @@ def strategy_page(
     parts.append(_overrides(rep))
     parts.append(
         _provenance(
-            _used(rep, "capability", (measure or {}).get("provenance", {}).get("methods")),
+            _used(
+                rep,
+                "capability",
+                {k: v for m in measures for k, v in m["output"]["provenance"]["methods"].items()},
+            ),
             f"/strategy/{cap_id}" in pages,
         )
     )
@@ -1290,6 +1277,89 @@ def strategy_page(
     if example:
         parts.append(SELF_JS)
     return "".join(parts)
+
+
+def _measure_said(outcome: str, m: dict) -> str:
+    """One measure output in one sentence: the value by its outcome, the advisory, its state, the day it was measured,
+    its bound and grade once closed (the grade only where the output carries one), what keeps an appliance reading open
+    (its classes and lines below the version the advisory lists, and the lines it cannot read), and the method's
+    status. Every word of the record's is the output's own."""
+    b = m.get("total_days") or {}
+    t0 = E(m["t0"])
+    if m["state"] == "closed" and b.get("upper") is not None:
+        grade = f"graded {E(str(m['grade']))}, " if m.get("grade") else ""
+        said = f"{grade}at most {fig(b.get('upper'), 'days', 'measured', label=False)} from its publication on {t0}"
+    elif m["state"] == "closed":
+        said = f"closed with no bound recorded, from its publication on {t0}"
+    else:
+        said = f"open since its publication on {t0}, so neither graded nor bounded yet"
+    held: list[str] = []
+    for cls, lines in (m.get("components") or {}).items():
+        # an instance not read has no line, so the output counts it on every line of its class; it is said on the
+        # lines a read instance runs on, or once for the class when no instance of it was read
+        listed, n_unread = [], 0
+        for line_, d in lines.items():
+            instances = d.get("instances") or []
+            unread_here = sum(1 for i in instances if i.get("version") is None)
+            n_unread = max(n_unread, unread_here)
+            if unread_here == len(instances):
+                continue
+            n_below = sum(1 for i in instances if i.get("version") is not None and not i.get("at_or_above"))
+            if d.get("required_version") is None:
+                listed.append(f"{E(cls)} {E(line_)}, its fixed version unreadable")
+                continue
+            short = []
+            if n_below:
+                short.append(f"{count(n_below)} of {count(len(instances))} below {E(d['required_version'])}")
+            if unread_here:
+                short.append(f"{count(unread_here)} of {count(len(instances))} not read")
+            if short:
+                listed.append(f"{E(cls)} {E(line_)}, {' and '.join(short)}")
+        held += listed or ([f"{E(cls)}, {count(n_unread)} not read"] if n_unread else [])
+    below = f"; open on {'; '.join(held)}" if held and m["state"] != "closed" else ""
+    status = _status_words(next(iter(m["provenance"]["methods"].values()))["status"])
+    return (
+        f"<p>{E(outcome)}: the latest reading of {E(m['advisory'])}, "
+        f'<span class="state">{E(m["state"])}</span>, measured on {E(m["provenance"]["generated_at"][:10])} and '
+        f"{said}{below}; the method that reads it is {E(status)}.</p>"
+    )
+
+
+def _by_read(cap, lines: list[dict]) -> list[list[dict]]:
+    """A capability's drift lines grouped by the read that made them, in the register's order of its reads (schema 9);
+    a line no read names is kept, in a group of its own after them."""
+    groups: list[list[dict]] = []
+    seen: set[int] = set()
+    for r in cap.reads():
+        g = [x for x in lines if (x.get("source") or {}).get("companion") == r.companion]
+        seen |= {id(x) for x in g}
+        if g:
+            groups.append(g)
+    rest = [x for x in lines if id(x) not in seen]
+    return groups + ([rest] if rest else [])
+
+
+def _drift_said(cap, mine: list[dict]) -> str:
+    """What the drift reads found, one sentence per read from that read's own lines (its mode, when, which companion
+    and check, what one line covers, what drifted and what was not read), each appended to the sentence before it."""
+    if not mine:
+        return ". No drift read is recorded for it yet.</p>"
+    said = []
+    groups = _by_read(cap, mine)
+    for g in groups:
+        judged = [x for x in g if x["result"] in JUDGED]
+        in_sync = sum(1 for x in judged if x["result"] == "in_sync")
+        if judged:
+            said.append(
+                f"The drift read ({_drift_when(judged, cap.id)}{_drift_how(judged)}) finds {count(in_sync)} of "
+                f"{count(len(judged))} reads in sync, {_drift_per(judged, cap.id)}{_drifted_words(judged)}"
+                f"{_unread(g)}."
+            )
+        elif len(groups) == 1:
+            said.append(f"No declaration of it is read yet{_unread(g)}.")
+        else:
+            said.append(f"The drift read ({_drift_how(g).removeprefix('; ')}) judges no declaration yet{_unread(g)}.")
+    return ". " + " ".join(said) + "</p>"
 
 
 def _unrecorded(cap, st, served=None) -> str:
@@ -1998,8 +2068,10 @@ def role_page(brief: dict, register, comp_map: dict, pages: dict[str, str], prov
         parts.append(f'<p class="dek">It owns {E(brief["owns"])}.</p>')
     elif any(brief[k] for k in held):
         n = {k: len(brief[k]) for k in held}
-        n["drift_reads"] = sum(  # a drift read with no companion yet reads nothing
-            1 for d in brief["drift_reads"] if not isinstance(d, dict) or d.get("companion")
+        # the capabilities read, each once however many reads it names (schema 9); a read with no companion yet
+        # reads nothing
+        n["drift_reads"] = len(
+            {d["capability"] for d in brief["drift_reads"] if not isinstance(d, dict) or d.get("companion")}
         )
         said = [  # only what the role holds; the absence of the rest is stated where its section would be
             f"{text} {_plural(n[k], one, many)}"
@@ -2500,20 +2572,32 @@ def validate(docs: dict[str, str], out_dir: Path) -> int:
     return issues
 
 
-def _measures(cap, pol) -> dict | None:
-    """The latest output of the measure method that computes one of the capability's values, if any."""
-    methods = set()
+def _measures(cap, pol, outputs: list[dict] | None = None) -> list[dict]:
+    """Each value's latest measure output of each advisory, as `{value, output}`, in the register's order of the values
+    and by advisory within a value: the outputs of the method `measure-methods` selects for the value, the newest of
+    each advisory by when it was generated (of two at one time, the later file). One output for the whole capability
+    lost every value's but one, and one per value would hide an open advisory behind a newer one. `outputs` are the
+    measures folder's, by default."""
+    if outputs is None:
+        outputs = [
+            json.loads(p.read_text()) for p in sorted((LAYER / "instrument" / "measures").glob("*.json"))
+        ]
+    found: list[dict] = []
     for v in cap.value:
         try:
-            methods.add(pol.measure_method(v.id).id)
+            method = pol.measure_method(v.id).id
         except KeyError:
             continue
-    found = []
-    for p in sorted((LAYER / "instrument" / "measures").glob("*.json")):
-        out = json.loads(p.read_text())
-        if set(out.get("provenance", {}).get("methods", {})) & methods:
-            found.append(out)
-    return found[-1] if found else None
+        newest: dict[str, dict] = {}
+        for out in outputs:
+            if method not in (out.get("provenance") or {}).get("methods", {}):
+                continue
+            at = out["provenance"].get("generated_at") or ""
+            held = newest.get(out["advisory"])
+            if held is None or at >= (held["provenance"].get("generated_at") or ""):
+                newest[out["advisory"]] = out
+        found += [{"value": v.id, "output": newest[a]} for a in sorted(newest)]
+    return found
 
 
 def views(reg=None, pf=None, pol=None, report=None) -> dict[str, tuple[str, str, str, str]]:
@@ -2685,10 +2769,10 @@ def _records_slice(view: str, reg, pol, pf=None) -> dict:
 
     kind, _, ident = view.partition(":")
     if kind != "capability":
-        return {"drift_lines": [], "measure": None}
+        return {"drift_lines": [], "measures": []}
     cap = next(c for c in reg.capabilities if c.id == ident)
     lines = drift.read_capability(cap.id, pol, reg, parameters=_parameters(pf, cap.id))
-    return {"drift_lines": lines, "measure": _measures(cap, pol)}
+    return {"drift_lines": lines, "measures": _measures(cap, pol)}
 
 
 def render_served(s, pol) -> tuple[str, str, str, str]:
@@ -2735,14 +2819,16 @@ def _render_served(s, pol) -> tuple[str, str, str, str]:
             "provenance": prov([(m.id, m.version)]),
         }
         cap = next(c for c in reg.capabilities if c.id == ident)
+        measures = s.records.get("measures")
+        if measures is None:  # a slice frozen before FORMAT 19 holds one output, `measure`, which its policy pairs
+            one = s.records.get("measure")
+            measures = _measures(cap, pol, [one]) if one else []
         return (
             named(reg, cap.id),  # the page's title is the capability's name (S2)
             f"{cap.object_in_focus[:1].upper()}{cap.object_in_focus[1:]}: what it returns, what it costs once and "
             "to keep, who owns it, and where each part is taught",
             f"/strategy/{cap.id}",
-            strategy_page(
-                cap.id, rep, reg, pf, s.records.get("measure"), lines, comp_map, pages, served=s
-            ),
+            strategy_page(cap.id, rep, reg, pf, measures, lines, comp_map, pages, served=s),
         )
     if kind == "costs":
         rep = {

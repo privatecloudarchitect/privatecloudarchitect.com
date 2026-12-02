@@ -30,8 +30,8 @@ from pydantic import (
 )
 
 SCHEMA_VERSIONS = {
-    "register": 8,  # 8: each door's order of its two layers; 7: a typed door link's words; 6: the front door's readers (DEC-06; 50-FRONT-DOOR.md section 9)
-    "portfolio": 5,
+    "register": 9,  # 9: a capability's list of drift reads, one per component class, beside schema 8's one read (expand), and a signal's ruling day (the patch window's appliance half, R1); 8: each door's order of its two layers; 7: a typed door link's words; 6: the front door's readers (DEC-06; 50-FRONT-DOOR.md section 9)
+    "portfolio": 6,  # 6: taken with the register's 9, since an estate's own capabilities are the register's model
     "policy": 2,
     "drift_read": 1,
     "series": 1,
@@ -39,7 +39,7 @@ SCHEMA_VERSIONS = {
     "lines": 2,  # 2: whether a line's components follow the stack's three-part release number (the design of 2026-11-24, part 3.5; the appliance read's step)
     "lead_time": 1,
     "appliance_series": 2,  # 2: a row from another plane graded against a second source (SDDC Manager, the review of 2026-11-25, O7); 1: instrument/appliances.py's dated reading of each management component's running version (the design of 2026-11-24, part 3.5)
-    "appliance_lead_time": 1,  # the method fixed-version-lead-time's output, one advisory over the appliance series (part 3.5)
+    "appliance_lead_time": 2,  # 2: the grade a closed measure closes with (fixed-version-lead-time version 2, R1); 1: the method fixed-version-lead-time's output, one advisory over the appliance series (part 3.5)
     "attention": 1,  # schedule/attention.py's record of what reached a person and how (the design of 2026-11-24, part 5; DEC-22)
     "outside_model": 1,
     "lanes": 1,
@@ -404,6 +404,9 @@ class DriftRead(Strict):
     companion: str | None = None
     check: str | None = None
     not_covered: str | None = None
+    # schema 9: the declaration systems this read covers; empty, every declaration of the capability. A capability
+    # with two or more reads names each read's systems (Capability._each_declaration_read_once)
+    systems: list[str] = []
 
     @model_validator(mode="after")
     def _one_form(self) -> DriftRead:
@@ -537,13 +540,66 @@ class Capability(Strict):
     untaught: list[Untaught]
     relates_to: list[RelatesTo]
     declarations: list[Declaration]
-    drift_read: DriftRead
+    # schema 9 (expand, then contract; charter section 5.12): a capability names one drift read, schema 8's form, or a
+    # list of them, one per component class, each covering its systems' declarations. Schema 10 moves every capability
+    # to the list and drops the one. Every consumer reads `reads()`, never either field.
+    drift_read: DriftRead | None = None
+    drift_reads: list[DriftRead] | None = None
     agent_entries: list[AgentEntry]
     establish: list[EstablishStep]
     sustain: list[SustainLoop]
     value: list[Value]
     # a practice capability names no job (charter section 5.5): GATE-2's clause 2.17 holds it at its line, so the
     # model stays open and the refusal keeps the one form every gate failure has
+
+    @model_validator(mode="after")
+    def _each_declaration_read_once(self) -> Capability:
+        """One form of drift read, and every declaration read by one read (charter section 5.6): the register, not an
+        adapter, says which read covers which declaration. A read that names systems names only systems the capability
+        declares; two reads name disjoint systems; once any read names systems, every read does and every declaration's
+        system is named, so no declaration is read twice or by none."""
+        if (self.drift_read is None) == (self.drift_reads is None):
+            raise ValueError(
+                f"{self.id} names its drift read once: `drift_read` (schema 8's form) or `drift_reads`, never both or "
+                "neither"
+            )
+        reads = self.reads()
+        if not reads:
+            raise ValueError(f"{self.id}'s drift_reads is empty; name at least one read")
+        if len(reads) == 1 and not reads[0].systems:
+            return self
+        declared = {d.system for d in self.declarations}
+        named: list[str] = []
+        for i, r in enumerate(reads):
+            if not r.systems:
+                raise ValueError(
+                    f"{self.id}'s drift read {i + 1} names no systems; with more than one read, each names the "
+                    "declaration systems it covers"
+                )
+            for system in r.systems:
+                if system not in declared:
+                    raise ValueError(
+                        f"{self.id}'s drift read {i + 1} names the system {system!r}, which no declaration of the "
+                        "capability holds"
+                    )
+                if system in named:
+                    raise ValueError(
+                        f"{self.id}'s drift reads both name the system {system!r}; each declaration is read once"
+                    )
+                named.append(system)
+        uncovered = sorted(declared - set(named))
+        if uncovered:
+            raise ValueError(
+                f"{self.id}'s drift reads cover no read of {', '.join(uncovered)}; every declaration's system is "
+                "named by one read"
+            )
+        return self
+
+    def reads(self) -> list[DriftRead]:
+        """The capability's drift reads, in the register's order: schema 8's one read as a list of one."""
+        if self.drift_reads is not None:
+            return list(self.drift_reads)
+        return [self.drift_read] if self.drift_read is not None else []
 
 
 class Citation(Strict):
@@ -686,6 +742,9 @@ class Signal(Strict):
     watch: str | None = None
     what: str
     grade: str
+    # schema 9: the day the signal was ruled on, when that is not the day it was read (a candidate read on one day and
+    # ruled on a later one); None reads as ruled on its read day, as every signal before schema 9 was recorded
+    ruled_at: Day | None = None
 
 
 class ScanArea(Strict):
@@ -1697,6 +1756,10 @@ class ApplianceLeadTime(Strict):
     readings: list[str]
     state: Literal["open", "closed"]
     closing_reading: str | None = None
+    # schema 2 (fixed-version-lead-time version 2): the grade a closed measure closes with, `live` when every closing
+    # row was read from the component's own interface or the fleet's list, `inferred` when a listed SDDC Manager row is
+    # VCF Operations' property alone; None while open, and on a version 1 output, which carried no grade
+    grade: Literal["live", "inferred"] | None = None
     total_days: Bound | None
     stages: dict[str, Span | None] | None
     stages_why: str | None = None

@@ -26,8 +26,8 @@
 # Field paths below: `file.a.b`, `[]` for every item of a list, `*` for every key of a map, `**` for any depth.
 
 schema: 2
-policy_version: 9                        # 2026-11-24: the attention path (attention, DEC-22) and the appliance measure's method selected (measure-methods); 8: 2026-11-05, PH4 exited and the first cycle anchored (cycle; 40-BREADTH.md step 13)
-effective_from: "2026-11-24"             # the date the current policy_version took effect; 8: 2026-11-05; 7: 2026-11-04; 6: 2026-10-30; 5: 2026-10-29; 4: 2026-10-28; 3: 2026-10-28; 2: 2026-10-26; 1: 2026-10-25
+policy_version: 10                       # 2026-11-27: fixed-version-lead-time version 2 selected for the appliance value and adoption-levels version 2 registered, both in shadow (the patch window's appliance half, R1); 9: 2026-11-24: the attention path (attention, DEC-22) and the appliance measure's method selected (measure-methods); 8: 2026-11-05, PH4 exited and the first cycle anchored (cycle; 40-BREADTH.md step 13)
+effective_from: "2026-11-27"             # the date the current policy_version took effect; 9: 2026-11-24; 8: 2026-11-05; 7: 2026-11-04; 6: 2026-10-30; 5: 2026-10-29; 4: 2026-10-28; 3: 2026-10-28; 2: 2026-10-26; 1: 2026-10-25
 
 shapes:                                  # the forms other files use to point at this one
   history_item: {value: "the replaced value", since: "the policy version it arrived in", until_version: "the last policy version it held in", ended: "the date it stopped applying"}
@@ -275,14 +275,16 @@ entries:
   # R-08 and DEC-02: how each value measure is computed; this entry alone names the method and its version for a value
   # Version 9 (the operator's ruling of 2026-11-24, section 1.1, widening the capability to every management component):
   # the appliance half's value selects fixed-version-lead-time version 1, in shadow until the operator adopts it from
-  # its first readings, as fixed-build-lead-time was adopted at PH2's exit (D4-14).
+  # its first readings, as fixed-build-lead-time was adopted at PH2's exit (D4-14). Version 10 (the appliance half's
+  # release, R1): it selects version 2, still in shadow, which adds the vCenter denominator and a closed measure's grade;
+  # adopting either from shadow is the operator's ruling (decision D1 of the re-validation of 2026-11-26).
   - id: measure-methods
     value:
       advisory-to-fixed-build: {method: fixed-build-lead-time, version: 1}
-      advisory-to-fixed-appliance-version: {method: fixed-version-lead-time, version: 1}
+      advisory-to-fixed-appliance-version: {method: fixed-version-lead-time, version: 2}
     decided_by: [R-08, DEC-02]
-    since: 9
-    effective_from: "2026-11-24"
+    since: 10
+    effective_from: "2026-11-27"
     overridable: false
     change: method
     read_by: [instrument, generator]
@@ -292,6 +294,12 @@ entries:
         since: 2
         until_version: 8
         ended: "2026-11-24"
+      - value:
+          advisory-to-fixed-build: {method: fixed-build-lead-time, version: 1}
+          advisory-to-fixed-appliance-version: {method: fixed-version-lead-time, version: 1}
+        since: 9
+        until_version: 9
+        ended: "2026-11-27"
 
   # DEC-17 (e) and (f): the adoption bar
   - id: adoption-method
@@ -500,6 +508,28 @@ methods:                                 # one implementation behind one interfa
       holds: "built in PH2: the reference estate's fleet-patch-window at not-established, measured"
       test: "platform/tests/test_enterprise_strategy_generator.py::test_the_reference_estates_pilot_is_not_established_measured"
 
+  - id: adoption-levels
+    version: 2
+    status: shadow                       # registered beside version 1 (the appliance half's release, R1); selected only by the operator's ruling (decision D4 of the re-validation of 2026-11-26)
+    decided_by: [DEC-17]
+    since: 10
+    definition: {text: "charter section 5.9's adoption bar, with level two's drift read in place read per drift read: a judged line from every drift read the capability names (charter section 5.6, a read per component class; the re-validation of 2026-11-26, finding 7)", at_commit: null}
+    levels:                              # ids keep their meaning; the order is a field
+      - {id: not-established, ordinal: 0}
+      - {id: established, ordinal: 1}
+      - {id: owned-and-read, ordinal: 2}
+      - {id: adopted, ordinal: 3}
+      - {id: managed-to-target, ordinal: 4}
+    parameters:
+      drift_in_place: "a judged line (in sync or drifted) from every drift read of the capability; version 1 takes any judged line of the capability"
+    reads_entries: [world-class-bar, exception-expiry]
+    golden:
+      holds: >-
+        built with the appliance half's release: on the reference portfolio no grade differs from version 1; a
+        capability read per component class with one read judged and the other failed stays at level one, where
+        version 1 lifts it to level two
+      test: "platform/tests/test_enterprise_strategy_generator.py::test_adoption_levels_2_needs_every_drift_read_judged_and_moves_no_reference_grade"
+
   - id: planning-horizon
     version: 1
     status: current
@@ -555,6 +585,30 @@ methods:                                 # one implementation behind one interfa
         reading at the required version closes it at that reading with the bounds lead_time's rule gives; a component
         not read keeps it open
       test: "platform/tests/test_enterprise_strategy_appliances.py::test_the_golden_values_on_the_committed_appliance_reading"
+
+  - id: fixed-version-lead-time
+    version: 2
+    status: shadow                       # selected for the appliance half's value since policy version 10, in shadow; its adoption is the operator's ruling (decision D1 of the re-validation of 2026-11-26), under the condition version 1's status line states
+    decided_by: [R-08, DEC-02]
+    since: 10
+    definition: {text: "version 1's rule, with the vCenter denominator (instrument/appliances.py, denominator) and a closed measure's grade (instrument/appliances.py, grade): the re-validation of 2026-11-26, findings 5 and 6", at_commit: null}
+    parameters:
+      version_rule: "a component is compared as a version within its own release line, padded to four parts, never as a build and never across lines; a three-part fixed version is the stack's release number, read as the component's version at that release only on a line whose map says its components follow the stack's numbering"
+      line_rule: "a component's line is the line map's prefix its reported version starts with; a version no mapping covers is line not listed and keeps the measure open"
+      unknown: "any shortfall keeps the measure open: a component not read, a listed component class absent from the estate's reading, a line with no comparable fixed version (a support contract, a knowledge base article, an update form with no documented mapping, a stack release on a line whose map does not say)"
+      denominator: "one vCenter per domain VCF Operations names: a domain beyond the vCenter rows of record is an unread vCenter, which keeps the measure open; NSX is not counted against domains, since one NSX Manager may serve two"
+      grade: "a closed measure is graded live when every closing row of a class the advisory lists was read from the component's own interface or the fleet lifecycle's list, or is SDDC Manager's property with SDDC Manager's own API agreeing, and inferred when a listed SDDC Manager row is VCF Operations' property alone; a disputed row keeps the measure open, as in version 1"
+      running_version: "a component's running version is its own read (instrument/appliances.py) and nothing else: a bundle's download status, staged or pending, is never evidence of what is applied"
+      stages: [vendor-lag, remediation-lag]
+      stage_rule: "each stage runs from t0, clamped there, and is compared as a version within the line, never as a build; the vendor's ends at the first platform-lifecycle reading (the pinned copy of the companion's record) that offers the fixed version to every instance for every listed line the estate runs: for a stack-release fix, a future release the instance's domains list applicable, or an offer for that target release carrying the component, at or above it; for a component patch, a later patch of the component at or above it on its line; a component already running it counts as offered; the remediation's ends at the measure's end; each stage end is a bound with two ends (lead_time's rule); a stage with no reading to end it is reported as not read, never as zero, and a listed component the lifecycle record does not type (the fleet's components) leaves the vendor's stage not read"
+    reads_entries: []
+    golden:
+      holds: >-
+        built with the appliance half's release: VMSA-2026-0009 open on the committed reading, now with the third
+        domain's vCenter unread beside the two of record; the committed reading with every vCenter of record raised to
+        the fixed version stays open through that unread vCenter, with its reason; with the third vCenter read at it the
+        measure closes, graded inferred, since SDDC Manager's rows are VCF Operations' property alone
+      test: "platform/tests/test_enterprise_strategy_appliances.py::test_version_2_on_the_committed_reading_counts_every_domain_s_vcenter_and_grades_what_closes"
 
 provenance:                              # stamped on every generated output (GATE-14)
   fields:

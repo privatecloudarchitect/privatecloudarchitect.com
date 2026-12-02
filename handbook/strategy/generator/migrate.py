@@ -28,6 +28,10 @@ In a portfolio:
 A typed form schema 3 adds beside a plain one (an untaught entry, an unconverted measure, a name, a lane and message on
 an untaught hand-off, a drift read not covered) needs no migration: the plain form is still read.
 
+Schema 9 of the register and 6 of a portfolio (the patch window's appliance half, R1) add a capability's list of drift
+reads beside its one read, and a signal's ruling day, both optional: the expand step, whose contraction (schema 10 and
+7) moves every remaining one read into a list and drops the field.
+
 The watch reader's record (`watch_read`) moves to schema 2 with the design of 2026-11-24, part 4: each fetch names its
 method and, for a POST, the digest of the body the reader sent, and the record carries the links a source gives its
 candidates. A schema 1 record was read by GET and recorded no link, so its migration writes exactly that.
@@ -344,6 +348,26 @@ def register_7_to_8(doc: dict) -> dict:
     return doc
 
 
+@migration("register", 8)
+def register_8_to_9(doc: dict) -> dict:
+    """Schema 9 (the patch window's appliance half, R1; charter section 5.12, expand then contract): a capability may
+    name a list of drift reads, one per component class, each with the declaration systems it covers, beside schema 8's
+    one read, which is still read; and a signal may carry the day it was ruled on. Both are new and optional, so a
+    schema-8 file reads unchanged and the version alone moves. Schema 10 migrates every remaining `drift_read` into a
+    list of one and drops the field (the contraction)."""
+    doc["schema"] = 9
+    return doc
+
+
+@migration("portfolio", 5)
+def portfolio_5_to_6(doc: dict) -> dict:
+    """Schema 6 of a portfolio, taken with the register's 9 (its `local_capabilities` are the register's model, so a
+    change to the capability moves the portfolio's fingerprint, as register 4 and portfolio 4 moved together): the
+    version alone moves."""
+    doc["schema"] = 6
+    return doc
+
+
 @migration("portfolio", 2)
 def portfolio_2_to_3(doc: dict) -> dict:
     for d in doc.get("initiatives") or []:
@@ -432,6 +456,16 @@ def appliance_series_1_to_2(doc: dict) -> dict:
         if row.get("class") == "SDDC Manager":
             row.setdefault("grade", "inferred")
             row.setdefault("cross_source", None)
+    doc["schema"] = 2
+    return doc
+
+
+@migration("appliance_lead_time", 1)
+def appliance_lead_time_1_to_2(doc: dict) -> dict:
+    """Schema 2 of the appliance measure's output (fixed-version-lead-time version 2, R1): a closed measure carries the
+    grade it closes with. A version 1 output carried none, which is what the migration writes; its state and bounds
+    are kept as written. The output names no schema of its own; the harness reads it as `schema`."""
+    doc.setdefault("grade", None)
     doc["schema"] = 2
     return doc
 

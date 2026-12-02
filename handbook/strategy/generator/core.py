@@ -5,6 +5,8 @@ the policy loader and holding none (charter section 5.12, GATE-14):
 
   cd3-chain 1         the prioritization rule, the chain rule, capacity and total cost (charter section 5.9)
   adoption-levels 1   the adoption bar, graded on evidence (charter section 5.9)
+  adoption-levels 2   the same bar, level two needing a judged line from every drift read of the capability (in shadow
+                      from policy version 10; the patch window's appliance half, R1)
   planning-horizon 1  each planning assessment's tier and review-by date, derived (charter section 5.7)
 
 Every output carries its provenance: each method with its version and status, the policy version, the schema version
@@ -718,8 +720,46 @@ def grade(
     register: Register, portfolio: Portfolio, pol: Loaded, drift_lines: list[dict] | None = None
 ) -> list[dict]:
     """Each capability's level in each scope, the highest whose criteria all hold on recorded evidence, and whether a
-    level rests on an illustrative figure (then shown as illustrative)."""
-    method = pol.selected("adoption-method")
+    level rests on an illustrative figure (then shown as illustrative). Level two needs a drift read in place: any
+    line of the capability that judged."""
+    return _grade(register, portfolio, pol, drift_lines, pol.selected("adoption-method"), every_read=False)
+
+
+@implements("adoption-levels", 2)
+def grade_every_read(
+    register: Register, portfolio: Portfolio, pol: Loaded, drift_lines: list[dict] | None = None
+) -> list[dict]:
+    """Version 2 (in shadow): as version 1, but level two needs a judged line from every drift read the capability
+    names (schema 9), so a judged host read never carries a failed appliance read to level two (the re-validation of
+    2026-11-26, finding 7; charter section 5.12, how a level is derived). On a capability with one read the two
+    versions agree."""
+    return _grade(
+        register, portfolio, pol, drift_lines, pol.method("adoption-levels", 2), every_read=True
+    )
+
+
+def _in_place(cap, drift_lines: list[dict] | None, every_read: bool) -> bool:
+    """Whether the capability's drift read is in place: a read that judged (in sync or drifted), never a failed or
+    uncovered check. Version 1 takes any judged line of the capability; version 2 a judged line of each of its reads."""
+    judged = [
+        line
+        for line in drift_lines or []
+        if line.get("capability") == cap.id and line.get("result") in ("in_sync", "drifted")
+    ]
+    if not every_read:
+        return bool(judged)
+    by = {(line.get("source") or {}).get("companion") for line in judged}
+    return bool(judged) and all(r.companion in by for r in cap.reads())
+
+
+def _grade(
+    register: Register,
+    portfolio: Portfolio,
+    pol: Loaded,
+    drift_lines: list[dict] | None,
+    method,
+    every_read: bool,
+) -> list[dict]:
     levels = sorted(method.levels, key=lambda lv: lv.ordinal)
     bar = pol.get("world-class-bar")
     out = []
@@ -738,10 +778,7 @@ def grade(
                 if a.role == cap.accountable and a.scope == st.scope
             ]
             # a read in place is one that judged (in sync or drifted); a failed or uncovered check is never a pass
-            drift_in_place = any(
-                line.get("capability") == cap.id and line.get("result") in ("in_sync", "drifted")
-                for line in drift_lines or []
-            )
+            drift_in_place = _in_place(cap, drift_lines, every_read)
             reached = levels[0]
             if established:
                 reached = levels[1]
@@ -1047,14 +1084,15 @@ def role_briefs(register: Register) -> list[dict]:
                     for v in c.value
                     if v.target_owner == role.id
                 ],
-                "drift_reads": [
+                "drift_reads": [  # one entry per read, so a capability read per component class lists each (schema 9)
                     {
                         "capability": c.id,
-                        "companion": c.drift_read.companion,
-                        "check": c.drift_read.check,
-                        "not_covered": c.drift_read.not_covered,  # schema 3: a read no companion makes yet
+                        "companion": r.companion,
+                        "check": r.check,
+                        "not_covered": r.not_covered,  # schema 3: a read no companion makes yet
                     }
                     for c in caps
+                    for r in c.reads()
                 ],
                 "sponsors": [d.id for d in register.initiatives if d.sponsor == role.id],
                 "reads": [w.id for w in register.watch_list if w.reader == role.id],

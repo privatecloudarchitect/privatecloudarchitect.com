@@ -11,7 +11,7 @@
   },
   "pages": {
    "path": "deploy/privatecloudarchitect/site/src/pages.json",
-   "sha256": "e31401ce1b0d070dd48c3531423826432c338dd97d69640d9dbd094b7351413a"
+   "sha256": "76e79e1e3dd07ae09e03b54c4dc1afd9ecebc280682b96948c1559960d26b7b0"
   },
   "ladder": {
    "path": "docs/design/standup-dependency-ladder/00-CHARTER.md",
@@ -19,7 +19,7 @@
   },
   "glossary": {
    "path": "docs/design/enterprise-strategy-layer/00-CHARTER.md",
-   "sha256": "f48aefb1876d4d44491b9aad05fe08ad128c16d7a604fd22fd52334130c449f7",
+   "sha256": "3de9d84ab2afd20f79a27e096d98b4042ccaa0ff5e982a38a2420c003b7cf6ad",
    "section": "Glossary"
   }
  },
@@ -1730,7 +1730,7 @@
   },
   {
    "term": "Adoption level",
-   "definition": "the graded bar, 0 to 4, derived from evidence per capability per scope."
+   "definition": "the graded bar, 0 to 4, derived from evidence per capability per scope; levels 3 and 4 need a full cycle's evidence, which the check does not yet grade."
   },
   {
    "term": "Adoption bar",

@@ -1291,14 +1291,16 @@ def gate_3(s: Sources) -> list[Finding]:
             ((*p, "sustain", j, "carried_by"), lp.get("carried_by") or "")
             for j, lp in enumerate(c.get("sustain") or [])
         ]
-        dr = (c.get("drift_read") or {}).get("companion")
-        if dr and not _layer_reader(s, dr):
-            texts.append(
-                (
-                    (*p, "drift_read", "companion"),
-                    f"deploy/privatecloudarchitect/companion/staging/{dr}",
-                )
-            )
+        # every drift read the capability names: schema 8's one, or each of schema 9's list
+        reads = (
+            [((*p, "drift_reads", k, "companion"), r) for k, r in enumerate(c.get("drift_reads") or [])]
+            if c.get("drift_reads")
+            else [((*p, "drift_read", "companion"), c.get("drift_read") or {})]
+        )
+        for at, r in reads:
+            dr = (r or {}).get("companion")
+            if dr and not _layer_reader(s, dr):
+                texts.append((at, f"deploy/privatecloudarchitect/companion/staging/{dr}"))
         for path, text in texts if s.judges("3.4") else []:  # staging is this repository's
             for m in STAGING_PATH.finditer(text):
                 named = m.group(0).rstrip(".,;)")

@@ -126,6 +126,7 @@ READS = (
     "deploy/privatecloudarchitect/companion/staging/handbook/hardening-audit",  # hardening-posture's (step 4, batch 4)
     "deploy/privatecloudarchitect/companion/staging/handbook/microsegmentation",  # east-west-segmentation's (step 4, batch 4)
     "deploy/privatecloudarchitect/companion/staging/handbook/platform-lifecycle",  # controlled-platform-change's (step 4, batch 4)
+    "deploy/privatecloudarchitect/companion/staging/handbook/platform-map",  # fleet-patch-window's appliance drift read and its loop's carrier (the patch window's appliance half, R1)
     "deploy/privatecloudarchitect/companion/staging/handbook/day2-pathways",  # workload-day2's (step 4, batch 4)
     "deploy/privatecloudarchitect/companion/staging/handbook/identity-lifecycle",  # access-lifecycle's (step 4, batch 5)
     "docs/design/content-libraries/evidence",  # the catalog sweep's dry run, self-service-provisioning's released-versions read (1b)

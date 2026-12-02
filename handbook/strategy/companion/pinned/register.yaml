@@ -7,7 +7,7 @@
 # 2026-10-25; the strand records under research/ hold its quotes. Fields marked `derived` are computed by the generator
 # from PH3, never typed. The method's parameters and the closed vocabularies are policy.yaml's (charter section 5.12).
 
-schema: 8
+schema: 9
 fixed: "2026-10-25"
 
 roles:                                   # generic; a portfolio assigns each to one department per scope
@@ -72,13 +72,13 @@ planned_capabilities:                    # step 5's initiatives name three prere
 capabilities:
   - id: fleet-patch-window
     name: "Fleet patch window"
-    object_in_focus: "the fleet's ESX hosts against published advisories"
+    object_in_focus: "every VCF component against published advisories: the fleet's ESX hosts by their cluster image, and the management components (vCenter, SDDC Manager, NSX Manager, VCF Operations, VCF Automation and the fleet's other components) by the version each reports of itself"
     parent: null
     outcome: "A published advisory is closed across the fleet within its target window"
     scope: platform
     accountable: platform-team
     jobs: [platform-upkeep]
-    taught_by: [host-lifecycle, platform-lifecycle]
+    taught_by: [host-lifecycle, platform-lifecycle, platform-map]   # platform-map is a foundation competency: background
     links: [/notes/day2-patching-and-hardening]
     untaught: []
     relates_to:
@@ -87,12 +87,19 @@ capabilities:
         how: divergent
         reason: >-
           The route's promise holds each host to its declaration; this capability adds the time from an advisory's
-          publication to every host running the fixed build, which no route promises today.
+          publication to every host running the fixed build and every management component running the fixed version,
+          which no route promises today.
+    # widened on the operator's ruling of 2026-11-24 ("Agreed, widen the one capability; proceed", charter section 1.1):
+    # one drift read per component class (schema 9), each covering its systems' declarations
     declarations:
       - {system: vcenter, system_name: "vCenter", object: "cluster image", writer: platform-team}
-    drift_read: {companion: handbook/host-lifecycle, check: "image compliance (a stored result with its own evaluation time)"}
+      - {system: sddc-manager, system_name: "SDDC Manager", object: "the release each instance runs, whose bill of materials lists the build of its vCenter, NSX Manager and SDDC Manager", writer: platform-team}
+      - {system: vcf-ops, system_name: "VCF Operations", object: "the release the fleet runs, whose bill of materials lists the build of each fleet component", writer: platform-team}
+    drift_reads:
+      - {companion: handbook/host-lifecycle, check: "image compliance (a stored result with its own evaluation time)", systems: [vcenter]}
+      - {companion: handbook/platform-map, check: "each management component's running version against the build its release's bill of materials lists: at that build, a later patch of the release, or behind it, and the Supervisor at its release (inventory.py --bom)", systems: [sddc-manager, vcf-ops]}
     agent_entries:
-      - {stack: operating, layer: "hosts and lifecycle", acts: "triage advisories, stage and remediate images"}
+      - {stack: operating, layer: "hosts and lifecycle", acts: "triage advisories, stage and remediate images, plan component upgrades"}
     establish:
       - {id: images-declared, step: "Every cluster on a declared image", requires: [], proven_by: "hostlife.py: every cluster image-managed, with its declared base image", investment_unit: person-days, handoff: [{kind: taught, pages: ["/handbook/host-lifecycle"], what: "[[ch:host-lifecycle]]'s plate 01: every host declared twice, by the cluster's image and its configuration profile"}]}
       - {id: compliance-read-scheduled, step: "The image-compliance read running on its cadence", requires: [step:images-declared], proven_by: "a dated run record of hostlife.py per cadence", investment_unit: person-days, handoff: [{kind: taught, pages: ["/handbook/host-lifecycle"], what: "the chapter's companion, hostlife.py, and its read of each cluster's stored image compliance, the compliance [[ch:host-lifecycle]]'s plate 01 gives every image"}]}
@@ -100,10 +107,20 @@ capabilities:
       - {id: staging-and-remediation-procedure, step: "A staging and remediation procedure for each cluster, rehearsed once", requires: [step:images-declared], proven_by: "a record of one staged remediation, read from the platform's task records", investment_unit: person-days, handoff: [{kind: taught, pages: ["/handbook/host-lifecycle"], what: "the remediation half: [[ch:host-lifecycle]]'s plate 04, where the cluster's image remediates a host"}, {kind: served, pages: ["/notes/day2-patching-and-hardening"], what: "its steps 6 and 7: plan and pre-check, then Live Patch or rolling maintenance mode"}, {kind: taught, pages: ["/handbook/platform-lifecycle"], what: "the readiness and rehearsal half: [[ch:platform-lifecycle]]'s plate 02 (offered is not available) and [[ch:platform-lifecycle]]'s plate 03 (the stagger and the rehearsal instance), and the weekly join before a window is booked"}]}
       - {id: advisory-record, step: "Each advisory read into a dated record: publication date, revision, and the fixed build per release line", requires: [], proven_by: "the PH2 advisory reader's record", investment_unit: person-days, handoff: [{kind: served, pages: ["/notes/day2-patching-and-hardening"], what: "the reading half: its step 1, the fixed build per product line, patches cumulative"}]}
       - {id: per-host-series, step: "Each ESX host's version and running build read into a dated series under a key stable across runs", requires: [], proven_by: "the dated series's first keyed reading (20-PILOT.md step 3), from hostlife.py --host-builds", investment_unit: person-days, handoff: [{kind: served, pages: ["https://github.com/privatecloudarchitect/privatecloudarchitect.com/blob/main/handbook/host-lifecycle/README.md"], what: "the companion's --host-builds read; the chapter does not teach the running build yet, and its next revision is Part III's"}]}
+      # the appliance half (the operator's ruling of 2026-11-24; R1, 2026-11-27): four steps, the fourth the read's own
+      # scheduled step, since an automation that carries a loop has its own establish step (charter section 5.3)
+      - {id: advisory-appliance-rows, step: "Each advisory's appliance rows read into its record beside the ESX rows: the fixed version per component and release line, compared as a version within the line, never as a build", requires: [step:advisory-record], proven_by: "instrument/advisory.py's component reading of each advisory record, with the line map's rule for a three-part stack release (instrument/lines.yaml)", investment_unit: person-days, handoff: [{kind: served, pages: ["/notes/day2-patching-and-hardening"], what: "its reading of an advisory's appliance rows before a version is compared, since its R5: the four forms a fixed version takes (a version compared within its line, a stack release read from its bill, an image build for the host loop, a pending row that leaves its line open), and the watch point that a component at its bill is not past the advisory"}]}
+      - {id: appliance-versions-read, step: "Each management component's running version read into a dated reading under its component class", requires: [], proven_by: "instrument/appliances.py read's first dated reading under instrument/appliance-series/ that reads every instance your inventory names", investment_unit: person-days, handoff: [{kind: taught, pages: ["/handbook/platform-map"], what: "[[ch:platform-map]]'s plate 02: every component's release read where it is held, SDDC Manager's inventory and the Fleet lifecycle's component list"}]}
+      - {id: bill-read-scheduled, step: "The bill-of-materials read running on its cadence", requires: [], proven_by: "a dated run record of inventory.py --bom per cadence", investment_unit: person-days, handoff: [{kind: taught, pages: ["/handbook/platform-map"], what: "the chapter's companion, inventory.py, and its read of every component against the release's bill of materials"}]}
+      - {id: appliance-upgrade-procedure, step: "An upgrade procedure per component class through the lifecycle plane, rehearsed once: the SDDC lifecycle for vCenter, NSX Manager and SDDC Manager, the Fleet lifecycle for VCF Operations, VCF Automation and the fleet's other components", requires: [step:appliance-versions-read], proven_by: "a record of one component's upgrade, read from VCF Operations' lifecycle task records", investment_unit: person-days, handoff: [{kind: taught, pages: ["/handbook/platform-lifecycle"], what: "[[ch:platform-lifecycle]]'s plate 02 (offered is not available) and [[ch:platform-lifecycle]]'s plate 03 (the stagger and the rehearsal instance)"}, {kind: served, pages: ["/notes/day2-patching-and-hardening"], what: "its step 6, from the documentation: a component upgrade planned and pre-checked in VCF Operations, one operation at a time"}]}
     sustain:
       - {id: patch-loop, loop: "Read each advisory; sync the fixed build into the Software depot in VCF Operations' Binary Management; build the fixed image in vCenter's Image Library and import it into the VCF instance, with SDDC Manager as the engine for ESX; plan and pre-check the upgrade in VCF Operations, then remediate each cluster to its image", runner: platform-team, cadence: P1M, trigger: [schedule, advisory], toil: toil, toil_reason: "manual, repetitive and automatable (the SRE book's attributes, research/r2 G1); the target of agentic-patch-triage", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: served, pages: ["/notes/day2-patching-and-hardening"], what: "its eight steps from the notice to a compliant cluster"}]}
       - {id: drift-read, loop: "Read each cluster's stored image compliance with its own evaluation time", runner: platform-team, cadence: P1W, trigger: [schedule], toil: engineering, toil_reason: "carried by a companion; a person reads only its findings", carried_by: "deploy/privatecloudarchitect/companion/staging/handbook/host-lifecycle/hostlife.py", effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/host-lifecycle"], what: "the stored compliance read with its own evaluation time"}]}
-      - {id: instrument-upkeep, loop: "Keep the image-compliance read, the advisory reader and the per-host series running, and check the parse rule on each new advisory", runner: platform-team, cadence: P1M, trigger: [schedule, advisory], toil: engineering, toil_reason: "the upkeep an automation carries as its own sustain loop (research/r2 G2)", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: untaught, what: "the strategy layer's own instruments, which no handbook page teaches", category: "the strategy layer's instrument upkeep", lane: "64", message: {sent: "2026-10-30", answer: "the strategy pages of PH4; the upkeep stays each capability's sustain loop (DEC-18)", answered: "2026-10-30"}}]}
+      - {id: instrument-upkeep, loop: "Keep the image-compliance read, the advisory reader, the per-host series, the appliance version read and the bill-of-materials read running, and check the parse rule on each new advisory", runner: platform-team, cadence: P1M, trigger: [schedule, advisory], toil: engineering, toil_reason: "the upkeep an automation carries as its own sustain loop (research/r2 G2)", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: untaught, what: "the strategy layer's own instruments, which no handbook page teaches", category: "the strategy layer's instrument upkeep", lane: "64", message: {sent: "2026-10-30", answer: "the strategy pages of PH4; the upkeep stays each capability's sustain loop (DEC-18)", answered: "2026-10-30"}}]}
+      # a fix's readiness by its kind: a component patch is the depot's patch bundle for the fixed version, a stack release
+      # the upgradable read for that target release, each taught by platform-lifecycle since its R17 (f8, 2026-11-27)
+      - {id: appliance-patch-loop, loop: "For each management component below an open advisory's fixed version for its line, read what the fix needs before a window (for a stack-release fix, the release applicable and its content staged; for a component patch, the depot's patch bundle for the fixed version staged), then plan and pre-check the upgrade in VCF Operations' lifecycle (the SDDC lifecycle for vCenter, NSX Manager and SDDC Manager, the Fleet lifecycle for the fleet's components) and apply it in the order the release sets", runner: platform-team, cadence: P1M, trigger: [schedule, advisory], toil: toil, toil_reason: "manual, repetitive and automatable (the SRE book's attributes, research/r2 G1); the appliance half of agentic-patch-triage's target", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/platform-lifecycle"], what: "a component patch's readiness: [[ch:platform-lifecycle]]'s plate 01 (a component's patch is a bundle, not a release, its content staged by that bundle's download status, not an offer) and [[ch:platform-lifecycle]]'s plate 06 (a component's patch, which no offer names)"}, {kind: taught, pages: ["/handbook/platform-lifecycle"], what: "a stack release's readiness: [[ch:platform-lifecycle]]'s plate 02, the upgradable read asked for a target release"}]}
+      - {id: appliance-drift-read, loop: "Read each management component's running version against the build its release's bill of materials lists", runner: platform-team, cadence: P1W, trigger: [schedule, release], toil: engineering, toil_reason: "carried by a companion; a person reads only its findings", carried_by: "deploy/privatecloudarchitect/companion/staging/handbook/platform-map/inventory.py", effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/platform-map"], what: "[[ch:platform-map]]'s plate 02: the version rows against the bill, at its build, a later patch of the release, or behind it, and the Supervisor at its release"}]}
     value:
       - id: advisory-to-fixed-build
         serves: "vulnerabilities closed before they are exploited"
@@ -126,10 +143,11 @@ capabilities:
         category: exposure
         outcome: "No advisory stays open past its target window"
         measure: "per month, the sum over advisories of the days each stayed open past its target window"
+        measure_note: "an advisory open on any component class is open"
         unit: "advisory-days per month"
         stages: []
         paired_with: null
-        instrument: "derived from the same series and advisory records"
+        instrument: "derived from the same series, the appliance series and the advisory records"
         direction: lower
         target_owner: platform-team
       - id: failed-host-remediation-share
@@ -150,6 +168,29 @@ capabilities:
         stages: []
         paired_with: null
         instrument: "each image-managed cluster's last_remediation, kept per reading by deploy/privatecloudarchitect/companion/staging/handbook/host-lifecycle/hostlife.py --host-builds and the dated series (20-PILOT.md steps 2b and 3)"
+        direction: lower
+        target_owner: platform-team
+      - id: advisory-to-fixed-appliance-version
+        serves: "vulnerabilities closed before they are exploited"
+        category: exposure
+        outcome: "Advisory to every management component on the fixed version"
+        measure: "days from an advisory's publication to every management component the advisory lists running a version at or above the fixed version the advisory lists for that component's release line"
+        measure_note: >-
+          read per component class from the version each component reports of itself, compared within one release
+          line, never as a build, because an advisory's appliance rows give versions; a three-part fixed version is the
+          stack's release number, read as the component's version at that release only where the line map says the
+          line's components follow the stack's numbering; a row with no comparable version (a patch pending, a support
+          contract, a knowledge base article, an update form) leaves its line unreadable and the measure open, never
+          guessed, as does an instance your inventory names that the read did not reach. The running version is the
+          component's own read, never a bundle's download status. SDDC Manager's version is read from VCF Operations and
+          graded inferred until SDDC Manager's own API is read beside it. Closed means the fixed version runs on every
+          component the advisory lists; the vendor's stage is read from the platform-lifecycle record for the SDDC
+          lifecycle's components and not read for the fleet's, no stability measure is paired with it until a read of
+          the lifecycle's task records exists, and whether the upgrade undid a hardening setting is not read here.
+        unit: "days per advisory"
+        stages: [vendor-lag, remediation-lag]
+        paired_with: null
+        instrument: "docs/design/enterprise-strategy-layer/instrument/appliances.py (its read and its exposure, the method fixed-version-lead-time) over instrument/advisory.py's component reading and the line map instrument/lines.yaml"
         direction: lower
         target_owner: platform-team
 
@@ -2672,6 +2713,18 @@ initiatives:                             # definitions only; each estate's plan 
             version: "VMSA-2026-0009.1"
             quote: "VMware Cloud Foundation | SDDC Manager | 9.1.x.x | CVE-2026-123891, CVE-2026-123892 | Important | [1] 9.1.1.0200; note [1]: patches are cumulative, meaning the current version includes all previously released fixes"
           - {ref: "research/r3-threat-agent-supply.md 4(c) P1: the appliance rows give versions, not builds, so the appliance half compares versions within a line; the running versions are the platform-map companion's rows (inventory.py), already read read-only"}
+      - half_life: implementation          # a new assessment, never an edit (charter section 5.12): the one of 2026-11-24 named the platform-map companion's rows as the running versions, and the appliance read reads the estate itself (the appliance half's release, 2026-11-27)
+        evolution_stage: product
+        stance: null
+        assessed: "2026-11-27"
+        review_by: derived
+        confidence: documented
+        evidence:
+          - cite: "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39495"
+            fetched: "2026-11-24"
+            version: "VMSA-2026-0009.1"
+            quote: "VMware Cloud Foundation, VMware vSphere Foundation | vCenter | 9.1.x.x | CVE-2026-123890 | 9.8 | Critical | 9.1.1.0200 | None"
+          - {ref: "docs/design/enterprise-strategy-layer/instrument/appliances.py: the appliance half reads each management component's running version from the estate itself as the strategy reader (vCenter's appliance API, NSX's node API, the fleet lifecycle's component list, SDDC Manager through VCF Operations' property), compared as a version within its release line (research/r3-threat-agent-supply.md 4(c) P1) and measured in shadow by fixed-version-lead-time; the platform-map companion's read against the bill of materials (inventory.py --bom) is the appliance drift read, never the measure's source"}
 
   - id: risk-tiered-patch-windows
     summary: "Set target windows by risk tier (exposure, exploited status, automatability, impact) for every component class and run the patch loops to them"
