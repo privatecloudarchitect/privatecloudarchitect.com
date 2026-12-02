@@ -20,6 +20,11 @@ the platform's own vocabulary was eaten by the scrub. Both have happened on this
 
 Usage:
     python3 chronology.py --transcript <create.log> [--transcript <story.log>] [--out chronology.json]
+        [--bundle <name>] [--bundle-commit <sha>] [--blueprint-file-version <v>] [--requested-version <v>]
+
+The record opens with `captured`: where each step's `file` resolves. The commit is the repository's HEAD and the
+bundle's version is its blueprint.yaml at that commit, both read rather than typed; the script refuses a bundle with
+uncommitted changes, since no commit then holds the files the run cited.
 
 Scope it does not cover: the transcript is one run on one estate. Timings are that run's, not a promise.
 """
@@ -178,11 +183,49 @@ def parse(path: str) -> dict:
     return {"steps": steps, "stages": stages}
 
 
+def captured_from(repo_root: str, bundle: str, commit: str | None = None, file_version: str | None = None,
+                  requested: str | None = None) -> dict:
+    """The record's `captured` key: the bundle, the commit the run's cited files resolve at, the bundle's version as
+    its blueprint.yaml reads at that commit, and the catalog version the run requested (None: no transcript prints
+    it). What the repository can say is read from it; a flag overrides a read, and a read that cannot be made
+    names the flag to pass."""
+    rel = f"deploy/vra-blueprints/{bundle}"
+    if commit is None:
+        head = subprocess.run(["git", "-C", repo_root, "rev-parse", "--short=9", "HEAD"], capture_output=True, text=True)
+        if head.returncode != 0:
+            raise SystemExit(f"FATAL: no commit to resolve the run's files at under {repo_root}: pass --bundle-commit")
+        dirty = subprocess.run(["git", "-C", repo_root, "status", "--porcelain", "--", rel], capture_output=True, text=True)
+        if dirty.stdout.strip():
+            raise SystemExit(f"FATAL: {rel} has uncommitted changes, so no commit holds the files the run cited: "
+                             "commit them, or pass --bundle-commit")
+        commit = head.stdout.strip()
+    if file_version is None:
+        shown = subprocess.run(["git", "-C", repo_root, "show", f"{commit}:{rel}/blueprint.yaml"],
+                               capture_output=True, text=True)
+        m = re.search(r"^version:\s*([^\s#]+)", shown.stdout, re.M) if shown.returncode == 0 else None
+        if not m:
+            raise SystemExit(f"FATAL: no version in {rel}/blueprint.yaml at {commit}: pass --blueprint-file-version")
+        file_version = m.group(1)
+    note = f"the cited files as they stood at {commit}, where this capture was generated"
+    if requested is None:
+        note += "; the catalog version the run requested is not in the transcript"
+    return {"bundle": bundle, "commit": commit, "blueprint_file_version": file_version,
+            "requested_version": requested, "note": note}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--transcript", action="append", required=True,
                     help="a captured run log; repeat for the create run and the story run")
     ap.add_argument("--out", default="chronology.json")
+    # Where the run's cited files resolve, written as the record's `captured` key (captured_from).
+    ap.add_argument("--bundle", default="hybrid-3tier-tiny", help="the blueprint bundle the run deployed")
+    ap.add_argument("--bundle-commit", help="the commit the cited files resolve at (default: --repo-root's HEAD; "
+                    "refused while the bundle has uncommitted changes)")
+    ap.add_argument("--blueprint-file-version", help="the bundle's blueprint.yaml version at that commit "
+                    "(default: read there)")
+    ap.add_argument("--requested-version", help="the catalog version the run requested, when known; "
+                    "the transcript does not print it")
     # Coordinates the run's own output cannot be asked for. Everything this script CAN learn from the
     # transcript or from `pca lab context` it learns, so that it carries no estate value of its own;
     # what is left (an appliance FQDN that appears only inside a URL, a machine named outside the
@@ -223,7 +266,9 @@ def main() -> int:
             "scrub would be a no-op that still writes a record. Check --repo-root points at the "
             "repository root and .venv/bin/pca exists.")
 
-    payload = {"runs": [], "estateCoordinatesReplaced": []}
+    payload = {"captured": captured_from(args.repo_root, args.bundle, args.bundle_commit,
+                                         args.blueprint_file_version, args.requested_version),
+               "runs": [], "estateCoordinatesReplaced": []}
     raw_all = []
     for t in args.transcript:
         if not os.path.exists(t):

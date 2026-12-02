@@ -29,6 +29,11 @@ python3 chronology.py --transcript create.log --transcript story.log \
 
 It reads your files and calls `pca lab context` for the coordinate list. It does not touch the estate.
 
+The record opens with `captured`. The commit and the bundle's version are read from the repository, so a
+capture names where its files resolve without anyone typing it. `--bundle` names the bundle (the demo's
+is the default); `--bundle-commit` and `--blueprint-file-version` override the reads, and
+`--requested-version` records the catalog version the run requested when you know it.
+
 ## How the scrub works, and why the placeholders are words
 
 Estate coordinates become `{{project}}`, `{{region}}`, `{{namespace}}` rather than `project-1`, because
@@ -68,7 +73,7 @@ Four things the script refuses to do:
 | `runs[].steps[].results[].mark` | the run's own marker: `✓` observed, `⚠` warned, `✗` failed, `ℹ` narration |
 | `runs[].stages[]` | the lifecycle arc the story script narrates, with who owns each stage |
 | `estateCoordinatesReplaced` | the coordinate families the scrub registered, so you can see what was hidden |
-| `captured` | where the run's cited files resolve: the commit they stood at when this capture was published, the bundle's version as its `blueprint.yaml` read there, and the catalog version the run requested (`null`, since the transcript does not print it). Added by hand, not by `chronology.py` |
+| `captured` | where the run's cited files resolve, written by `chronology.py`: the commit they stood at when this capture was generated (the repository's HEAD, refused while the bundle has uncommitted changes), the bundle's version as its `blueprint.yaml` read there, and the catalog version the run requested (`null`, since the transcript does not print it). Added by hand, not by `chronology.py` |
 
 The capture is a record of a run of hybrid-3tier-tiny 3.x, and its steps say what that run printed. A later bundle
 changed those files: 4.0.0 removed `gitops/base/db-discovery-config.yaml` and the `pca-supervisor-api-creds` Secret the
