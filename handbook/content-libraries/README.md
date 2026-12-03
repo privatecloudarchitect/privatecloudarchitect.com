@@ -83,6 +83,12 @@ descriptor left out, which no match reads. A library's copy of an item is not th
 matches the image a pin resolves to by the item it comes from, and an item the lock names no fingerprint for reads
 RE-QUALIFY. Version 1 locks read as before.
 
+`qualified.disks`, when present, lists each disk the qualified image requests, as the qualification read it from the
+image's `status.disks`: `[{"name", "requestedMi"}]`, whole MiB, rounded up. The request, not the file, is what a
+namespace's storage limit admits, so a check can hold a namespace class to it. `qualified.disksFrom` names a later
+qualification record that read the same image's disks, from the same library item, for a qualification made before
+that read. With neither, the lock records no request, and a check that needs one reports it unrecorded, never passed.
+
 ## Scope, stated plainly
 
 - It reads one organization, as that organization's account. A namespace whose endpoint does not answer is reported as
