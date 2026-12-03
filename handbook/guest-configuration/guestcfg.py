@@ -51,12 +51,13 @@ Optional environment:
   GUESTCFG_WINDOWS_BOOTSTRAP   sysprep (default) or cloudinit, which needs Cloudbase-Init in the image; the
                                automation path has the Sysprep blueprint only
   GUESTCFG_KEYS                accept (default): the run accepts each pending minion key by exact expected id; or
-                               preseed: once the API answers and before any minion exists, the master generates the
-                               Linux minion's key pair (wheel key.gen_accept) and the minion's bootstrap Secret seeds
-                               it, so its key is accepted from the start and never pending. Supervisor path only. The
-                               Windows minion is not seeded, the companion's choice: one first-logon CommandLine holds
-                               at most 1024 characters, a PEM private key is longer, and splitting it across commands
-                               was not built or run, so the Windows minion keeps acceptance by exact id
+                               preseed: once the API answers and before any minion exists, the master generates each
+                               minion's key pair (wheel key.gen_accept) and its bootstrap Secret seeds it, so its key
+                               is accepted from the start and never pending. Supervisor path only. The Windows minion
+                               is seeded on the Sysprep path, through ordered specialize-pass commands (one first-logon
+                               CommandLine holds at most 1024 characters, and those start together); on the cloud-init
+                               path it keeps acceptance by exact id. Each seeded guest is then read for copies of its
+                               private key left outside its key directory, and each copy found is recorded
   GUESTCFG_API_SOURCE_RANGES   comma-separated CIDRs set as the API load balancer's loadBalancerSourceRanges, on
                                both paths; unset leaves the field out on the supervisor path and passes 0.0.0.0/0 to
                                the master blueprint, which requires the input
@@ -647,10 +648,12 @@ def master_config(linux_id, windows_id, digest_path="/etc/salt/guestcfg/api.dige
     return text.replace(printed, printed + "          - key.gen_accept\n") if gen_accept else text
 
 
-def _load_states():
+def _load_states(key_residue=False):
+    """The states the master serves. The key residue read is served only to a run that seeds keys (GUESTCFG_KEYS=preseed),
+    the one run that applies it, so the master the templates and blueprints build stays the default run's."""
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "states", "guestcfg")
     out = {}
-    for name in ("init.sls", "drift.sls", "probe.sls"):
+    for name in ("init.sls", "drift.sls", "probe.sls") + (("key_residue.sls",) if key_residue else ()):
         with open(os.path.join(base, name), encoding="utf-8") as f:
             out[name] = f.read()
     return out
@@ -852,6 +855,62 @@ def sign_out_command():
             'shutdown.exe /l"')
 
 
+# Seeding a Windows minion's key on the Sysprep path. One first-logon CommandLine holds at most 1024 characters and those
+# commands "are now started at the same time" (G-983), so the key goes in through the specialize pass instead, whose
+# RunSynchronous commands "start in the order specified in the unattended installation answer file, and each command
+# must finish before the next command starts", in the system context, each Path "a string with a maximum length of 259
+# characters" (Microsoft's unattend reference). The pass runs before the first logon installs Salt, so the minion's
+# first start presents the seeded pair.
+WINDOWS_PKI_DIR = r"C:\ProgramData\Salt Project\Salt\conf\pki\minion"
+WINDOWS_SEED_STAGE = r"C:\gcseed"
+SYNC_PATH_MAX = 259
+FIRST_SEED_ORDER = 4                # after VMware's three guestcustutil commands in the same pass
+# SYSTEM and the local Administrators group, by well-known SID so the grant holds on any display language.
+_OWNERS_ONLY = "/inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F"
+# The full path, as Broadcom KB 314677 asks of a command run at customization, rather than a PATH lookup.
+CMD = "C:\\Windows\\System32\\cmd.exe /c "
+
+
+def windows_seed_commands(pem, pub):
+    """The specialize-pass commands that write a key pair generated on the master into the Windows minion's key
+    directory, in order: a staging folder only SYSTEM and Administrators may read, two lines of a PEM file per command
+    (echo with the redirection first, so a line ending in a digit is never read as a stream number), the key directory
+    made and given the same owners-only access, both files moved into it, and the staging folder removed. Every command
+    fits a RunSynchronousCommand Path. echo ends each line with CRLF; the master compares a presented public key after
+    clean_key, which keeps "only unix style line endings", so the CRLF copy is the same key to it (salt/crypt.py, 3008.5)."""
+    stage = WINDOWS_SEED_STAGE
+    cmds = [f"{CMD}mkdir {stage} & icacls {stage} {_OWNERS_ONLY}"]
+    for short, text in (("p", pem), ("q", pub)):
+        lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+        for i in range(0, len(lines), 2):
+            cmds.append(CMD + "&".join(f">>{stage}\\{short} echo {ln}" for ln in lines[i:i + 2]))
+    cmds += [f'{CMD}mkdir "{WINDOWS_PKI_DIR}"',
+             f'{CMD}icacls "{WINDOWS_PKI_DIR}" {_OWNERS_ONLY}',
+             f'{CMD}move /y {stage}\\p "{WINDOWS_PKI_DIR}\\minion.pem"',
+             f'{CMD}move /y {stage}\\q "{WINDOWS_PKI_DIR}\\minion.pub"',
+             f"{CMD}rmdir /s /q {stage}"]
+    too_long = [len(c) for c in cmds if len(c) > SYNC_PATH_MAX]
+    if too_long:
+        raise ValueError(f"a seeding command is {max(too_long)} characters; a RunSynchronousCommand Path holds {SYNC_PATH_MAX}")
+    if FIRST_SEED_ORDER + len(cmds) - 1 > 500:
+        raise ValueError("the seeding commands exceed RunSynchronous's last Order, 500")
+    return cmds
+
+
+def _seed_xml(commands):
+    """The seeding commands as RunSynchronousCommand elements, numbered from FIRST_SEED_ORDER, indented to sit beside
+    VMware's three in the unattend template below."""
+    pad = " " * 16
+    out = []
+    for i, command in enumerate(commands, start=FIRST_SEED_ORDER):
+        out += [f'{pad}<RunSynchronousCommand wcm:action="add">',
+                f"{pad}  <Path>{xml_escape(command)}</Path>",
+                f"{pad}  <Order>{i}</Order>",
+                f"{pad}  <Description>Seed the minion key, {i - FIRST_SEED_ORDER + 1} of {len(commands)}</Description>",
+                f"{pad}</RunSynchronousCommand>"]
+    return "\n".join(out)
+
+
 def render_windows_user_data(minion_id, master_ip):
     """A Windows minion's first boot through Cloudbase-Init: user-data its first line marks as PowerShell."""
     return "#ps1_sysnative\n" + windows_install_snippet(master_ip, minion_id) + "\n"
@@ -886,15 +945,18 @@ def render_windows_vm_apps_cloud_config(minion_id, master_ip, admin_password):
             "--==guestcfg==--\n")
 
 
-def render_windows_unattend(minion_id, master_ip, admin_password):
+def render_windows_unattend(minion_id, master_ip, admin_password, seed=None):
     """A Windows minion's first boot through Sysprep: the VM Operator project's raw Sysprep minimal configuration for
     the network and the customization status, the OOBE settings from the same page, and an automatic first logon that
     runs the same install and then signs the session out (sign_out_command). Two fields follow Microsoft's unattend
     reference rather than that page's example: a DNS server's address is the IpAddress element's value with its key an
-    index, and the default route's Prefix is 0.0.0.0/0, a prefix rather than a subnet mask."""
+    index, and the default route's Prefix is 0.0.0.0/0, a prefix rather than a subnet mask. Given seed, a key pair
+    generated on the master as (pem, pub), the specialize pass writes it into place before the first logon
+    (windows_seed_commands), and the answer file then holds the private key."""
     command = ('powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "'
                + windows_install_snippet(master_ip, minion_id) + '"')
     password = xml_escape(admin_password)
+    seed_xml = (_seed_xml(windows_seed_commands(*seed)) + "\n") if seed else ""
     return textwrap.dedent(f"""\
         <?xml version="1.0" encoding="UTF-8"?>
         <unattend xmlns="urn:schemas-microsoft-com:unattend">
@@ -948,7 +1010,7 @@ def render_windows_unattend(minion_id, master_ip, admin_password):
                   <Path>C:\\sysprep\\guestcustutil.exe deleteContainingFolder</Path>
                   <Order>3</Order>
                 </RunSynchronousCommand>
-              </RunSynchronous>
+{seed_xml}              </RunSynchronous>
             </component>
           </settings>
           <settings pass="oobeSystem">
@@ -1499,7 +1561,7 @@ class Run:
         n = self.n
         plan = self.plan
         api_digest_line, tls_cert, tls_key = self.run_secrets()
-        user_data = render_master_user_data(n["master"], n["linux"], n["windows"], api_digest_line, tls_cert, tls_key, _load_states(),
+        user_data = render_master_user_data(n["master"], n["linux"], n["windows"], api_digest_line, tls_cert, tls_key, _load_states(key_residue=plan["keys"] == "preseed"),
                                             gen_accept=plan["keys"] == "preseed", operator_key=plan.get("operatorKey"))
         L.hold(user_data)
         self.create("secrets", secret_manifest(n["api_secret"], {"username": API_USER, "password": self.api_password, "tls.crt": tls_cert},
@@ -1690,33 +1752,42 @@ class Run:
     # ---- after the API answers and before any minion exists: a key pair generated on the master (preseed)
 
     def step_preseed(self):
-        """Generate the Linux minion's key pair on the master with key.gen_accept, which accepts its public key at once,
-        and read the fingerprint the master holds for it. The pair goes to the minion's bootstrap Secret; the private key
-        is never printed or recorded. The Windows minion is not seeded, the companion's choice: one first-logon
-        CommandLine holds at most 1024 characters, a PEM private key is longer, and splitting it across commands was
-        not built or run, so it keeps acceptance by exact id."""
+        """Generate each seeded minion's key pair on the master with key.gen_accept, which accepts its public key at once,
+        and read the fingerprint the master holds for it. The Linux minion always; the Windows minion on the Sysprep
+        path, where the specialize pass writes the pair in order before the first logon (windows_seed_commands). On the
+        cloud-init path the Windows minion keeps acceptance by exact id: that path was not run with a seeded key. Each
+        pair goes to its minion's bootstrap Secret and is never printed or recorded."""
         say("keys generated on the master, before any minion exists (key.gen_accept)")
-        minion = self.n["linux"]
-        pair = self.salt.gen_accept(minion)
-        priv, pub = pair.get("priv"), pair.get("pub")
-        if not priv or not pub:
-            raise StepFailed(f"key.gen_accept returned no key pair for {minion}: the master already holds an accepted key for it")
-        L.hold(priv)
-        L.hold(priv.strip())
-        for line in priv.splitlines()[1:-1]:
-            L.hold(line)
-        self.seeds[minion] = {"pem_b64": b64(priv), "pub_b64": b64(pub)}
-        L.hold(self.seeds[minion]["pem_b64"])
-        finger = self.salt.finger(minion)
-        if not finger:
-            raise StepFailed(f"the master holds no accepted key for {minion} right after key.gen_accept")
-        self.generated[minion] = finger
-        say("  the Linux minion's pair generated and its public key accepted; the Windows minion keeps acceptance by exact id")
-        self.steps["keysGenerated"] = {"name": "keys generated on the master", "seeded": ["Linux"], "notSeeded": ["Windows"],
-                                       "windowsNotSeededBecause": "the companion's choice: one first-logon CommandLine holds "
-                                                                  "at most 1024 characters, a PEM private key is longer, and "
-                                                                  "splitting it across commands was not built or run",
+        windows = self.plan["windowsBootstrap"] == "sysprep"
+        seeded = [("Linux", self.n["linux"])] + ([("Windows", self.n["windows"])] if windows else [])
+        for label, minion in seeded:
+            pair = self.salt.gen_accept(minion)
+            priv, pub = pair.get("priv"), pair.get("pub")
+            if not priv or not pub:
+                raise StepFailed(f"key.gen_accept returned no key pair for {minion}: the master already holds an accepted key for it")
+            L.hold(priv)
+            L.hold(priv.strip())
+            for line in priv.splitlines()[1:-1]:
+                L.hold(line)
+            self.seeds[minion] = {"pem_b64": b64(priv), "pub_b64": b64(pub), "pem": priv, "pub": pub}
+            L.hold(self.seeds[minion]["pem_b64"])
+            finger = self.salt.finger(minion)
+            if not finger:
+                raise StepFailed(f"the master holds no accepted key for {minion} right after key.gen_accept")
+            self.generated[minion] = finger
+        labels = [label for label, _ in seeded]
+        say(f"  {' and '.join(labels)} pair(s) generated and their public keys accepted"
+            + ("" if windows else "; the Windows minion keeps acceptance by exact id on the cloud-init path"))
+        self.steps["keysGenerated"] = {"name": "keys generated on the master", "seeded": labels,
+                                       "notSeeded": [] if windows else ["Windows"],
                                        "fingerprintReadAtGeneration": True}
+        if windows:
+            wseed = self.seeds[self.n["windows"]]
+            self.steps["keysGenerated"]["windowsCarrier"] = (
+                f"the specialize pass: {len(windows_seed_commands(wseed['pem'], wseed['pub']))} RunSynchronous commands in order, each "
+                f"Path at most {SYNC_PATH_MAX} characters")
+        else:
+            self.steps["keysGenerated"]["windowsNotSeededBecause"] = "the cloud-init path was not run with a seeded key"
 
     # ---- step 3: the minions, built after the master so their configuration can name it
 
@@ -1742,8 +1813,12 @@ class Run:
         else:
             self.windows_password = secretlib.token_urlsafe(24) + "Aa1!"
             L.hold(self.windows_password)
-            data, bootstrap = ({"unattend": render_windows_unattend(n["windows"], self.master_ip, self.windows_password)},
-                               sysprep_bootstrap(n["windows_secret"]))
+            wseed = self.seeds.get(n["windows"])
+            unattend = render_windows_unattend(n["windows"], self.master_ip, self.windows_password,
+                                               seed=(wseed["pem"], wseed["pub"]) if wseed else None)
+            if wseed:
+                L.hold(unattend)
+            data, bootstrap = {"unattend": unattend}, sysprep_bootstrap(n["windows_secret"])
         self.create("secrets", secret_manifest(n["windows_secret"], data, "salt-minion", self.run_id))
         self.create("virtualmachines", vm_manifest(n["windows"], "salt-minion", plan["windowsImage"], plan["windowsClass"], plan["storage"],
                                                    bootstrap, self.run_id))
@@ -2002,6 +2077,25 @@ class Run:
             + (f"{sessions['signedInSessions']} session(s) signed in" if sessions["read"] else "the session read failed")
             + f" (quser exit {sessions['quserExit']})")
 
+    def step_key_residue(self):
+        """Read where else on each seeded guest a copy of its private key is left: the read-only residue state, whose
+        search line comes from the minion's own minion.pem inside the command, so the return is file paths and registry
+        values only. A copy found is recorded and printed, and the run goes on: whether a copy matters is the reader's
+        call, and the record says where each one is."""
+        say("key residue, read-only: where else on each seeded guest its private key is left")
+        n = self.n
+        result = {}
+        for grain, minion, label in (("os_family:Debian", n["linux"], "Linux"), ("os_family:Windows", n["windows"], "Windows")):
+            if minion not in self.seeds:
+                continue
+            ret = self.job(grain, "state.apply", [minion], f"the key residue read on {label}", arg=["guestcfg.key_residue"], tgt_type="grain")[minion]
+            row = key_residue_found(ret)
+            result[label] = row
+            where = ", ".join(row["copies"]) if row["copies"] else "none"
+            say(f"  {label}: " + (f"{len(row['copies'])} place(s) outside the key directory hold the private key: {where}"
+                                  if row["complete"] else "the key residue read did not complete"))
+        self.steps["keyResidue"] = {"name": "copies of the seeded private key", **result}
+
     def step_drift(self):
         say("step 6: drift named, then corrected")
         n = self.n
@@ -2033,6 +2127,8 @@ class Run:
             self.step_keys()
             self.step_apply()
             self.step_probes()
+            if self.seeds:
+                self.step_key_residue()
             self.step_drift()
             say("step 7: retirement, in order: keys, " + ("the minion deployments, the master's, the blueprints"
                                                           if self.plan["via"] == "automation" else "machines, master and secrets"))
@@ -2120,6 +2216,23 @@ def probe_pki_dir(ret):
             text = str(row.get("comment") or "")
             return text.split("pki-dir ", 1)[1].strip() if "pki-dir " in text else None
     return None
+
+
+_ID_SEGMENT = re.compile(r"(?<=[/\\])(?:i-)?[0-9a-fA-F-]{16,}(?=[/\\]|$)")
+
+
+def key_residue_found(ret):
+    """The key residue state's return: each place outside the key directory that holds the private key's text, as a system
+    path or a registry value name, an instance identifier in a path replaced by <id>, and whether the read reached its
+    end. Nothing of the key is in it."""
+    for key, row in (ret.items() if isinstance(ret, dict) else []):
+        if "_|-guestcfg-key-residue-scan_|-" in key and isinstance(row, dict):
+            out = str(((row.get("changes") or {}).get("stdout")) or "")
+            lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
+            copies = sorted({_ID_SEGMENT.sub("<id>", ln.split(" ", 1)[1]) for ln in lines
+                             if ln.startswith(("file ", "registry ")) and " " in ln})
+            return {"complete": "residue-scan-done" in lines, "unread": "residue-unread" in lines, "copies": copies}
+    return {"complete": False, "unread": False, "copies": []}
 
 
 def probe_sessions(ret):
@@ -2455,7 +2568,11 @@ def dry_run(plan):
     ]
     for kind, name, what in objects:
         say(f"    {kind:22s} {name:36s} {what}")
-    say("  then, through the API on the load balancer: accept the two expected keys, ping, read grains, apply the state twice,")
+    seeded = plan["keys"] == "preseed"
+    windows_seeded = seeded and plan["windowsBootstrap"] == "sysprep"
+    accept = ("accept none by id: both keys are generated on the master" if windows_seeded
+              else "accept the Windows key by exact id" if seeded else "accept the two expected keys")
+    say(f"  then, through the API on the load balancer: {accept}, ping, read grains, apply the state twice,")
     say("  read the probes, introduce and name drift, restore it; delete the two keys, the minions, the load balancer, the master")
     say("  and the secrets; read back.")
     dry_run_options(plan)
@@ -2471,8 +2588,13 @@ def dry_run_options(plan):
         say(f"  once the API answers, its ranges are patched to {', '.join(steps)} in turn, each read for "
             f"{LIMITS['range_read']}s from here, then restored.")
     if plan["keys"] == "preseed":
-        say("  once the API answers, key.gen_accept makes the Linux minion's key pair on the master; its bootstrap Secret seeds it")
-        say("  (values withheld), and the Windows minion keeps acceptance by exact id.")
+        if plan["windowsBootstrap"] == "sysprep":
+            say("  once the API answers, key.gen_accept makes both minions' key pairs on the master; the Linux minion's user-data")
+            say("  and the Windows minion's answer file seed them (values withheld), and each seeded guest is read afterwards for")
+            say("  copies of its private key outside its key directory.")
+        else:
+            say("  once the API answers, key.gen_accept makes the Linux minion's key pair on the master; its bootstrap Secret seeds it")
+            say("  (values withheld), and the Windows minion keeps acceptance by exact id on the cloud-init path.")
 
 
 def dry_run_automation(plan):
