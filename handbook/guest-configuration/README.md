@@ -270,17 +270,29 @@ copies would still agree. The read for a second key under the id, above, is what
 
 The stronger form is a key generated on the master before first boot with the wheel function `key.gen_accept`,
 delivered to the minion in its bootstrap Secret; whoever can read that Secret then holds the minion's identity.
-`GUESTCFG_KEYS=preseed` exercises it on the supervisor path: once the API answers and before any minion exists, the run
-calls `key.gen_accept` for the Linux minion (and grants the API account that one function more), reads the fingerprint
-the master holds for it, and writes the pair, one line of base64 each, into the minion's cloud-config, where the install
+`GUESTCFG_KEYS=preseed` exercises it on the supervisor path (the master blueprint grants its API account no
+`key.gen_accept`, so the automation path refuses it): once the API answers and before any minion exists, the run calls
+`key.gen_accept` for each minion (and grants the API account that one function more) and reads the fingerprint the
+master holds for it. The Linux pair goes, one line of base64 each, into the minion's cloud-config, where the install
 puts it in `/etc/salt/pki/minion/` before the package first starts the minion, the files and the order Salt's page on
-preseeding gives. Step 4 then requires the minion to answer a ping, never to have been pending (or denied), and its
-accepted key to be the generated one; in run B it was never pending and answered a ping. The run never prints or
-records the private key: it holds it in memory and writes it only to the minion's bootstrap Secret, which the teardown
-deletes, and the install deletes the copy beside its script before anything in it can exit. The Windows minion is not
-seeded, the companion's choice: Microsoft's reference holds one first-logon `CommandLine` to "a maximum length of 1024
-characters", a PEM private key is longer, and splitting it across commands was neither built nor run. So it keeps
-acceptance by exact id. Run B's record, written before this wording, gives an earlier reason in
+preseeding gives. The Windows pair goes in on the Sysprep path through the answer file's specialize pass, not a
+first-logon command: Microsoft's reference holds one first-logon `CommandLine` to "a maximum length of 1024
+characters", a PEM private key is longer, and first-logon commands start together. So the run writes the key in
+ordered specialize-pass commands, each a short `RunSynchronousCommand`: a staging folder only SYSTEM and Administrators
+may read, two lines of a file per command, the key directory made with the same access, both files moved into it, and
+the staging folder removed. A Windows minion on the cloud-init path keeps acceptance by exact id. Step 4 then requires
+each seeded minion to answer a ping, never to have been pending (or denied), and its accepted key to be the generated
+one: in run B the Linux minion was never pending and answered a ping, and on 2026-12-04, on VCF Automation 9.1.2, one
+run seeded both minions, the Windows one built from one image of Windows Server 2022, and neither was ever pending. The
+run never prints or records the private key: it holds it in memory and writes it only to the minion's bootstrap
+Secret, which the teardown deletes, and the install deletes the copy beside its script before anything in it can exit.
+
+First boot still leaves copies of the key elsewhere. After the state is applied, the run reads each seeded guest for
+the private key's text outside its key directory and records each place it finds. The 2026-12-04 run found it in
+cloud-init's instance data and Salt's minion cache on the Linux minion, and in Salt's minion cache, Windows Setup's
+Panther folder and a Sysprep answer file under `C:\Windows\Temp` on the Windows minion. Their owners and modes were not
+read, and the companion does not yet remove them, so guard those files as you guard the key directory. Run B's record,
+written before the Windows seed existed, gives the reason of its day for not seeding it in
 `steps.keysGenerated.windowsNotSeededBecause`.
 
 ### What the runs confirmed, and what they did not

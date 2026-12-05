@@ -29,9 +29,9 @@
 # in plain text, as Sysprep takes it: generate one for this machine; it is marked
 # encrypted here, and the Secret's access should be as tight as the password's.
 #
-# No seeded key pair on this blueprint, the companion's choice: Microsoft's reference holds
-# one first-logon CommandLine to "a maximum length of 1024 characters", a PEM private key
-# is longer, and splitting it across commands was neither built nor run.
+# No seeded key pair on this blueprint. guestcfg.py seeds a Windows minion's key on the
+# Sysprep path, through ordered specialize-pass commands, only on the supervisor path
+# (GUESTCFG_KEYS=preseed): the master blueprint grants its API account no key.gen_accept.
 # Accept the key on the master by exact id, never with salt-key -A. To compare the key
 # itself first, out of band, you need a way into the master and this minion that is not
 # Salt: the master's blueprint carries no login, and here the administrator password you

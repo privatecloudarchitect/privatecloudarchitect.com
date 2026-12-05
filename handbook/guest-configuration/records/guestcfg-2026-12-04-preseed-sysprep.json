@@ -1,0 +1,281 @@
+{
+ "captured_utc": "2026-12-04T16:23:05Z",
+ "signIn": "session login",
+ "saltVersion": "3008.5",
+ "project": "{{project-1}}",
+ "namespace": "{{namespace-1}}",
+ "runId": "89918e",
+ "windowsBootstrap": "sysprep",
+ "windowsBootstrapPath": "Sysprep (rawSysprep)",
+ "via": "supervisor",
+ "viaPath": "directly at the namespace endpoint",
+ "keys": "preseed",
+ "sourceRanges": null,
+ "proveSourceRanges": false,
+ "linuxImage": "{{image-4}}",
+ "windowsImage": "{{image-3}}",
+ "classes": {
+  "master": "best-effort-small",
+  "windows": "best-effort-medium"
+ },
+ "storageClass": "{{storageclass-1}}",
+ "created": [
+  {
+   "kind": "Secret",
+   "role": "api_secret"
+  },
+  {
+   "kind": "Secret",
+   "role": "master_secret"
+  },
+  {
+   "kind": "VirtualMachine",
+   "role": "master"
+  },
+  {
+   "kind": "VirtualMachineService",
+   "role": "lb"
+  },
+  {
+   "kind": "Secret",
+   "role": "linux_secret"
+  },
+  {
+   "kind": "VirtualMachine",
+   "role": "linux"
+  },
+  {
+   "kind": "Secret",
+   "role": "windows_secret"
+  },
+  {
+   "kind": "VirtualMachine",
+   "role": "windows"
+  }
+ ],
+ "steps": {
+  "2": {
+   "name": "master",
+   "via": "supervisor",
+   "secondsToPoweredOn": 47,
+   "secondsToLoadBalancerAddress": 16,
+   "secondsToApiLogin": 76,
+   "apiTlsPinnedToRunCertificate": true,
+   "sourceRanges": {
+    "requested": null,
+    "readBack": [],
+    "carried": null
+   }
+  },
+  "keysGenerated": {
+   "name": "keys generated on the master",
+   "seeded": [
+    "Linux",
+    "Windows"
+   ],
+   "notSeeded": [],
+   "fingerprintReadAtGeneration": true,
+   "windowsCarrier": "the specialize pass: 25 RunSynchronous commands in order, each Path at most 259 characters"
+  },
+  "3": {
+   "name": "minions",
+   "via": "supervisor",
+   "windowsBootstrap": "sysprep",
+   "linuxSecondsToPoweredOn": 62,
+   "windowsSecondsToPoweredOn": 169
+  },
+  "4": {
+   "name": "keys",
+   "secondsToBothKeys": 1,
+   "accepted": 2,
+   "otherPendingKeysLeftUnaccepted": 0,
+   "acceptanceByExactId": true,
+   "generatedOnTheMaster": {
+    "seeded": 2,
+    "answeredPing": true,
+    "secondsToPing": 112,
+    "neverPending": true,
+    "fingerprintIsTheGeneratedOne": true
+   }
+  },
+  "5": {
+   "name": "first state",
+   "firstApply": {
+    "Linux": {
+     "states": 1,
+     "changed": 1,
+     "failed": 0,
+     "wouldChange": 0
+    },
+    "Windows": {
+     "states": 1,
+     "changed": 1,
+     "failed": 0,
+     "wouldChange": 0
+    }
+   },
+   "secondApply": {
+    "Linux": {
+     "states": 1,
+     "changed": 0,
+     "failed": 0,
+     "wouldChange": 0
+    },
+    "Windows": {
+     "states": 1,
+     "changed": 0,
+     "failed": 0,
+     "wouldChange": 0
+    }
+   },
+   "secondApplyChangedNothing": true,
+   "osFamily": [
+    "Debian",
+    "Windows"
+   ],
+   "saltVersion": "3008.5",
+   "targetedBy": "grain os_family"
+  },
+  "probes": {
+   "name": "probes",
+   "Linux": {
+    "sameKey": true,
+    "fingerprintsAgree": false,
+    "pkiDir": "/etc/salt/pki/minion",
+    "minion": {
+     "default": "ad:05:e2:34:ea:f8:2c:11:79:df:e7:ab:f3:74:b5:20:94:63:26:f1:78:90:0e:88:d9:d2:a2:8e:9a:56:cd:2d",
+     "sha256": "ad:05:e2:34:ea:f8:2c:11:79:df:e7:ab:f3:74:b5:20:94:63:26:f1:78:90:0e:88:d9:d2:a2:8e:9a:56:cd:2d",
+     "hashType": "sha256",
+     "pubHead": "-----BEGIN PUBLIC KEY-----",
+     "pubLines": "26,64,64,64,64,64,64,8,24",
+     "pubFileSha256": "5a27fab14889144977debcd51fab3edc9b3a93ea12428148c198441de45552ab"
+    },
+    "master": {
+     "default": "5a:27:fa:b1:48:89:14:49:77:de:bc:d5:1f:ab:3e:dc:9b:3a:93:ea:12:42:81:48:c1:98:44:1d:e4:55:52:ab",
+     "sha256": "5a:27:fa:b1:48:89:14:49:77:de:bc:d5:1f:ab:3e:dc:9b:3a:93:ea:12:42:81:48:c1:98:44:1d:e4:55:52:ab",
+     "pubHead": "-----BEGIN PUBLIC KEY-----",
+     "pubLines": "26,64,64,64,64,64,64,8,24"
+    },
+    "fileSha256MatchesMaster": true,
+    "sha256Matches": false,
+    "samePemForm": true,
+    "sameLayout": true
+   },
+   "Windows": {
+    "sameKey": true,
+    "fingerprintsAgree": false,
+    "pkiDir": "C:\\ProgramData\\Salt Project\\Salt\\conf\\pki\\minion",
+    "minion": {
+     "default": "01:05:24:57:5c:56:5a:4a:e6:d2:02:58:64:58:9e:9d:63:63:bf:13:5a:a0:77:51:79:32:0b:be:c3:ef:33:53",
+     "sha256": "01:05:24:57:5c:56:5a:4a:e6:d2:02:58:64:58:9e:9d:63:63:bf:13:5a:a0:77:51:79:32:0b:be:c3:ef:33:53",
+     "hashType": "sha256",
+     "pubHead": "-----BEGIN PUBLIC KEY-----",
+     "pubLines": "26,64,64,64,64,64,64,8,24",
+     "pubFileSha256": "86ec628d7377435f5562d731509335134c3e29069f2891532c9a88402a0eb5c1"
+    },
+    "master": {
+     "default": "4a:5b:49:41:f5:26:d7:c0:96:b0:f8:53:8f:e4:3c:46:e2:e1:72:d0:dd:4f:2a:8f:8e:fd:d1:92:cf:79:9a:16",
+     "sha256": "4a:5b:49:41:f5:26:d7:c0:96:b0:f8:53:8f:e4:3c:46:e2:e1:72:d0:dd:4f:2a:8f:8e:fd:d1:92:cf:79:9a:16",
+     "pubHead": "-----BEGIN PUBLIC KEY-----",
+     "pubLines": "26,64,64,64,64,64,64,8,24"
+    },
+    "fileSha256MatchesMaster": false,
+    "sha256Matches": false,
+    "samePemForm": true,
+    "sameLayout": true,
+    "sessions": {
+     "read": true,
+     "quserExit": 0,
+     "stdoutLines": 0,
+     "signedInSessions": 0,
+     "stderr": "No User exists for *",
+     "noUserSignedIn": true
+    }
+   }
+  },
+  "keyResidue": {
+   "name": "copies of the seeded private key",
+   "Linux": {
+    "complete": true,
+    "unread": false,
+    "copies": [
+     "/run/cloud-init/combined-cloud-config.json",
+     "/var/cache/salt/minion/highstate.cache.p",
+     "/var/cache/salt/minion/sls.p",
+     "/var/lib/cloud/instances/<id>/cloud-config.txt",
+     "/var/lib/cloud/instances/<id>/obj.pkl",
+     "/var/lib/cloud/instances/<id>/user-data.txt",
+     "/var/lib/cloud/instances/<id>/user-data.txt.i"
+    ]
+   },
+   "Windows": {
+    "complete": true,
+    "unread": false,
+    "copies": [
+     "C:\\ProgramData\\Salt Project\\Salt\\var\\cache\\salt\\minion\\highstate.cache.p",
+     "C:\\ProgramData\\Salt Project\\Salt\\var\\cache\\salt\\minion\\sls.p",
+     "C:\\Windows\\Panther\\UnattendGC\\setupact.log",
+     "C:\\Windows\\Panther\\unattend.xml",
+     "C:\\Windows\\Temp\\vmw91FF.tmp\\sysprep\\sysprep.xml"
+    ]
+   }
+  },
+  "6": {
+   "name": "drift",
+   "Linux": {
+    "driftChanged": 1,
+    "testNamedIt": 1,
+    "applyRestoredIt": 1,
+    "testAfterRestoreWouldChange": 0
+   },
+   "Windows": {
+    "driftChanged": 1,
+    "testNamedIt": 1,
+    "applyRestoredIt": 1,
+    "testAfterRestoreWouldChange": 0
+   }
+  },
+  "7": {
+   "name": "retirement",
+   "keysDeleted": "deleted",
+   "minionMachines": 2,
+   "loadBalancers": 1,
+   "masterMachines": 1,
+   "secrets": 4,
+   "refused": [],
+   "stillDeleting": [],
+   "residue": {
+    "secrets": [],
+    "virtualmachines": [],
+    "virtualmachineservices": []
+   },
+   "clean": true
+  },
+  "8": {
+   "name": "read back",
+   "residue": {
+    "secrets": [],
+    "virtualmachines": [],
+    "virtualmachineservices": []
+   },
+   "clean": true
+  }
+ },
+ "failure": null,
+ "outcome": "complete",
+ "teardown": {
+  "keysDeleted": "deleted",
+  "minionMachines": 2,
+  "loadBalancers": 1,
+  "masterMachines": 1,
+  "secrets": 4,
+  "refused": [],
+  "stillDeleting": [],
+  "residue": {
+   "secrets": [],
+   "virtualmachines": [],
+   "virtualmachineservices": []
+  },
+  "clean": true
+ }
+}

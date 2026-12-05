@@ -17,10 +17,13 @@ with Sysprep for Windows, the default. The record is [`guestcfg.json`](guestcfg.
   the API kept answering the runner for the whole read, as it did with `0.0.0.0/0` and with the runner's own address. On
   this load balancer the field was accepted and did not restrict a client; prove your own with the same setting.
 - **A key generated on the master.** The Linux minion's pair was generated with the wheel `key.gen_accept` before the
-  minion existed and seeded through its cloud-config; the minion was never pending and answered a ping. The Windows
-  minion was accepted by exact id, the companion's choice: one first-logon CommandLine holds at most 1024 characters, a
-  PEM private key is longer, and splitting it across commands was neither built nor run. The record, written before this
-  wording, gives an earlier reason in `steps.keysGenerated.windowsNotSeededBecause`.
+  minion existed and seeded through its cloud-config; the minion was never pending and answered a ping. In this run the
+  Windows minion was accepted by exact id: the companion did not seed it yet, and this run's record gives the reason of
+  its day in `steps.keysGenerated.windowsNotSeededBecause`. The companion now seeds it on the Sysprep path through
+  ordered specialize-pass commands (the README's "Trust: accept the ones you expect" says how). A run on 2026-12-04, on
+  VCF Automation 9.1.2, seeded both minions and neither was ever pending; its record is
+  [`records/guestcfg-2026-12-04-preseed-sysprep.json`](records/guestcfg-2026-12-04-preseed-sysprep.json), and its printed
+  output is not in this file yet.
 - **The probes.** A consistency read, not a trust check: on both minions the public key the minion holds is the one
   the master holds for its id, while
   `key.finger` on the minion and on the master print different fingerprints: Salt 3008.5 hashes the PEM's inner lines on
