@@ -55,7 +55,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offs
 .plate-hd{display:grid;grid-template-columns:auto 1fr;gap:14px 20px;align-items:start;margin-bottom:14px}
 .plate-hd .no{font-family:var(--mono);font-size:.85rem;color:var(--ink-3);padding-top:.55em}
 .plate-hd .cap{font-family:var(--mono);font-size:.8rem;color:var(--ink-3);margin-top:6px}
-figure{margin:18px 0 0;background:var(--card);border:1px solid var(--rule);border-radius:8px;box-shadow:var(--shadow);padding:12px 12px 10px;overflow-x:auto}
+figure{margin:18px 0 0;background:var(--card);border:1px solid var(--rule);border-radius:8px;box-shadow:var(--shadow);padding:12px 12px 10px;overflow-x:auto;background:linear-gradient(to right,var(--card) 30%,transparent) left center/40px 100% no-repeat local,linear-gradient(to left,var(--card) 30%,transparent) right center/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) left center/14px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right center/14px 100% no-repeat scroll,var(--card)}
+/* a figure wider than its frame scrolls inside its card, the designed overflow above the phone layout (lane 64's decision of
+   2026-12-07 under fix 10): a shadow marks each side with more to see, and the cover that travels with the content hides it
+   at that end; the scrollbar stays visible where the system would hide it until the reader scrolled */
+figure::-webkit-scrollbar{height:8px}figure::-webkit-scrollbar-thumb{background:var(--rule);border-radius:4px}figure::-webkit-scrollbar-track{background:transparent}
 figure svg{display:block;width:100%;height:auto;min-width:640px}
 figcaption{font-size:.9rem;color:var(--ink-2);padding:10px 4px 2px;border-top:1px dashed var(--rule);margin-top:10px}
 figcaption b{color:var(--ink)}
@@ -121,6 +125,10 @@ svg .band{opacity:.9}
 
 /* node diagrams: HTML boxes on a grid, connectors drawn by the runtime from real geometry */
 .diagram{position:relative;display:grid;align-items:stretch;padding:8px 4px 4px}
+/* the scroll cue (the runtime's cue()): a figure that scrolls inside its card fades its content at each side with more */
+.diagram[data-more="r"]{-webkit-mask-image:linear-gradient(to right,#000 calc(var(--vis-r) - 44px),transparent var(--vis-r));mask-image:linear-gradient(to right,#000 calc(var(--vis-r) - 44px),transparent var(--vis-r))}
+.diagram[data-more="l"]{-webkit-mask-image:linear-gradient(to right,transparent var(--vis-l),#000 calc(var(--vis-l) + 44px));mask-image:linear-gradient(to right,transparent var(--vis-l),#000 calc(var(--vis-l) + 44px))}
+.diagram[data-more="lr"]{-webkit-mask-image:linear-gradient(to right,transparent var(--vis-l),#000 calc(var(--vis-l) + 44px),#000 calc(var(--vis-r) - 44px),transparent var(--vis-r));mask-image:linear-gradient(to right,transparent var(--vis-l),#000 calc(var(--vis-l) + 44px),#000 calc(var(--vis-r) - 44px),transparent var(--vis-r))}
 /* the connector layer keeps the size the runtime gives it (the diagram's scroll size): a figure's svg rule shrank it to
    the frame when a diagram is wider than its frame, and every connector was drawn at that scale */
 .diagram .edges{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:1;width:auto;height:auto;min-width:0;max-width:none}
@@ -965,7 +973,19 @@ figure .strip svg{width:100%}
       svg.appendChild(path);});
     clearLabels(d,svg,box);
   }
-  function drawAll(){document.querySelectorAll(".diagram").forEach(draw);}
+  // A figure wider than its frame scrolls inside its card (lane 64's decision of 2026-12-07 under fix 10). Its diagram
+  // carries data-more ("l", "r" or "lr", the sides with more to see) and the visible edges in its own coordinates
+  // (--vis-l, --vis-r), set here on load, resize and scroll, so CSS fades the content at a side with more, above the
+  // boxes, on every engine whatever it does with its scrollbar; with no script the styled scrollbar is the cue.
+  function cue(d){var f=null;for(var a=d.parentElement;a;a=a.parentElement){var ox=getComputedStyle(a).overflowX;
+      if(ox==="auto"||ox==="scroll"){f=a;break;}if(ox==="hidden"||ox==="clip")break;}
+    var over=f?f.scrollWidth-f.clientWidth:0;
+    if(!f||over<=1||!d.getClientRects().length){d.removeAttribute("data-more");return;}
+    var side=(f.scrollLeft>1?"l":"")+(f.scrollLeft<over-1?"r":"");if(side)d.setAttribute("data-more",side);else d.removeAttribute("data-more");
+    var fb=f.getBoundingClientRect(),db=d.getBoundingClientRect(),x=fb.left+f.clientLeft-db.left;
+    d.style.setProperty("--vis-l",x.toFixed(1)+"px");d.style.setProperty("--vis-r",(x+f.clientWidth).toFixed(1)+"px");
+    if(!d.__cue){d.__cue=1;f.addEventListener("scroll",function(){cue(d);},{passive:true});}}
+  function drawAll(){document.querySelectorAll(".diagram").forEach(function(d){draw(d);cue(d);});}
   function clampLabels(){document.querySelectorAll("svg text[data-max]").forEach(function(t){try{var max=parseFloat(t.getAttribute("data-max"));var len=t.getComputedTextLength();if(len>max+0.5){t.setAttribute("textLength",max);t.setAttribute("lengthAdjust","spacingAndGlyphs");}}catch(e){}});}
   function go(){drawAll();clampLabels();}
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(go);}else{go();}
