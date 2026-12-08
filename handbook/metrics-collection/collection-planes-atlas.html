@@ -84,6 +84,9 @@ td .num{color:var(--ink)}
 .closing h2{margin-bottom:10px}
 .foot{margin-top:40px;font-size:.85rem;color:var(--ink-3);border-top:1px solid var(--rule);padding-top:14px}
 .foot p{margin:0 0 .5em}
+.foot .srcs{margin:.25em 0 .75em;padding-left:1.2em}
+.foot .srcs li{margin:0 0 .25em}
+.foot .srcs .pl{color:var(--ink-2);white-space:nowrap}
 /* SVG grammar: every diagram uses these classes so both themes hold */
 svg text{font-family:var(--body);font-size:13px;fill:var(--ink)}
 svg .t-mono{font-family:var(--mono);font-size:12px;fill:var(--ink-2)}
@@ -926,7 +929,34 @@ figure .strip svg{width:100%}
 </section>
 
 <footer class="foot">
-  <p>Source of record: the Collect Once, Decide at Source charter and its lab records. VMware guidance pages read for this atlas, by title on Broadcom TechDocs for VCF 9.1: Real-Time Metrics Details (the policy workspace), Real-time Data in the Workbench, List of Global Settings, Deploy Real-Time Metrics, the VCF Operations cloud proxy and topology pages, and the 9.0 sizing knowledge base article; Zabbix 7.0 LTS documentation for history, trends, proxies, export, and SNMP items, the current LTS line, re-read on the 7.4 pages; ServiceNow documentation for the vCenter CMDB model. For the collection domains beyond vSphere: the OpenTelemetry Collector pages (Collector, Agent deployment pattern, Gateway deployment pattern) and the Host Metrics and SNMP receiver READMEs; the Telegraf plugin directory and the BasicStats and SNMP input READMEs; the Prometheus node_exporter, windows_exporter, and snmp_exporter READMEs, Prometheus Agent Mode, and Defining recording rules; and, on Broadcom TechDocs for VCF 9.1, Monitoring Applications Using Open Source Telegraf, What Are The Different Types of Telegraf Agents in VCF Operations, Management Pack Builder, List of Management Packs, Management Pack for Network Devices, Key Features of the vSphere Supervisor Management Pack, the VCF Operations what's new for 9.1, Virtual Machine Metrics, the PromQL Widget and PromQL Queries pages, the per-provider Real-Time Metrics list linked from the Real-Time Metrics policy page, and, for VCF Operations for Networks, Enabling IPFIX Configuration; the vSphere Web Services API for PerformanceManager counters and PerfMetricIntSeries; the VCF blog of 2026-09-03 on the AI Assistant for VCF; the DX NetOps and AppNeta product pages on Broadcom's network observability site; the suite API push routes from the 9.1 public OpenAPI document; and, for the 9.1.1 upgrade, the VCF Operations 9.1.1.0 release notes and Broadcom knowledge base article 454434 on Management Pack Builder packs.</p>
+  <p>Source of record: the Collect Once, Decide at Source charter and its lab records. Pages read for this atlas, each with the plates that read it, by title on Broadcom TechDocs for VCF 9.1 unless the entry names another publisher; plates 01 and 18 also name, beside each reading, the page it rests on.</p>
+  <!-- record:begin sources -->
+  <ul class="srcs">
+    <li>Real-Time Metrics Details (the policy workspace) <span class="pl">plates 01, 06, 09, 10, 11, 15</span></li>
+    <li>Real-time Data in the Workbench <span class="pl">plate 01</span></li>
+    <li>List of Global Settings <span class="pl">plates 03, 04, 10, 12, 16</span></li>
+    <li>Deploy Real-Time Metrics <span class="pl">plate 01</span></li>
+    <li>The VCF Operations cloud proxy and topology pages <span class="pl">plates 07, 12, 13, 14, 18</span></li>
+    <li>The 9.0 sizing knowledge base article <span class="pl">plates 07, 13, 15</span></li>
+    <li>Zabbix 7.0 LTS documentation for history, trends, proxies, export, and SNMP items, the current LTS line, re-read on the 7.4 pages <span class="pl">plates 03, 04, 07, 08, 12</span></li>
+    <li>ServiceNow documentation for the vCenter CMDB model <span class="pl">plates 08, 09, 17</span></li>
+    <li>The OpenTelemetry Collector pages (Collector, Agent deployment pattern, Gateway deployment pattern) and the Host Metrics and SNMP receiver READMEs <span class="pl">plates 07, 08</span></li>
+    <li>The Telegraf plugin directory and the BasicStats and SNMP input READMEs <span class="pl">plates 07, 08</span></li>
+    <li>The Prometheus node_exporter, windows_exporter, and snmp_exporter READMEs, Prometheus Agent Mode, and Defining recording rules <span class="pl">plates 07, 08</span></li>
+    <li>Monitoring Applications Using Open Source Telegraf, and What Are The Different Types of Telegraf Agents in VCF Operations <span class="pl">plates 08, 12</span></li>
+    <li>Management Pack Builder, List of Management Packs, Management Pack for Network Devices, and Key Features of the vSphere Supervisor Management Pack <span class="pl">plates 08, 12, 13</span></li>
+    <li>The VCF Operations what's new for 9.1 <span class="pl">plates 01, 08</span></li>
+    <li>Virtual Machine Metrics <span class="pl">plate 18</span></li>
+    <li>The PromQL Widget and PromQL Queries pages <span class="pl">plates 01, 10, 11, 12</span></li>
+    <li>The per-provider Real-Time Metrics list linked from the Real-Time Metrics policy page <span class="pl">plates 01, 11, 12, 15</span></li>
+    <li>For VCF Operations for Networks, Enabling IPFIX Configuration <span class="pl">plates 08, 18</span></li>
+    <li>The vSphere Web Services API for PerformanceManager counters and PerfMetricIntSeries <span class="pl">plates 01, 05</span></li>
+    <li>The VCF blog of 2026-09-03 on the AI Assistant for VCF <span class="pl">plate 08</span></li>
+    <li>The DX NetOps and AppNeta product pages on Broadcom's network observability site <span class="pl">plate 08</span></li>
+    <li>The suite API push routes from the 9.1 public OpenAPI document <span class="pl">plates 08, 12</span></li>
+    <li>For the 9.1.1 upgrade, the VCF Operations 9.1.1.0 release notes and Broadcom knowledge base article 454434 on Management Pack Builder packs <span class="pl">plate 08</span></li>
+  </ul>
+  <!-- record:end sources -->
   <p>Measured facts come from live reads of one VCF 9.1 estate between 2026-09-14 and 2026-09-22, with the collection planes, the Real-Time Metrics counts, the counters' levels, the peak-key sweep, the statkey lists, the extraction coefficients, the identity keys, the PromQL dialect, the ten queries and the cross-plane comparison re-read on VCF Operations 9.1.1 and vCenter 9.1.1 on 2026-10-19; the peak-loss measurement, the store's cutover, the ESX Top horizon, the cross-vCenter relocation and the PromQL Viewer's tab count stand as read on 9.1 in September, and generalize as mechanisms; sizes and coefficients are inputs to your own estimate. The ten queries, the function table, and the catalog's key checks are regenerated from the companion's reference files.</p>
 </footer>
 <script id="atlas-runtime">
