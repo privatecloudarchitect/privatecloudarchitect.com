@@ -7,11 +7,11 @@
   },
   "mastery": {
    "path": "deploy/privatecloudarchitect/site/mastery.yaml",
-   "sha256": "32780fef3d5148f973bc48035af4a64fa633ad28c98c3edac1a2e5b76b9ce107"
+   "sha256": "fac5d9930a6fbe582ac9cf7c6b0fb219df60e9bdf2f82c94db7caad721fc88d6"
   },
   "pages": {
    "path": "deploy/privatecloudarchitect/site/src/pages.json",
-   "sha256": "982c68c14ccc7188ed66c0b5fe71e3183988bb541e20d92cd53b7f15fb37efc5"
+   "sha256": "6133529842b9df7e7e90cb83276effa30097cccf13b17817b0dd8f5a840dd4c5"
   },
   "ladder": {
    "path": "docs/design/standup-dependency-ladder/00-CHARTER.md",
