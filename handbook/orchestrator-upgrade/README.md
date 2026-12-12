@@ -11,10 +11,10 @@ not proven on the one you are about to get.
 | File | What it is |
 |---|---|
 | `upgrade_risk.py` | Read-only, stdlib Python. Reads every action environment, action, workflow definition, plug-in, plug-in host, scheduled task and policy on your Orchestrator and checks them against the release you are moving to (R1 to R12, below). With `--files` it runs the script checks on exported `.py`, `.ps1` and `.js` files, so content kept in source control is checked with no instance at all. With `--compare` it diffs two probe records. Exit 0 nothing at risk, 1 at least one finding, 2 a read failed, 5 unknown option. |
-| `probe.py` | Measures what each runtime actually provides, on throwaway objects. Plan by default. With `--execute` it creates up to four action environments, five actions in a new action module and one workflow in a new folder, runs the workflow once, prints and records the Python version and distributions, the PowerShell version and modules (with an import test of the names older scripts use), which JavaScript constructs the engine accepts and what each returns, and what an environment on a selector the instance no longer offers does. Then it deletes every object it created and reads each one back. Exit 0 clean, 1 an object it created is still there (its id is printed), 2 a call failed, 5 unknown option. |
+| `probe.py` | Measures what each runtime actually provides, on throwaway objects. Plan by default. With `--execute` it creates up to six action environments, seven actions in a new action module and one workflow in a new folder, runs the workflow once, prints and records the Python version and distributions, the PowerShell version and modules (with an import test of the names older scripts use), the Node.js version and whether two calls older actions use still exist (`util.isString`, `crypto.createCipher`), which JavaScript constructs the engine accepts and what each returns, a fingerprint of the engine from constructs Rhino's release notes date (a script cannot read the engine's version while Java access is blocked), whether 8.x code a newer engine may refuse still runs (a polyfill on a built-in prototype, a reserved word as a variable name, a trailing comma in `JSON.parse`, a generator in Rhino's legacy form), and what an environment on a selector the instance no longer offers does. It touches only what it created: every create, run and delete is refused unless the object is named for this run (`pcaprobe_<stamp>`), and a delete reads the object back first. Then it deletes every object it created and reads each one back. Exit 0 clean, 1 an object it created is still there (its id is printed), 2 a call failed or a write was refused (cleanup still runs), 5 unknown option. |
 | `qualify.py` | Runs your own actions on the target runtime, on throwaway copies. Reads each named action from the source instance (script, inputs, its environment's packages), builds a throwaway environment on the target instance's newest runtime of that family with the same packages and reports whether the install settles, copies the actions there, compiles each one and resolves its imports on that runtime, runs the cases you give it, then deletes everything and reads each object back. Source and target can be one instance or two. `--without` and `--pin` try a candidate package set on the copies, never on the source. Plan by default. Exit 0 every action loaded and every case passed, 1 something did not or a throwaway survived, 2 a call failed, 5 unknown option. |
-| `targets/9.1.1.json`, `targets/9.1.0.0400.json` | What each release offers, as `probe.py` measured it on an instance of that release on 2026-10-16: runtime selectors, default memory, plug-ins, the Python distributions, the PowerCLI modules and the JavaScript constructs. `upgrade_risk.py --target` reads one. For another release, run `probe.py` on an instance of it and build the file the same way, or point `--target-host` at that instance. |
-| `records/` | The two probe records, the two scan records (counts only) and the two qualification records behind the tables below. |
+| `targets/9.1.2.json`, `targets/9.1.1.json`, `targets/9.1.0.0400.json` | What each release offers, as `probe.py` measured it on an instance of that release, 9.1.2 on 2026-12-12 and the other two on 2026-10-16: runtime selectors, default memory, plug-ins, the Python distributions, the PowerCLI modules and the JavaScript constructs. `targets/9.1.2.json`'s `how` names the record it was built from. `upgrade_risk.py --target` reads one. For another release, run `probe.py` on an instance of it and build the file the same way, or point `--target-host` at that instance. |
+| `records/` | The three probe records, the two scan records (counts only) and the two qualification records behind the tables below. The 9.1.2 probe record also keeps the kind of identity that signed in, its organization and its role's rights (`signedInAs`), and every create, run and delete with its method, path and status, and each delete's read-back (`writes`). |
 | `examples/at-risk/`, `examples/fixed/` | Three scripts, a Python port check, a PowerCLI report and a JavaScript lookup, each as written for an older release and as fixed. `upgrade_risk.py --files` flags every at-risk one and clears the fixed ones. |
 | `examples/cases.json` | The case file format `qualify.py --cases` reads, with two example cases: an action's own input names, and the fields its result must hold. |
 | `expected-output.md` | Example output: a transcript of one run of every command on this page. |
@@ -22,32 +22,43 @@ not proven on the one you are about to get.
 ## What the upgrade does to a script, measured
 
 Measured with `probe.py` on 2026-10-16, on a standalone Orchestrator at 9.1.0.0400 and the
-Orchestrator embedded in VCF Automation 9.1.1.0100, whose `/vco/api/about` reports 9.1.1.0.25643527.
+Orchestrator embedded in VCF Automation 9.1.1.0100, whose `/vco/api/about` reports 9.1.1.0.25643527, and on
+2026-12-12 on the Orchestrator embedded in VCF Automation 9.1.2, whose `/vco/api/about` reports 9.1.2.0.25907470, the
+Orchestrator's own build. The 9.1.2 run signed in as a VCF Automation service account whose role's rights read back as
+`Orchestrator: Designer` alone (read on VCF Automation 9.1.2 on 2026-12-12), and that role admitted every create,
+run and delete the run made. In a separate test on the same release, a service account whose role held no
+Orchestrator right signed in and was refused at its first write.
 
-| | 9.1.0.0400 | 9.1.1 |
-|---|---|---|
-| Python | `python:3.11`, runs 3.11.13 | `python:3.14`, runs 3.14.5 |
-| PowerShell | `powershell:7.4`, runs 7.4.11 | `powershell:7.6`, runs 7.6.2 |
-| PowerCLI | `powercli:9.0.0-powershell-7.4`: VCF.PowerCLI 9.0.0, VMware modules numbered 101.0.0 | `powercli:9.1.1-powershell-7.6`: VCF.PowerCLI 9.1.1, VMware modules numbered 13.5.1 |
-| Node.js | `node:24` | `node:24` |
-| JavaScript constructs accepted, of the 41 probed | 33 | 37: spread in arrays and objects, regular-expression named groups and lookbehind added; nothing removed |
-| Default memory | 150 MB PowerShell and PowerCLI, 64 MB Python and Node.js | the same |
+| | 9.1.0.0400 | 9.1.1 | 9.1.2 |
+|---|---|---|---|
+| Python | `python:3.11`, runs 3.11.13 | `python:3.14`, runs 3.14.5 | `python:3.14`, runs 3.14.7 |
+| PowerShell | `powershell:7.4`, runs 7.4.11 | `powershell:7.6`, runs 7.6.2 | `powershell:7.6`; the PowerCLI runtime runs 7.6.6 |
+| PowerCLI | `powercli:9.0.0-powershell-7.4`: VCF.PowerCLI 9.0.0, VMware modules numbered 101.0.0 | `powercli:9.1.1-powershell-7.6`: VCF.PowerCLI 9.1.1, VMware modules numbered 13.5.1 | `powercli:9.1.2-powershell-7.6`: VCF.PowerCLI 9.1.2, VMware modules numbered 13.5.2 |
+| Node.js | `node:24` | `node:24` | `node:24`, runs v24.19.0 |
+| JavaScript constructs accepted, of the 41 probed | 33 | 37: spread in arrays and objects, regular-expression named groups and lookbehind added; nothing removed | 37, the same set |
+| The engine's fingerprint: `super`, `Reflect`, `Proxy` and the regular-expression `u` flag | not measured | not measured | all four accepted |
+| Default memory | 150 MB PowerShell and PowerCLI, 64 MB Python and Node.js | the same | the same |
 
 Four facts follow from those runs, and they decide how to read everything else here.
 
-1. **The upgrade keeps the selector you stored.** An environment, an action or a scriptable task that
-   names `python:3.11` still names it after the instance moves to 9.1.1, and reports
-   `validationMessage: MISSING_RUNTIME`. The 8.18.1 release notes did state a remap when PowerCLI 12
+1. **The upgrade keeps the selector you stored.** An environment that names `python:3.11` still names
+   it after the instance moves to 9.1.1, and reports `validationMessage: MISSING_RUNTIME`; on 9.1.2 an
+   action that names a runtime the instance no longer offers keeps it and reports the same. Actions were
+   measured on 9.1.2 alone, and a scriptable task with its own runtime was not measured. The 8.18.1 release notes did state a remap when PowerCLI 12
    was removed ("Scripts depending on it are automatically run on the latest PowerCLI 13 with
    PowerShell 7.4 runtime"); the 9.1.1 release notes state no runtime version and no remap.
 2. **The object still runs, on the newest runtime of that family.** An environment created on
    `python:3.11` on the 9.1.1 instance ran its action on Python 3.14.5, and one on
    `powercli:9.0.0-powershell-7.4` ran on PowerShell 7.6.2. The 9.1.0.0400 instance did the same
-   with `python:3.10` (ran on 3.11.13) and `powercli:13-powershell-7.4` (ran on 7.4.11).
-3. **Only the environment carries the flag.** An action bound to such an environment reports no validation
+   with `python:3.10` (ran on 3.11.13) and `powercli:13-powershell-7.4` (ran on 7.4.11). On 9.1.2 the selectors 8.18
+   content carries did the same: `python:3.10` ran on 3.14.7, `powercli:13-powershell-7.4` on PowerShell 7.6.6, and
+   `node:20` and `node:18` on Node.js v24.19.0; actions that name `python:3.10`, `powercli:13-powershell-7.4` and
+   `node:20` themselves ran on the same three, and a control action naming `python:3.14` read back with no message.
+   `node:18` was measured only through an environment.
+3. **The flag sits on the object that names the selector.** An action bound to such an environment reports no validation
    message of its own: on 9.1.1 the probe's two actions on its `MISSING_RUNTIME` environments, one
-   Python and one PowerCLI, imported with no validation message. A scriptable task with its own runtime
-   carries its own flag.
+   Python and one PowerCLI, imported with no validation message. On 9.1.2 an action that names its runtime
+   itself carries its own flag.
 4. **So what breaks is the code meeting a newer runtime, not the selector.** A Python script that
    imports a module Python 3.13 removed, a PowerShell script that imports `VMware.PowerCLI`, a
    module version pin written against 101.0.0, a dependency pinned to a release that publishes no
@@ -55,16 +66,19 @@ Four facts follow from those runs, and they decide how to read everything else h
 
 Three more measurements belong beside them:
 
-- **Neither PowerCLI runtime installs `VMware.PowerCLI`, PowerNSX or PowervRA.** `Import-Module`
-  fails for all three on both releases ("no valid module file was found"), although the 9.1
+- **No PowerCLI runtime measured installs `VMware.PowerCLI`, PowerNSX or PowervRA.** `Import-Module`
+  fails for all three on every release measured ("no valid module file was found"), although the 9.1
   Scripting Environments page lists the PowerCLI runtime as including "VMware PowerCLI, PowerNSX,
   and PowervRA modules". `VMware.VimAutomation.Core` and the `VMware.Sdk.*` modules, including
-  `VMware.Sdk.Nsx.Policy`, are installed on both.
-- **In Python the context is a dict.** `context.getToken()` raises `AttributeError` on both releases;
-  `context["getToken"]()` returned a token on the 9.1.0.0400 instance. On the 9.1.1 instance the
-  same call failed on a fresh token with `CERTIFICATE_VERIFY_FAILED`. The two instances present
-  certificates from different issuers, so the run does not separate the release from the
-  certificate as the cause: run `probe.py` on your target and read the line.
+  `VMware.Sdk.Nsx.Policy`, are installed on each, and `Import-Module VMware.VimAutomation.Core` loads on 9.1.1 and 9.1.2.
+- **In Python the context is a dict, and the runtime's own helper is what fails.** `context.getToken()` raises
+  `AttributeError` on every release measured; `context["getToken"]()` returned a token on the 9.1.0.0400 instance.
+  On the embedded instance the same call failed on a fresh token with `CERTIFICATE_VERIFY_FAILED`: at 9.1.1 "unable
+  to get local issuer certificate", at 9.1.2 "Hostname mismatch, certificate is not valid for 'localhost'". On that
+  instance the failure moved from the certificate's issuer to its name. The two instances present certificates from
+  different issuers, so the runs do not separate the release from the certificate as the cause, and whether the call
+  fails where another certificate authority issued the certificate is open; the VCF Automation and VCF Operations
+  9.1.2.0 release notes, read 2026-12-12, list no getToken issue. Run `probe.py` on your target and read the line.
 - **A package that installed on the old runtime can stop installing on the new one, and the
   environment reports it only in its status.** On 9.1.1, an environment holding `pykerberos` 1.2.4 with
   `pywinrm` 0.5.0, `requests` 2.28.1, `urllib3` 1.26.15 and `requests-credssp`, rebuilt by `qualify.py` on
@@ -77,8 +91,16 @@ Three more measurements belong beside them:
   3.14.5, its actions compiled and resolved their imports, and both example cases in `examples/cases.json`
   passed.
 - **The JavaScript engine still refuses classes and async functions, and `let` in a loop is not
-  per iteration.** The probe's closure test answers 2 on both releases, the pre-2015 behavior, so
-  code that relies on a fresh binding per pass gets the last value on either engine.
+  per iteration.** The probe's closure test answers 2 on every release measured, the pre-2015 behavior, so
+  code that relies on a fresh binding per pass gets the last value on any of them.
+- **8.x code the 9.1.2 engine refuses, and two Node.js calls that are gone.** On 9.1.2 an assignment to a built-in
+  prototype throws "Cannot modify a property of a sealed object"; `let`, `yield`, `await` and `enum` as variable
+  names fail to compile ("missing variable name"); `JSON.parse` rejects a trailing comma ("Unexpected comma in object
+  literal"); and a Rhino legacy generator returns an object with no `next()`. On Node.js v24.19.0 `util.isString` and
+  `crypto.createCipher` are undefined, while `util.isArray` and `crypto.createCipheriv` remain.
+- **The engine's version cannot be read; its fingerprint can.** Java access is blocked, so no script reads the
+  version. On 9.1.2, `super`, `Reflect`, `Proxy` and the regular-expression `u` flag are accepted, consistent with what
+  Rhino's 1.8.0 and 1.9.0 release notes add: a fingerprint, not a version.
 
 ## Run it
 
@@ -196,11 +218,12 @@ pass`, `fail` with the expected and actual fields, or `no cases`.
 
 ## Scope, stated plainly
 
-- One estate, two instances: an embedded Orchestrator on 9.1.1 and a standalone one on 9.1.0.0400.
+- One estate, three runs: an embedded Orchestrator at 9.1.1 and at 9.1.2, and a standalone one on 9.1.0.0400.
   No 8.18 instance was available, so the 8.18 side rests on the vendor's release notes, and the scan
   runs against your 8.18 instance itself.
-- The run on the newest runtime of a family was measured for Python and PowerCLI. Node.js offers the
-  same selector on both releases, and a stale plain-PowerShell selector was not tested.
+- The run on the newest runtime of a family was measured for Python and PowerCLI from 9.1.0 to 9.1.1, and on
+  9.1.2 for Python, PowerCLI and Node.js from the selectors 8.18 content carries; a stale plain-PowerShell selector was
+  not tested.
 - Whether a dependency bundle built for one Python loads under the next was not measured; R6 says
   rebuild and read the log, because that is the only answer this run supports.
 - `qualify.py` proves that an action loads on the target runtime (it compiles and every import outside a
