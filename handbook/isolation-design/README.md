@@ -45,10 +45,12 @@ newer one.
 ## Prerequisites
 
 - A VCF Automation 9.1 or 9.1.1 (All Apps) org with an identity provider holding four test users
-  (`user1..user4` by default) that share one password, plus one member of your operators' group. The org's
-  groups and users must come from a directory: a user federated straight to an identity provider such as
-  Entra ID carries no provider group into the namespace plane and cannot be named in a binding, so the
-  per-user bindings here do not apply to such an org as written.
+  (`user1..user4` by default) that share one password, plus one member of your operators' group. For this
+  harness as written, the org's groups and users come from a directory, because its per-user bindings name
+  directory principals: no user-binding form tried named a user federated straight to an identity provider
+  such as Entra ID ([the access-control chapter](https://privatecloudarchitect.com/handbook/access-control),
+  plate 04). In such an org, people reach namespaces as a group bound to a role that reaches them, as the
+  isolation design binds them, so the per-user bindings here do not apply to it as written.
 - `kubectl` and Python 3 (standard library only).
 - The environment variables listed at the top of `verify.py` and `isolation.py`. Every password comes from a file of
   mode 0600 (`VCFA_TEST_PASSWORD_FILE`, `VCFA_OPERATOR_PASSWORD_FILE`, and for `isolation.py` either a session login,
