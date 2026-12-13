@@ -6,7 +6,7 @@
    "validationMessage": null
   },
   "node_current": {
-   "environment": "pcaprobe_20261212182654_node_current",
+   "environment": "pcaprobe_20261213040023_node_current",
    "runtime": null,
    "validationMessage": null
   },
@@ -16,17 +16,37 @@
    "validationMessage": "MISSING_RUNTIME"
   },
   "node_older": {
-   "environment": "pcaprobe_20261212182654_node_older",
+   "environment": "pcaprobe_20261213040023_node_older",
    "runtime": null,
    "validationMessage": null
   },
   "node_stale": {
-   "environment": "pcaprobe_20261212182654_node_stale",
+   "environment": "pcaprobe_20261213040023_node_stale",
+   "runtime": null,
+   "validationMessage": null
+  },
+  "pat_js": {
+   "environment": null,
+   "runtime": null,
+   "validationMessage": null
+  },
+  "pat_node": {
+   "environment": "pcaprobe_20261213040023_node_current",
+   "runtime": null,
+   "validationMessage": null
+  },
+  "pat_ps": {
+   "environment": "pcaprobe_20261213040023_powercli",
+   "runtime": null,
+   "validationMessage": null
+  },
+  "pat_py": {
+   "environment": "pcaprobe_20261213040023_py_current",
    "runtime": null,
    "validationMessage": null
   },
   "powercli": {
-   "environment": "pcaprobe_20261212182654_powercli",
+   "environment": "pcaprobe_20261213040023_powercli",
    "runtime": null,
    "validationMessage": null
   },
@@ -36,12 +56,12 @@
    "validationMessage": "MISSING_RUNTIME"
   },
   "ps_stale": {
-   "environment": "pcaprobe_20261212182654_ps_stale",
+   "environment": "pcaprobe_20261213040023_ps_stale",
    "runtime": null,
    "validationMessage": null
   },
   "py_current": {
-   "environment": "pcaprobe_20261212182654_py_current",
+   "environment": "pcaprobe_20261213040023_py_current",
    "runtime": null,
    "validationMessage": null
   },
@@ -56,7 +76,7 @@
    "validationMessage": "MISSING_RUNTIME"
   },
   "py_stale": {
-   "environment": "pcaprobe_20261212182654_py_stale",
+   "environment": "pcaprobe_20261213040023_py_stale",
    "runtime": null,
    "validationMessage": null
   }
@@ -110,6 +130,10 @@
   "node_direct_stale": null,
   "node_older": null,
   "node_stale": null,
+  "pat_js": null,
+  "pat_node": null,
+  "pat_ps": null,
+  "pat_py": null,
   "powercli": null,
   "ps_direct_stale": null,
   "ps_stale": null,
@@ -118,8 +142,226 @@
   "py_direct_stale": null,
   "py_stale": null
  },
- "measuredAt": "2026-12-12T18:26:57Z",
+ "facts": {
+  "pat_js": {
+   "array_find": "function",
+   "command": "function",
+   "java_util": "FAIL: TypeError: Cannot find function size.",
+   "key_order": "1,2,b,a",
+   "starts_with": "function",
+   "system_sleep": "function"
+  },
+  "pat_node": {
+   "navigator": "object",
+   "util_log": "undefined",
+   "versions": {
+    "acorn": "8.17.0",
+    "ada": "3.4.4",
+    "amaro": "1.1.10",
+    "ares": "1.34.6",
+    "brotli": "1.2.0",
+    "cldr": "48.0",
+    "icu": "78.3",
+    "llhttp": "9.4.3",
+    "merve": "1.2.2",
+    "modules": "137",
+    "napi": "10",
+    "nbytes": "0.1.4",
+    "ncrypto": "0.0.1",
+    "nghttp2": "1.57.0",
+    "nghttp3": "",
+    "ngtcp2": "",
+    "node": "24.19.0",
+    "openssl": "3.5.8",
+    "simdjson": "4.6.4",
+    "simdutf": "6.4.0",
+    "sqlite": "3.53.3",
+    "tz": "2026e",
+    "undici": "7.29.0",
+    "unicode": "17.0",
+    "uv": "1.52.1",
+    "uvwasi": "0.0.23",
+    "v8": "13.6.233.17-node.51",
+    "zlib": "1.3.2",
+    "zstd": "1.5.5"
+   }
+  },
+  "pat_ps": {
+   "culture": "en-US",
+   "framework": ".NET 10.0.12",
+   "home_writable": "yes",
+   "invalid_certificate_action": "",
+   "powershell": "7.6.6"
+  },
+  "pat_py": {
+   "default_context_class": "truststore._api",
+   "filesystem_encoding": "utf-8",
+   "import_distutils": "ok",
+   "import_pkg_resources": "ok",
+   "libc": "glibc 2.43",
+   "multiprocessing_start": "forkserver",
+   "openssl": "OpenSSL 3.5.8 25 Aug 2026",
+   "platform": "linux-x86_64",
+   "preferred_encoding": "UTF-8",
+   "python": "3.14.7"
+  }
+ },
+ "measuredAt": "2026-12-13T04:00:26Z",
  "orchestrator": "9.1.2.0.25907470",
+ "patterns": {
+  "js-java-class-access": {
+   "after": "ok: true",
+   "before": "FAIL: TypeError: currentTimeMillis is not a function, it is object."
+  },
+  "js-json-parse-trailing-comma": {
+   "after": "ok: 2,27,-1",
+   "before": "FAIL: SyntaxError: Unexpected comma in object literal"
+  },
+  "js-legacy-generator": {
+   "after": "ok: 1+2 3+4 5",
+   "before": "FAIL: TypeError: Cannot find function next."
+  },
+  "js-object-key-order": {
+   "after": "ok: 300=prod,20=mgmt,1000=dmz | 20,300,1000",
+   "before": "FAIL: Error: insertion order lost, keys read 20,300,1000"
+  },
+  "js-reserved-word-names": {
+   "after": "ok: 4",
+   "before": "FAIL: SyntaxError: missing variable name"
+  },
+  "js-sealed-prototype": {
+   "after": "ok: true,true,true,web02",
+   "before": "FAIL: InternalError: Cannot modify a property of a sealed object: last. (Dynamic Script Module name : com.pcaprobe.p20261213040023/probe_pat_js#3(eval)#5)"
+  },
+  "nodejs-child-process-shell-args": {
+   "after": "ok: pca-check $HOME (status 0)",
+   "before": "FAIL: DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated."
+  },
+  "nodejs-createcipher": {
+   "after": "ok: vc-admin-secret",
+   "before": "FAIL: TypeError: crypto.createDecipher is not a function"
+  },
+  "nodejs-dirent-path-removed": {
+   "after": "ok: exports/inventory.json",
+   "before": "FAIL: TypeError: The \"path\" argument must be of type string. Received undefined"
+  },
+  "nodejs-fs-access-constants": {
+   "after": "ok: readable; R_OK = 4",
+   "before": "FAIL: DeprecationWarning: fs.R_OK is deprecated, use fs.constants.R_OK instead"
+  },
+  "nodejs-import-assertions": {
+   "after": "ok: small = 2",
+   "before": "FAIL: TypeError: Module \"data:application/json,{\"small\":2}\" needs an import attribute of \"type: json\""
+  },
+  "nodejs-navigator-global": {
+   "after": "ok: Node.js branch (isNode true)",
+   "before": "FAIL: AssertionError: the browser branch runs: navigator.userAgent is Node.js/24"
+  },
+  "nodejs-punycode-warns": {
+   "after": "ok: vc01.xn--bcher-kva.lab.local",
+   "before": "FAIL: DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead."
+  },
+  "nodejs-timer-negative-nan": {
+   "after": "ok: timers set to 5000 ms and 1 ms",
+   "before": "FAIL: TimeoutNaNWarning: NaN is not a number."
+  },
+  "nodejs-tls-seclevel-2": {
+   "after": "ok: HTTP 200",
+   "before": "FAIL: Error: EE certificate key too weak"
+  },
+  "nodejs-url-parse-warns": {
+   "after": "ok: vc01.lab.local 443 /api/session",
+   "before": "FAIL: DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities."
+  },
+  "nodejs-util-is-removed": {
+   "after": "ok: 2 names; util.is* absent, not compared",
+   "before": "FAIL: TypeError: util.isNullOrUndefined is not a function"
+  },
+  "nodejs-util-log-removed": {
+   "after": "ok: util.log absent; line: 13 Dec HH:MM:SS - Powering on web01 with 2 vCPU",
+   "before": "FAIL: TypeError: util.log is not a function"
+  },
+  "ps-env-var-empty-string-kept": {
+   "after": "ok: both removed; proxy used: False",
+   "before": "FAIL: RuntimeException: still present, empty: PCA_CHECK_HTTPS_PROXY, PCA_CHECK_NO_PROXY"
+  },
+  "ps-import-vmware-powercli": {
+   "after": "ok: VMware.VimAutomation.Core 13.5.2.25744825",
+   "before": "FAIL: FileNotFoundException: The specified module 'VMware.PowerCLI' was not loaded because no valid module file was found in any module directory."
+  },
+  "ps-powercli-module-version-pin": {
+   "after": "ok: VimAutomation.Core 13.5.2.25744825; Get-VITrustedCertificate: True; -VcfApiToken: True",
+   "before": "FAIL: FileNotFoundException: The specified module 'VMware.VimAutomation.Core' with version '13.3.0.24145081' was not loaded because no valid module file was found in any module directory."
+  },
+  "ps-powercli-relocated-commands": {
+   "after": "ok: VMware.VimAutomation.Core\\Get-VITrustedCertificate; VMware.Sdk.Nsx.Policy.Infra\\Invoke-ListAllInfraSegments",
+   "before": "FAIL: FileNotFoundException: The specified module 'VMware.PowerCLI.VCenter' was not loaded because no valid module file was found in any module directory."
+  },
+  "ps-test-path-date-filters": {
+   "after": "ok: 1-day-old export: stayed; 10-day-old export: moved",
+   "before": "FAIL: RuntimeException: the 1-day-old export stayed: -OlderThan now applies beside -NewerThan"
+  },
+  "ps-threadjob-module-name": {
+   "after": "ok: WEB01",
+   "before": "FAIL: FileNotFoundException: The specified module 'ThreadJob' was not loaded because no valid module file was found in any module directory."
+  },
+  "py-asyncio-get-event-loop": {
+   "after": "ok: asyncio.run: 2; new_event_loop: 3",
+   "before": "FAIL: RuntimeError: There is no current event loop in thread 'MainThread'."
+  },
+  "py-configparser-legacy-names": {
+   "after": "ok: vc01.lab.local",
+   "before": "FAIL: AttributeError: module 'configparser' has no attribute 'SafeConfigParser'"
+  },
+  "py-multiprocessing-forkserver": {
+   "after": "ok: tok:esx01,tok:esx02",
+   "before": "FAIL: TypeError: 'NoneType' object is not subscriptable"
+  },
+  "py-open-mode-U": {
+   "after": "ok: web01:2",
+   "before": "FAIL: ValueError: invalid mode: 'rU'"
+  },
+  "py-re-global-inline-flags": {
+   "after": "ok: matches esx-01.LAB.local: True",
+   "before": "FAIL: PatternError: global flags not at the start of the expression at position 7"
+  },
+  "py-removed-crypt": {
+   "after": "FAIL: ModuleNotFoundError: No module named 'passlib'",
+   "before": "FAIL: ModuleNotFoundError: No module named 'crypt'"
+  },
+  "py-removed-dead-batteries": {
+   "after": "ok: tar -czf /tmp/out.tgz '/data/vm exports' | attachment {'filename': 'inventory.csv', 'size': '12'}",
+   "before": "FAIL: ModuleNotFoundError: No module named 'cgi'"
+  },
+  "py-removed-distutils": {
+   "after": "ok: strtobool('yes')=1; 8.0.3 >= 8.0.2: True; 7.0U3 == 7.0.3: True; which: True",
+   "before": "ok: strtobool('yes')=True; 8.0.3 >= 8.0.2: True"
+  },
+  "py-removed-imp": {
+   "after": "ok: vc01.lab.local",
+   "before": "FAIL: ModuleNotFoundError: No module named 'imp'"
+  },
+  "py-ssl-wrap-socket-removed": {
+   "after": "ok: verified: CN=pca-check.test; unverified read: 466 bytes",
+   "before": "FAIL: AttributeError: module 'ssl' has no attribute 'wrap_socket'"
+  },
+  "py-ssl-x509-strict": {
+   "after": "ok: reissued root, strict: TLSv1.3; old root, strict cleared: TLSv1.3",
+   "before": "ok: verified, TLSv1.3"
+  },
+  "py-tarfile-data-filter": {
+   "after": "ok: own archive (fully_trusted): bundle/certs -> /etc/ssl/certs; untrusted archive (data): AbsoluteLinkError",
+   "before": "FAIL: AbsoluteLinkError: 'bundle/certs' is a link to an absolute path"
+  },
+  "py-tls-params-removed": {
+   "after": "ok: status green; HTTPSConnection built for pca-check.test",
+   "before": "FAIL: TypeError: urlopen() got an unexpected keyword argument 'cafile'"
+  },
+  "py-urllib3-v2-after-repin": {
+   "after": "FAIL: ModuleNotFoundError: No module named 'urllib3'",
+   "before": "FAIL: ModuleNotFoundError: No module named 'urllib3'"
+  }
+ },
  "pluginVersions": {
   "AD": "9.1.2.0",
   "AMQP": "9.1.2.0",
@@ -225,7 +467,7 @@
    "legacy": {
     "json_trailing_comma": "FAIL: SyntaxError: Unexpected comma in object literal",
     "legacy_generator": "ok: no next(): object",
-    "prototype_assign": "FAIL: InternalError: Cannot modify a property of a sealed object: pcaProbeX. (Dynamic Script Module name : com.pcaprobe.p20261212182654/probe_js#67(eval)#1)",
+    "prototype_assign": "FAIL: InternalError: Cannot modify a property of a sealed object: pcaProbeX. (Dynamic Script Module name : com.pcaprobe.p20261213040023/probe_js#67(eval)#1)",
     "prototype_left_behind": "undefined",
     "reserved_await_as_name": "FAIL: SyntaxError: missing variable name",
     "reserved_enum_as_name": "FAIL: SyntaxError: missing variable name",
@@ -264,6 +506,236 @@
    "util_isArray": "function",
    "util_isString": "undefined",
    "util_isString_call": "FAIL: TypeError: util.isString is not a function"
+  },
+  "pat_js": {
+   "checks": {
+    "js-java-class-access": {
+     "after": "ok: true",
+     "before": "FAIL: TypeError: currentTimeMillis is not a function, it is object."
+    },
+    "js-json-parse-trailing-comma": {
+     "after": "ok: 2,27,-1",
+     "before": "FAIL: SyntaxError: Unexpected comma in object literal"
+    },
+    "js-legacy-generator": {
+     "after": "ok: 1+2 3+4 5",
+     "before": "FAIL: TypeError: Cannot find function next."
+    },
+    "js-object-key-order": {
+     "after": "ok: 300=prod,20=mgmt,1000=dmz | 20,300,1000",
+     "before": "FAIL: Error: insertion order lost, keys read 20,300,1000"
+    },
+    "js-reserved-word-names": {
+     "after": "ok: 4",
+     "before": "FAIL: SyntaxError: missing variable name"
+    },
+    "js-sealed-prototype": {
+     "after": "ok: true,true,true,web02",
+     "before": "FAIL: InternalError: Cannot modify a property of a sealed object: last. (Dynamic Script Module name : com.pcaprobe.p20261213040023/probe_pat_js#3(eval)#5)"
+    }
+   },
+   "facts": {
+    "array_find": "function",
+    "command": "function",
+    "java_util": "FAIL: TypeError: Cannot find function size.",
+    "key_order": "1,2,b,a",
+    "starts_with": "function",
+    "system_sleep": "function"
+   }
+  },
+  "pat_node": {
+   "checks": {
+    "nodejs-child-process-shell-args": {
+     "after": "ok: pca-check $HOME (status 0)",
+     "before": "FAIL: DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated."
+    },
+    "nodejs-createcipher": {
+     "after": "ok: vc-admin-secret",
+     "before": "FAIL: TypeError: crypto.createDecipher is not a function"
+    },
+    "nodejs-dirent-path-removed": {
+     "after": "ok: exports/inventory.json",
+     "before": "FAIL: TypeError: The \"path\" argument must be of type string. Received undefined"
+    },
+    "nodejs-fs-access-constants": {
+     "after": "ok: readable; R_OK = 4",
+     "before": "FAIL: DeprecationWarning: fs.R_OK is deprecated, use fs.constants.R_OK instead"
+    },
+    "nodejs-import-assertions": {
+     "after": "ok: small = 2",
+     "before": "FAIL: TypeError: Module \"data:application/json,{\"small\":2}\" needs an import attribute of \"type: json\""
+    },
+    "nodejs-navigator-global": {
+     "after": "ok: Node.js branch (isNode true)",
+     "before": "FAIL: AssertionError: the browser branch runs: navigator.userAgent is Node.js/24"
+    },
+    "nodejs-punycode-warns": {
+     "after": "ok: vc01.xn--bcher-kva.lab.local",
+     "before": "FAIL: DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead."
+    },
+    "nodejs-timer-negative-nan": {
+     "after": "ok: timers set to 5000 ms and 1 ms",
+     "before": "FAIL: TimeoutNaNWarning: NaN is not a number."
+    },
+    "nodejs-tls-seclevel-2": {
+     "after": "ok: HTTP 200",
+     "before": "FAIL: Error: EE certificate key too weak"
+    },
+    "nodejs-url-parse-warns": {
+     "after": "ok: vc01.lab.local 443 /api/session",
+     "before": "FAIL: DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities."
+    },
+    "nodejs-util-is-removed": {
+     "after": "ok: 2 names; util.is* absent, not compared",
+     "before": "FAIL: TypeError: util.isNullOrUndefined is not a function"
+    },
+    "nodejs-util-log-removed": {
+     "after": "ok: util.log absent; line: 13 Dec HH:MM:SS - Powering on web01 with 2 vCPU",
+     "before": "FAIL: TypeError: util.log is not a function"
+    }
+   },
+   "facts": {
+    "navigator": "object",
+    "util_log": "undefined",
+    "versions": {
+     "acorn": "8.17.0",
+     "ada": "3.4.4",
+     "amaro": "1.1.10",
+     "ares": "1.34.6",
+     "brotli": "1.2.0",
+     "cldr": "48.0",
+     "icu": "78.3",
+     "llhttp": "9.4.3",
+     "merve": "1.2.2",
+     "modules": "137",
+     "napi": "10",
+     "nbytes": "0.1.4",
+     "ncrypto": "0.0.1",
+     "nghttp2": "1.57.0",
+     "nghttp3": "",
+     "ngtcp2": "",
+     "node": "24.19.0",
+     "openssl": "3.5.8",
+     "simdjson": "4.6.4",
+     "simdutf": "6.4.0",
+     "sqlite": "3.53.3",
+     "tz": "2026e",
+     "undici": "7.29.0",
+     "unicode": "17.0",
+     "uv": "1.52.1",
+     "uvwasi": "0.0.23",
+     "v8": "13.6.233.17-node.51",
+     "zlib": "1.3.2",
+     "zstd": "1.5.5"
+    }
+   }
+  },
+  "pat_ps": {
+   "checks": {
+    "ps-env-var-empty-string-kept": {
+     "after": "ok: both removed; proxy used: False",
+     "before": "FAIL: RuntimeException: still present, empty: PCA_CHECK_HTTPS_PROXY, PCA_CHECK_NO_PROXY"
+    },
+    "ps-import-vmware-powercli": {
+     "after": "ok: VMware.VimAutomation.Core 13.5.2.25744825",
+     "before": "FAIL: FileNotFoundException: The specified module 'VMware.PowerCLI' was not loaded because no valid module file was found in any module directory."
+    },
+    "ps-powercli-module-version-pin": {
+     "after": "ok: VimAutomation.Core 13.5.2.25744825; Get-VITrustedCertificate: True; -VcfApiToken: True",
+     "before": "FAIL: FileNotFoundException: The specified module 'VMware.VimAutomation.Core' with version '13.3.0.24145081' was not loaded because no valid module file was found in any module directory."
+    },
+    "ps-powercli-relocated-commands": {
+     "after": "ok: VMware.VimAutomation.Core\\Get-VITrustedCertificate; VMware.Sdk.Nsx.Policy.Infra\\Invoke-ListAllInfraSegments",
+     "before": "FAIL: FileNotFoundException: The specified module 'VMware.PowerCLI.VCenter' was not loaded because no valid module file was found in any module directory."
+    },
+    "ps-test-path-date-filters": {
+     "after": "ok: 1-day-old export: stayed; 10-day-old export: moved",
+     "before": "FAIL: RuntimeException: the 1-day-old export stayed: -OlderThan now applies beside -NewerThan"
+    },
+    "ps-threadjob-module-name": {
+     "after": "ok: WEB01",
+     "before": "FAIL: FileNotFoundException: The specified module 'ThreadJob' was not loaded because no valid module file was found in any module directory."
+    }
+   },
+   "facts": {
+    "culture": "en-US",
+    "framework": ".NET 10.0.12",
+    "home_writable": "yes",
+    "invalid_certificate_action": "",
+    "powershell": "7.6.6"
+   }
+  },
+  "pat_py": {
+   "checks": {
+    "py-asyncio-get-event-loop": {
+     "after": "ok: asyncio.run: 2; new_event_loop: 3",
+     "before": "FAIL: RuntimeError: There is no current event loop in thread 'MainThread'."
+    },
+    "py-configparser-legacy-names": {
+     "after": "ok: vc01.lab.local",
+     "before": "FAIL: AttributeError: module 'configparser' has no attribute 'SafeConfigParser'"
+    },
+    "py-multiprocessing-forkserver": {
+     "after": "ok: tok:esx01,tok:esx02",
+     "before": "FAIL: TypeError: 'NoneType' object is not subscriptable"
+    },
+    "py-open-mode-U": {
+     "after": "ok: web01:2",
+     "before": "FAIL: ValueError: invalid mode: 'rU'"
+    },
+    "py-re-global-inline-flags": {
+     "after": "ok: matches esx-01.LAB.local: True",
+     "before": "FAIL: PatternError: global flags not at the start of the expression at position 7"
+    },
+    "py-removed-crypt": {
+     "after": "FAIL: ModuleNotFoundError: No module named 'passlib'",
+     "before": "FAIL: ModuleNotFoundError: No module named 'crypt'"
+    },
+    "py-removed-dead-batteries": {
+     "after": "ok: tar -czf /tmp/out.tgz '/data/vm exports' | attachment {'filename': 'inventory.csv', 'size': '12'}",
+     "before": "FAIL: ModuleNotFoundError: No module named 'cgi'"
+    },
+    "py-removed-distutils": {
+     "after": "ok: strtobool('yes')=1; 8.0.3 >= 8.0.2: True; 7.0U3 == 7.0.3: True; which: True",
+     "before": "ok: strtobool('yes')=True; 8.0.3 >= 8.0.2: True"
+    },
+    "py-removed-imp": {
+     "after": "ok: vc01.lab.local",
+     "before": "FAIL: ModuleNotFoundError: No module named 'imp'"
+    },
+    "py-ssl-wrap-socket-removed": {
+     "after": "ok: verified: CN=pca-check.test; unverified read: 466 bytes",
+     "before": "FAIL: AttributeError: module 'ssl' has no attribute 'wrap_socket'"
+    },
+    "py-ssl-x509-strict": {
+     "after": "ok: reissued root, strict: TLSv1.3; old root, strict cleared: TLSv1.3",
+     "before": "ok: verified, TLSv1.3"
+    },
+    "py-tarfile-data-filter": {
+     "after": "ok: own archive (fully_trusted): bundle/certs -> /etc/ssl/certs; untrusted archive (data): AbsoluteLinkError",
+     "before": "FAIL: AbsoluteLinkError: 'bundle/certs' is a link to an absolute path"
+    },
+    "py-tls-params-removed": {
+     "after": "ok: status green; HTTPSConnection built for pca-check.test",
+     "before": "FAIL: TypeError: urlopen() got an unexpected keyword argument 'cafile'"
+    },
+    "py-urllib3-v2-after-repin": {
+     "after": "FAIL: ModuleNotFoundError: No module named 'urllib3'",
+     "before": "FAIL: ModuleNotFoundError: No module named 'urllib3'"
+    }
+   },
+   "facts": {
+    "default_context_class": "truststore._api",
+    "filesystem_encoding": "utf-8",
+    "import_distutils": "ok",
+    "import_pkg_resources": "ok",
+    "libc": "glibc 2.43",
+    "multiprocessing_start": "forkserver",
+    "openssl": "OpenSSL 3.5.8 25 Aug 2026",
+    "platform": "linux-x86_64",
+    "preferred_encoding": "UTF-8",
+    "python": "3.14.7"
+   }
   },
   "powercli": {
    "edition": "Core",
@@ -542,7 +1014,7 @@
  },
  "run": {
   "exception": null,
-  "seconds": 54,
+  "seconds": 70,
   "state": "completed"
  },
  "runtimes": [
@@ -574,292 +1046,344 @@
  "writes": [
   {
    "method": "POST",
-   "name": "pcaprobe_20261212182654_py_current",
+   "name": "pcaprobe_20261213040023_py_current",
    "path": "/environments",
    "status": 201
   },
   {
    "method": "POST",
-   "name": "pcaprobe_20261212182654_py_stale",
+   "name": "pcaprobe_20261213040023_py_stale",
    "path": "/environments",
    "status": 201
   },
   {
    "method": "POST",
-   "name": "pcaprobe_20261212182654_powercli",
+   "name": "pcaprobe_20261213040023_powercli",
    "path": "/environments",
    "status": 201
   },
   {
    "method": "POST",
-   "name": "pcaprobe_20261212182654_ps_stale",
+   "name": "pcaprobe_20261213040023_ps_stale",
    "path": "/environments",
    "status": 201
   },
   {
    "method": "POST",
-   "name": "pcaprobe_20261212182654_node_current",
+   "name": "pcaprobe_20261213040023_node_current",
    "path": "/environments",
    "status": 201
   },
   {
    "method": "POST",
-   "name": "pcaprobe_20261212182654_node_stale",
+   "name": "pcaprobe_20261213040023_node_stale",
    "path": "/environments",
    "status": 201
   },
   {
    "method": "POST",
-   "name": "pcaprobe_20261212182654_node_older",
+   "name": "pcaprobe_20261213040023_node_older",
    "path": "/environments",
    "status": 201
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654",
+   "name": "com.pcaprobe.p20261213040023",
    "path": "/categories",
    "status": 201
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_js",
+   "name": "com.pcaprobe.p20261213040023/probe_js",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_py_current",
+   "name": "com.pcaprobe.p20261213040023/probe_py_current",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_py_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_py_stale",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_powercli",
+   "name": "com.pcaprobe.p20261213040023/probe_powercli",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_ps_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_ps_stale",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_node_current",
+   "name": "com.pcaprobe.p20261213040023/probe_node_current",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_node_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_node_stale",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_node_older",
+   "name": "com.pcaprobe.p20261213040023/probe_node_older",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_py_direct_current",
+   "name": "com.pcaprobe.p20261213040023/probe_pat_js",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_py_direct_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_pat_py",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_ps_direct_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_pat_node",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "com.pcaprobe.p20261212182654/probe_node_direct_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_pat_ps",
    "path": "/actions",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "pcaprobe_20261212182654",
+   "name": "com.pcaprobe.p20261213040023/probe_py_direct_current",
+   "path": "/actions",
+   "status": 202
+  },
+  {
+   "method": "POST",
+   "name": "com.pcaprobe.p20261213040023/probe_py_direct_stale",
+   "path": "/actions",
+   "status": 202
+  },
+  {
+   "method": "POST",
+   "name": "com.pcaprobe.p20261213040023/probe_ps_direct_stale",
+   "path": "/actions",
+   "status": 202
+  },
+  {
+   "method": "POST",
+   "name": "com.pcaprobe.p20261213040023/probe_node_direct_stale",
+   "path": "/actions",
+   "status": 202
+  },
+  {
+   "method": "POST",
+   "name": "pcaprobe_20261213040023",
    "path": "/categories",
    "status": 201
   },
   {
    "method": "POST",
-   "name": "pcaprobe_20261212182654 upgrade probe",
+   "name": "pcaprobe_20261213040023 upgrade probe",
    "path": "/workflows?categoryId={id}",
    "status": 202
   },
   {
    "method": "POST",
-   "name": "pcaprobe_20261212182654 upgrade probe",
+   "name": "pcaprobe_20261213040023 upgrade probe",
    "path": "/workflows/{id}/executions",
    "status": 202
   },
   {
    "method": "DELETE",
-   "name": "pcaprobe_20261212182654 upgrade probe",
+   "name": "pcaprobe_20261213040023 upgrade probe",
    "path": "/workflows/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "pcaprobe_20261212182654",
+   "name": "pcaprobe_20261213040023",
    "path": "/categories/{id}",
    "read_back": 404,
    "status": 204
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_node_direct_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_node_direct_stale",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_ps_direct_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_ps_direct_stale",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_py_direct_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_py_direct_stale",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_py_direct_current",
+   "name": "com.pcaprobe.p20261213040023/probe_py_direct_current",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_node_older",
+   "name": "com.pcaprobe.p20261213040023/probe_pat_ps",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_node_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_pat_node",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_node_current",
+   "name": "com.pcaprobe.p20261213040023/probe_pat_py",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_ps_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_pat_js",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_powercli",
+   "name": "com.pcaprobe.p20261213040023/probe_node_older",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_py_stale",
+   "name": "com.pcaprobe.p20261213040023/probe_node_stale",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_py_current",
+   "name": "com.pcaprobe.p20261213040023/probe_node_current",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654/probe_js",
+   "name": "com.pcaprobe.p20261213040023/probe_ps_stale",
    "path": "/actions/{id}",
    "read_back": 404,
    "status": 200
   },
   {
    "method": "DELETE",
-   "name": "com.pcaprobe.p20261212182654",
+   "name": "com.pcaprobe.p20261213040023/probe_powercli",
+   "path": "/actions/{id}",
+   "read_back": 404,
+   "status": 200
+  },
+  {
+   "method": "DELETE",
+   "name": "com.pcaprobe.p20261213040023/probe_py_stale",
+   "path": "/actions/{id}",
+   "read_back": 404,
+   "status": 200
+  },
+  {
+   "method": "DELETE",
+   "name": "com.pcaprobe.p20261213040023/probe_py_current",
+   "path": "/actions/{id}",
+   "read_back": 404,
+   "status": 200
+  },
+  {
+   "method": "DELETE",
+   "name": "com.pcaprobe.p20261213040023/probe_js",
+   "path": "/actions/{id}",
+   "read_back": 404,
+   "status": 200
+  },
+  {
+   "method": "DELETE",
+   "name": "com.pcaprobe.p20261213040023",
    "path": "/categories/{id}",
    "read_back": 404,
    "status": 204
   },
   {
    "method": "DELETE",
-   "name": "pcaprobe_20261212182654_node_older",
+   "name": "pcaprobe_20261213040023_node_older",
    "path": "/environments/{id}",
    "read_back": 404,
    "status": 204
   },
   {
    "method": "DELETE",
-   "name": "pcaprobe_20261212182654_node_stale",
+   "name": "pcaprobe_20261213040023_node_stale",
    "path": "/environments/{id}",
    "read_back": 404,
    "status": 204
   },
   {
    "method": "DELETE",
-   "name": "pcaprobe_20261212182654_node_current",
+   "name": "pcaprobe_20261213040023_node_current",
    "path": "/environments/{id}",
    "read_back": 404,
    "status": 204
   },
   {
    "method": "DELETE",
-   "name": "pcaprobe_20261212182654_ps_stale",
+   "name": "pcaprobe_20261213040023_ps_stale",
    "path": "/environments/{id}",
    "read_back": 404,
    "status": 204
   },
   {
    "method": "DELETE",
-   "name": "pcaprobe_20261212182654_powercli",
+   "name": "pcaprobe_20261213040023_powercli",
    "path": "/environments/{id}",
    "read_back": 404,
    "status": 204
   },
   {
    "method": "DELETE",
-   "name": "pcaprobe_20261212182654_py_stale",
+   "name": "pcaprobe_20261213040023_py_stale",
    "path": "/environments/{id}",
    "read_back": 404,
    "status": 204
   },
   {
    "method": "DELETE",
-   "name": "pcaprobe_20261212182654_py_current",
+   "name": "pcaprobe_20261213040023_py_current",
    "path": "/environments/{id}",
    "read_back": 404,
    "status": 204

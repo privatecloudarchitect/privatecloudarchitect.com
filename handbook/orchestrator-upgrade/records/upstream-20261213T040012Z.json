@@ -1,0 +1,1715 @@
+{
+  "harness": "upstream.py",
+  "stamp": "20261213T040012Z",
+  "checks": "patterns.json",
+  "checks_sha256": "24d02fff5f5727088ad50ec41330b1aee4685af0206288126bfede7691fa517a",
+  "snippet_budget_seconds": 5.0,
+  "claim": "before ok on the 8.18 runtime and FAIL on the 9.1.2 runtime; after ok on both",
+  "container": "docker run --network none --read-only --tmpfs /tmp (no network, writes only under /tmp)",
+  "targets": [
+    {
+      "language": "python",
+      "role": "8.18",
+      "runtime": "3.10",
+      "candidates": [
+        {
+          "ref": "python:3.10-slim",
+          "exists": true,
+          "digest": "sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d",
+          "status": 200
+        }
+      ],
+      "image": "python:3.10-slim",
+      "substitute": null,
+      "registry_digest": "sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d",
+      "image_id": "sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d",
+      "repo_digests": [
+        "python@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d"
+      ],
+      "created": "2026-10-06T02:07:06.439596866Z",
+      "architecture": "amd64",
+      "version_read": "3.10.22",
+      "status": "ran",
+      "installed": {
+        "py-urllib3-v2-after-repin": [
+          "urllib3-1.26.15-py2.py3-none-any.whl"
+        ],
+        "py-removed-crypt": [
+          "passlib-1.9.6-py3-none-any.whl"
+        ]
+      },
+      "runtime_read": {
+        "version": "3.10.22",
+        "implementation": "CPython",
+        "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+        "libc": "glibc 2.41",
+        "setuptools_importable": true,
+        "executable": "/usr/local/bin/python3"
+      }
+    },
+    {
+      "language": "python",
+      "role": "9.1.2",
+      "runtime": "3.14",
+      "candidates": [
+        {
+          "ref": "python:3.14-slim",
+          "exists": true,
+          "digest": "sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e",
+          "status": 200
+        }
+      ],
+      "image": "python:3.14-slim",
+      "substitute": null,
+      "registry_digest": "sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e",
+      "image_id": "sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e",
+      "repo_digests": [
+        "python@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e"
+      ],
+      "created": "2026-12-08T22:15:53.539461586Z",
+      "architecture": "amd64",
+      "version_read": "3.14.11",
+      "status": "ran",
+      "installed": {
+        "py-urllib3-v2-after-repin": [
+          "urllib3-2.8.0-py3-none-any.whl"
+        ],
+        "py-removed-crypt": [
+          "passlib-1.9.6-py3-none-any.whl"
+        ]
+      },
+      "runtime_read": {
+        "version": "3.14.11",
+        "implementation": "CPython",
+        "openssl": "OpenSSL 3.5.10 1 Dec 2026",
+        "libc": "glibc 2.41",
+        "setuptools_importable": false,
+        "executable": "/usr/local/bin/python3"
+      }
+    },
+    {
+      "language": "node",
+      "role": "8.18",
+      "runtime": "20",
+      "candidates": [
+        {
+          "ref": "node:20-slim",
+          "exists": true,
+          "digest": "sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0",
+          "status": 200
+        }
+      ],
+      "image": "node:20-slim",
+      "substitute": null,
+      "registry_digest": "sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0",
+      "image_id": "sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0",
+      "repo_digests": [
+        "node@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0"
+      ],
+      "created": "2026-04-22T01:45:50.871696016Z",
+      "architecture": "amd64",
+      "version_read": "v20.20.2",
+      "status": "ran",
+      "runtime_read": {
+        "version": "v20.20.2",
+        "openssl": "3.0.19",
+        "modules": "115",
+        "v8": "11.3.244.8-node.38",
+        "executable": "/usr/local/bin/node"
+      }
+    },
+    {
+      "language": "node",
+      "role": "9.1.2",
+      "runtime": "24",
+      "candidates": [
+        {
+          "ref": "node:24-slim",
+          "exists": true,
+          "digest": "sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+          "status": 200
+        }
+      ],
+      "image": "node:24-slim",
+      "substitute": null,
+      "registry_digest": "sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+      "image_id": "sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+      "repo_digests": [
+        "node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8"
+      ],
+      "created": "2026-12-09T17:25:20.646863391Z",
+      "architecture": "amd64",
+      "version_read": "v24.24.0",
+      "status": "ran",
+      "runtime_read": {
+        "version": "v24.24.0",
+        "openssl": "3.5.10",
+        "modules": "137",
+        "v8": "13.6.233.17-node.66",
+        "executable": "/usr/local/bin/node"
+      }
+    },
+    {
+      "language": "powershell",
+      "role": "8.18",
+      "runtime": "7.4",
+      "candidates": [
+        {
+          "ref": "mcr.microsoft.com/powershell:7.4",
+          "exists": false,
+          "status": 404
+        },
+        {
+          "ref": "mcr.microsoft.com/powershell:lts-7.4-debian-12",
+          "exists": true,
+          "digest": "sha256:e75ff986fb35d9b24d6684ad50c60959e9def194756d26a2bea698608ae2e38d",
+          "status": 200
+        }
+      ],
+      "image": "mcr.microsoft.com/powershell:lts-7.4-debian-12",
+      "substitute": null,
+      "registry_digest": "sha256:e75ff986fb35d9b24d6684ad50c60959e9def194756d26a2bea698608ae2e38d",
+      "image_id": "sha256:e75ff986fb35d9b24d6684ad50c60959e9def194756d26a2bea698608ae2e38d",
+      "repo_digests": [
+        "mcr.microsoft.com/powershell@sha256:e75ff986fb35d9b24d6684ad50c60959e9def194756d26a2bea698608ae2e38d"
+      ],
+      "created": "2025-01-30T23:42:42.963252163Z",
+      "architecture": "amd64",
+      "version_read": "7.4.7",
+      "status": "ran",
+      "runtime_read": {
+        "version": "7.4.7",
+        "edition": "Core",
+        "framework": ".NET 8.0.12",
+        "os": "Debian GNU/Linux 12 (bookworm)",
+        "executable": "/opt/microsoft/powershell/7-lts/pwsh",
+        "threadjob_modules": [
+          "ThreadJob 2.0.3"
+        ]
+      }
+    },
+    {
+      "language": "powershell",
+      "role": "9.1.2",
+      "runtime": "7.6",
+      "candidates": [
+        {
+          "ref": "mcr.microsoft.com/powershell:7.6",
+          "exists": false,
+          "status": 404
+        },
+        {
+          "ref": "mcr.microsoft.com/powershell:lts-7.6-debian-12",
+          "exists": false,
+          "status": 404
+        },
+        {
+          "ref": "mcr.microsoft.com/powershell:7.6-debian-12",
+          "exists": false,
+          "status": 404
+        },
+        {
+          "ref": "mcr.microsoft.com/powershell:7.6-ubuntu-24.04",
+          "exists": false,
+          "status": 404
+        },
+        {
+          "ref": "mcr.microsoft.com/dotnet/sdk:10.0",
+          "exists": true,
+          "digest": "sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd",
+          "status": 200,
+          "substitute_for": "mcr.microsoft.com/powershell publishes no 7.6 release tag (its 7.6 tags are preview-7.6-*); the .NET 10 SDK image is Microsoft's own image that carries PowerShell, and the version it runs is read inside it"
+        }
+      ],
+      "image": "mcr.microsoft.com/dotnet/sdk:10.0",
+      "substitute": "mcr.microsoft.com/powershell publishes no 7.6 release tag (its 7.6 tags are preview-7.6-*); the .NET 10 SDK image is Microsoft's own image that carries PowerShell, and the version it runs is read inside it",
+      "registry_digest": "sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd",
+      "image_id": "sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd",
+      "repo_digests": [
+        "mcr.microsoft.com/dotnet/sdk@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd"
+      ],
+      "created": "2026-12-08T01:42:47.486448636Z",
+      "architecture": "amd64",
+      "version_read": "7.6.11",
+      "status": "ran",
+      "runtime_read": {
+        "version": "7.6.11",
+        "edition": "Core",
+        "framework": ".NET 10.0.16",
+        "os": "Ubuntu 24.04.5 LTS",
+        "executable": "/usr/share/powershell/pwsh",
+        "threadjob_modules": [
+          "Microsoft.PowerShell.ThreadJob 2.2.0"
+        ]
+      }
+    }
+  ],
+  "results": {
+    "js-sealed-prototype": {
+      "lang": "javascript",
+      "needs": "",
+      "not_run": "javascript runs only inside the Orchestrator (lane f8's probe)"
+    },
+    "js-java-class-access": {
+      "lang": "javascript",
+      "needs": "",
+      "not_run": "javascript runs only inside the Orchestrator (lane f8's probe)"
+    },
+    "js-json-parse-trailing-comma": {
+      "lang": "javascript",
+      "needs": "",
+      "not_run": "javascript runs only inside the Orchestrator (lane f8's probe)"
+    },
+    "js-reserved-word-names": {
+      "lang": "javascript",
+      "needs": "",
+      "not_run": "javascript runs only inside the Orchestrator (lane f8's probe)"
+    },
+    "js-object-key-order": {
+      "lang": "javascript",
+      "needs": "",
+      "not_run": "javascript runs only inside the Orchestrator (lane f8's probe)"
+    },
+    "js-legacy-generator": {
+      "lang": "javascript",
+      "needs": "",
+      "not_run": "javascript runs only inside the Orchestrator (lane f8's probe)"
+    },
+    "py-ssl-x509-strict": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: verified, TLSv1.3",
+            "seconds": 0.279,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: reissued root, strict: TLSv1.3; old root, strict cleared: TLSv1.3",
+            "seconds": 0.234,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: CA cert does not include key usage extension (_ssl.c:1087)",
+            "seconds": 0.382,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: reissued root, strict: TLSv1.3; old root, strict cleared: TLSv1.3",
+            "seconds": 0.278,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-tls-params-removed": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: status green; HTTPSConnection built for pca-check.test",
+            "seconds": 0.552,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: status green; HTTPSConnection built for pca-check.test",
+            "seconds": 0.455,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: TypeError: urlopen() got an unexpected keyword argument 'cafile'",
+            "seconds": 0.535,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: status green; HTTPSConnection built for pca-check.test",
+            "seconds": 0.518,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-removed-distutils": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: strtobool('yes')=True; 8.0.3 >= 8.0.2: True",
+            "seconds": 1.5,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: strtobool('yes')=1; 8.0.3 >= 8.0.2: True; 7.0U3 == 7.0.3: True; which: True",
+            "seconds": 0.033,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: ModuleNotFoundError: No module named 'distutils'",
+            "seconds": 0.0,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: strtobool('yes')=1; 8.0.3 >= 8.0.2: True; 7.0U3 == 7.0.3: True; which: True",
+            "seconds": 0.063,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-removed-dead-batteries": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: tar -czf /tmp/out.tgz '/data/vm exports' | attachment {'filename': 'inventory.csv', 'size': '12'} | Telnet",
+            "seconds": 0.362,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: tar -czf /tmp/out.tgz '/data/vm exports' | attachment {'filename': 'inventory.csv', 'size': '12'}",
+            "seconds": 0.267,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: ModuleNotFoundError: No module named 'cgi'",
+            "seconds": 0.0,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: tar -czf /tmp/out.tgz '/data/vm exports' | attachment {'filename': 'inventory.csv', 'size': '12'}",
+            "seconds": 0.196,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-urllib3-v2-after-repin": {
+      "lang": "python",
+      "needs": "pip 3.10: urllib3==1.26.15; pip 3.14: urllib3==2.8.0",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: urllib3 1.26.15: Retry(method_whitelist=...) built, total=5",
+            "seconds": 0.577,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: urllib3 1.26.15: Retry(allowed_methods=...) built, total=5; body 636166c3a9",
+            "seconds": 0.487,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: TypeError: Retry.__init__() got an unexpected keyword argument 'method_whitelist'",
+            "seconds": 1.306,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: urllib3 2.8.0: Retry(allowed_methods=...) built, total=5; body 636166c3a9",
+            "seconds": 0.979,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-tarfile-data-filter": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: bundle/certs -> /etc/ssl/certs",
+            "seconds": 0.221,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: own archive (fully_trusted): bundle/certs -> /etc/ssl/certs; untrusted archive (data): AbsoluteLinkError",
+            "seconds": 0.15,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: AbsoluteLinkError: 'bundle/certs' is a link to an absolute path",
+            "seconds": 0.234,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: own archive (fully_trusted): bundle/certs -> /etc/ssl/certs; untrusted archive (data): AbsoluteLinkError",
+            "seconds": 0.299,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-ssl-wrap-socket-removed": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: wrap_socket read a 466-byte certificate, unverified",
+            "seconds": 0.162,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: verified: CN=pca-check.test; unverified read: 466 bytes",
+            "seconds": 0.226,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: AttributeError: module 'ssl' has no attribute 'wrap_socket'",
+            "seconds": 0.259,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: verified: CN=pca-check.test; unverified read: 466 bytes",
+            "seconds": 0.298,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-asyncio-get-event-loop": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: 2",
+            "seconds": 0.529,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: asyncio.run: 2; new_event_loop: 3",
+            "seconds": 0.463,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: RuntimeError: There is no current event loop in thread 'MainThread'.",
+            "seconds": 0.804,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: asyncio.run: 2; new_event_loop: 3",
+            "seconds": 0.743,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-removed-crypt": {
+      "lang": "python",
+      "needs": "pip: passlib==1.9.6",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: $6$pcacheck01$HvBSw29mCvkz0YONcTGVX2b8vh5mwJp5is2n0NYTYAgKIIcZUCzr8pf1rn7D8RDWMWLItaqp0IsPlxbbTurHh1",
+            "seconds": 0.059,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: $6$pcacheck01$HvBSw29mCvkz0YONcTGVX2b8vh5mwJp5is2n0NYTYAgKIIcZUCzr8pf1rn7D8RDWMWLItaqp0IsPlxbbTurHh1",
+            "seconds": 0.388,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: ModuleNotFoundError: No module named 'crypt'",
+            "seconds": 0.0,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: $6$pcacheck01$HvBSw29mCvkz0YONcTGVX2b8vh5mwJp5is2n0NYTYAgKIIcZUCzr8pf1rn7D8RDWMWLItaqp0IsPlxbbTurHh1",
+            "seconds": 0.615,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-multiprocessing-forkserver": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: tok:esx01,tok:esx02",
+            "seconds": 0.398,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: tok:esx01,tok:esx02",
+            "seconds": 0.123,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: TypeError: 'NoneType' object is not subscriptable",
+            "seconds": 2.201,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: tok:esx01,tok:esx02",
+            "seconds": 0.453,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-removed-imp": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: vc01.lab.local",
+            "seconds": 0.112,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: vc01.lab.local",
+            "seconds": 0.094,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: ModuleNotFoundError: No module named 'imp'",
+            "seconds": 0.001,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: vc01.lab.local",
+            "seconds": 0.157,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-re-global-inline-flags": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: matches esx-01.LAB.local: True",
+            "seconds": 0.007,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: matches esx-01.LAB.local: True",
+            "seconds": 0.0,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: PatternError: global flags not at the start of the expression at position 7",
+            "seconds": 0.001,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: matches esx-01.LAB.local: True",
+            "seconds": 0.0,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-configparser-legacy-names": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: vc01.lab.local",
+            "seconds": 0.094,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: vc01.lab.local",
+            "seconds": 0.122,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: AttributeError: module 'configparser' has no attribute 'SafeConfigParser'",
+            "seconds": 0.179,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: vc01.lab.local",
+            "seconds": 0.207,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "py-open-mode-U": {
+      "lang": "python",
+      "needs": "",
+      "runs": {
+        "python:3.10-slim": {
+          "role": "8.18",
+          "version": "3.10.22",
+          "before": {
+            "outcome": "ok: web01:2",
+            "seconds": 0.088,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: web01:2",
+            "seconds": 0.085,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "python:3.14-slim": {
+          "role": "9.1.2",
+          "version": "3.14.11",
+          "before": {
+            "outcome": "FAIL: ValueError: invalid mode: 'rU'",
+            "seconds": 0.152,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: web01:2",
+            "seconds": 0.149,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-createcipher": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: vc-admin-secret",
+            "seconds": 0.024,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": "(node:16) [DEP0106] DeprecationWarning: crypto.createDecipher is deprecated.\n(Use `node --trace-deprecation ...` to show where the warning was created)"
+          },
+          "after": {
+            "outcome": "ok: vc-admin-secret",
+            "seconds": 0.028,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: TypeError: crypto.createDecipher is not a function",
+            "seconds": 0.023,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: vc-admin-secret",
+            "seconds": 0.025,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-util-is-removed": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: 2 names",
+            "seconds": 0.008,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: 2 names; 15 functions x 21 values against util.is*: 0 differences",
+            "seconds": 0.009,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: TypeError: util.isNullOrUndefined is not a function",
+            "seconds": 0,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: 2 names; util.is* absent, not compared",
+            "seconds": 0.001,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-url-parse-warns": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: vc01.lab.local 443 /api/session",
+            "seconds": 0.165,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: vc01.lab.local 443 /api/session",
+            "seconds": 0.168,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: DeprecationWarning [DEP0169]: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
+            "seconds": 0.149,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: vc01.lab.local 443 /api/session",
+            "seconds": 0.136,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-tls-seclevel-2": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: HTTP 200",
+            "seconds": 0.475,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: HTTP 200",
+            "seconds": 0.445,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: Error [UNSPECIFIED]: EE certificate key too weak",
+            "seconds": 0.27,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: HTTP 200",
+            "seconds": 0.25,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-util-log-removed": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: logged",
+            "seconds": 0.038,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: same line as util.log: 13 Dec HH:MM:SS - Powering on web01 with 2 vCPU",
+            "seconds": 0.034,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: TypeError: util.log is not a function",
+            "seconds": 0,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: util.log absent; line: 13 Dec HH:MM:SS - Powering on web01 with 2 vCPU",
+            "seconds": 0.021,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-dirent-path-removed": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: exports/inventory.json",
+            "seconds": 0.015,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: exports/inventory.json",
+            "seconds": 0.015,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: TypeError [ERR_INVALID_ARG_TYPE]: The \"path\" argument must be of type string. Received undefined",
+            "seconds": 0.002,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: exports/inventory.json",
+            "seconds": 0.003,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-child-process-shell-args": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: pca-check /tmp",
+            "seconds": 0.179,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: pca-check $HOME (status 0)",
+            "seconds": 0.189,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: DeprecationWarning [DEP0190]: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.",
+            "seconds": 0.13,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: pca-check $HOME (status 0)",
+            "seconds": 0.139,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-timer-negative-nan": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: timer set from \"\"",
+            "seconds": 0.18,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: timers set to 5000 ms and 1 ms",
+            "seconds": 0.157,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: TimeoutNaNWarning: NaN is not a number.",
+            "seconds": 0.125,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: timers set to 5000 ms and 1 ms",
+            "seconds": 0.12,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-navigator-global": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: Node.js branch",
+            "seconds": 0.021,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: Node.js branch (isNode true)",
+            "seconds": 0.021,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: AssertionError [ERR_ASSERTION]: the browser branch runs: navigator.userAgent is Node.js/24",
+            "seconds": 0.024,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: Node.js branch (isNode true)",
+            "seconds": 0.021,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-fs-access-constants": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: readable; R_OK = 4",
+            "seconds": 0.157,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: readable; R_OK = 4",
+            "seconds": 0.144,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: DeprecationWarning [DEP0176]: fs.R_OK is deprecated, use fs.constants.R_OK instead",
+            "seconds": 0.126,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: readable; R_OK = 4",
+            "seconds": 0.138,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-import-assertions": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: small = 2",
+            "seconds": 0.213,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: small = 2",
+            "seconds": 0.021,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: TypeError [ERR_IMPORT_ATTRIBUTE_MISSING]: Module \"data:application/json,{\"small\":2}\" needs an import attribute of \"type: json\"",
+            "seconds": 0.13,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: small = 2",
+            "seconds": 0.002,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "nodejs-punycode-warns": {
+      "lang": "node",
+      "needs": "",
+      "runs": {
+        "node:20-slim": {
+          "role": "8.18",
+          "version": "v20.20.2",
+          "before": {
+            "outcome": "ok: VC01.xn--Bcher-kva.Lab.Local",
+            "seconds": 0.163,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: vc01.xn--bcher-kva.lab.local",
+            "seconds": 0.176,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "node:24-slim": {
+          "role": "9.1.2",
+          "version": "v24.24.0",
+          "before": {
+            "outcome": "FAIL: DeprecationWarning [DEP0040]: The `punycode` module is deprecated. Please use a userland alternative instead.",
+            "seconds": 0.137,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: vc01.xn--bcher-kva.lab.local",
+            "seconds": 0.15,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "ps-import-vmware-powercli": {
+      "lang": "powershell",
+      "needs": "PowerCLI: the VMware.PowerCLI meta-module (the 8.18 PowerCLI 13 runtime) for the before, VMware.VimAutomation.Core for the after (an import measured at 2.9 s locally, so near the 5 s budget). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+      "runs": {
+        "mcr.microsoft.com/powershell:lts-7.4-debian-12": {
+          "role": "8.18",
+          "version": "7.4.7",
+          "before": {
+            "outcome": "skipped: needs PowerCLI: the VMware.PowerCLI meta-module (the 8.18 PowerCLI 13 runtime) for the before, VMware.VimAutomation.Core for the after (an import measured at 2.9 s locally, so near the 5 s budget). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          },
+          "after": {
+            "outcome": "skipped: needs PowerCLI: the VMware.PowerCLI meta-module (the 8.18 PowerCLI 13 runtime) for the before, VMware.VimAutomation.Core for the after (an import measured at 2.9 s locally, so near the 5 s budget). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          }
+        },
+        "mcr.microsoft.com/dotnet/sdk:10.0": {
+          "role": "9.1.2",
+          "version": "7.6.11",
+          "before": {
+            "outcome": "skipped: needs PowerCLI: the VMware.PowerCLI meta-module (the 8.18 PowerCLI 13 runtime) for the before, VMware.VimAutomation.Core for the after (an import measured at 2.9 s locally, so near the 5 s budget). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          },
+          "after": {
+            "outcome": "skipped: needs PowerCLI: the VMware.PowerCLI meta-module (the 8.18 PowerCLI 13 runtime) for the before, VMware.VimAutomation.Core for the after (an import measured at 2.9 s locally, so near the 5 s budget). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": null,
+        "why": "skipped: needs PowerCLI: the VMware.PowerCLI meta-module (the 8.18 PowerCLI 13 runtime) for the before, VMware.VimAutomation.Core for the after (an import measured at 2.9 s locally, so near the 5 s budget). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime"
+      }
+    },
+    "ps-env-var-empty-string-kept": {
+      "lang": "powershell",
+      "needs": "",
+      "runs": {
+        "mcr.microsoft.com/powershell:lts-7.4-debian-12": {
+          "role": "8.18",
+          "version": "7.4.7",
+          "before": {
+            "outcome": "ok: both removed",
+            "seconds": 0.239,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: both removed; proxy used: False",
+            "seconds": 0.261,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "mcr.microsoft.com/dotnet/sdk:10.0": {
+          "role": "9.1.2",
+          "version": "7.6.11",
+          "before": {
+            "outcome": "FAIL: RuntimeException: still present, empty: PCA_CHECK_HTTPS_PROXY, PCA_CHECK_NO_PROXY",
+            "seconds": 0.926,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: both removed; proxy used: False",
+            "seconds": 0.923,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "ps-powercli-module-version-pin": {
+      "lang": "powershell",
+      "needs": "PowerCLI: VMware.VimAutomation.Core, at 13.3.0.24145081 for the before (the catalog's example pin; the 8.18 runtime's exact build is not recorded). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+      "runs": {
+        "mcr.microsoft.com/powershell:lts-7.4-debian-12": {
+          "role": "8.18",
+          "version": "7.4.7",
+          "before": {
+            "outcome": "skipped: needs PowerCLI: VMware.VimAutomation.Core, at 13.3.0.24145081 for the before (the catalog's example pin; the 8.18 runtime's exact build is not recorded). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          },
+          "after": {
+            "outcome": "skipped: needs PowerCLI: VMware.VimAutomation.Core, at 13.3.0.24145081 for the before (the catalog's example pin; the 8.18 runtime's exact build is not recorded). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          }
+        },
+        "mcr.microsoft.com/dotnet/sdk:10.0": {
+          "role": "9.1.2",
+          "version": "7.6.11",
+          "before": {
+            "outcome": "skipped: needs PowerCLI: VMware.VimAutomation.Core, at 13.3.0.24145081 for the before (the catalog's example pin; the 8.18 runtime's exact build is not recorded). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          },
+          "after": {
+            "outcome": "skipped: needs PowerCLI: VMware.VimAutomation.Core, at 13.3.0.24145081 for the before (the catalog's example pin; the 8.18 runtime's exact build is not recorded). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": null,
+        "why": "skipped: needs PowerCLI: VMware.VimAutomation.Core, at 13.3.0.24145081 for the before (the catalog's example pin; the 8.18 runtime's exact build is not recorded). Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime"
+      }
+    },
+    "ps-powercli-relocated-commands": {
+      "lang": "powershell",
+      "needs": "PowerCLI: VMware.PowerCLI.VCenter and the NSX Policy SDK (PowerCLI 13.3) for the before, VMware.VimAutomation.Core and VMware.Sdk.Nsx.Policy* for the after; command discovery across the SDK may exceed 5 s. Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+      "runs": {
+        "mcr.microsoft.com/powershell:lts-7.4-debian-12": {
+          "role": "8.18",
+          "version": "7.4.7",
+          "before": {
+            "outcome": "skipped: needs PowerCLI: VMware.PowerCLI.VCenter and the NSX Policy SDK (PowerCLI 13.3) for the before, VMware.VimAutomation.Core and VMware.Sdk.Nsx.Policy* for the after; command discovery across the SDK may exceed 5 s. Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          },
+          "after": {
+            "outcome": "skipped: needs PowerCLI: VMware.PowerCLI.VCenter and the NSX Policy SDK (PowerCLI 13.3) for the before, VMware.VimAutomation.Core and VMware.Sdk.Nsx.Policy* for the after; command discovery across the SDK may exceed 5 s. Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          }
+        },
+        "mcr.microsoft.com/dotnet/sdk:10.0": {
+          "role": "9.1.2",
+          "version": "7.6.11",
+          "before": {
+            "outcome": "skipped: needs PowerCLI: VMware.PowerCLI.VCenter and the NSX Policy SDK (PowerCLI 13.3) for the before, VMware.VimAutomation.Core and VMware.Sdk.Nsx.Policy* for the after; command discovery across the SDK may exceed 5 s. Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          },
+          "after": {
+            "outcome": "skipped: needs PowerCLI: VMware.PowerCLI.VCenter and the NSX Policy SDK (PowerCLI 13.3) for the before, VMware.VimAutomation.Core and VMware.Sdk.Nsx.Policy* for the after; command discovery across the SDK may exceed 5 s. Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime",
+            "skipped": true
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": null,
+        "why": "skipped: needs PowerCLI: VMware.PowerCLI.VCenter and the NSX Policy SDK (PowerCLI 13.3) for the before, VMware.VimAutomation.Core and VMware.Sdk.Nsx.Policy* for the after; command discovery across the SDK may exceed 5 s. Not in the upstream PowerShell images; runs in the Orchestrator's PowerCLI runtime"
+      }
+    },
+    "ps-threadjob-module-name": {
+      "lang": "powershell",
+      "needs": "",
+      "runs": {
+        "mcr.microsoft.com/powershell:lts-7.4-debian-12": {
+          "role": "8.18",
+          "version": "7.4.7",
+          "before": {
+            "outcome": "ok: WEB01",
+            "seconds": 0.444,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: WEB01",
+            "seconds": 0.155,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "mcr.microsoft.com/dotnet/sdk:10.0": {
+          "role": "9.1.2",
+          "version": "7.6.11",
+          "before": {
+            "outcome": "FAIL: FileNotFoundException: The specified module 'ThreadJob' was not loaded because no valid module file was found in any module directory.",
+            "seconds": 0.384,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: WEB01",
+            "seconds": 0.743,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    },
+    "ps-test-path-date-filters": {
+      "lang": "powershell",
+      "needs": "",
+      "runs": {
+        "mcr.microsoft.com/powershell:lts-7.4-debian-12": {
+          "role": "8.18",
+          "version": "7.4.7",
+          "before": {
+            "outcome": "ok: the 1-day-old export moved: -OlderThan was ignored beside -NewerThan",
+            "seconds": 0.376,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: 1-day-old export: stayed; 10-day-old export: moved",
+            "seconds": 0.499,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        },
+        "mcr.microsoft.com/dotnet/sdk:10.0": {
+          "role": "9.1.2",
+          "version": "7.6.11",
+          "before": {
+            "outcome": "FAIL: RuntimeException: the 1-day-old export stayed: -OlderThan now applies beside -NewerThan",
+            "seconds": 1.482,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          },
+          "after": {
+            "outcome": "ok: 1-day-old export: stayed; 10-day-old export: moved",
+            "seconds": 1.226,
+            "exit": 0,
+            "timed_out": false,
+            "stderr": null
+          }
+        }
+      },
+      "verdict": {
+        "as_claimed": true,
+        "deviations": []
+      }
+    }
+  }
+}

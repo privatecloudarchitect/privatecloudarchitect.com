@@ -48,6 +48,7 @@ import time
 import uuid
 import zipfile
 from datetime import datetime, timezone
+from pathlib import Path
 from urllib import error as _er
 from urllib import request as _rq
 from xml.sax.saxutils import escape
@@ -241,9 +242,166 @@ try {
 return JSON.stringify({engine: engine, features: results, fingerprint: fingerprinted, legacy: legacyResults});
 '''
 
+# The pattern catalog's checks, run on the instance itself (patterns.json beside this script): one runner action per
+# language, each carrying its checks as data. A check is two snippets, the 8.18 form and its fix; each either returns a
+# value ("ok: ...") or raises ("FAIL: <type>: <message>"). The same snippets run in the container harness, so the
+# instance's answer and the runtime versions' answers sit side by side on the page. The runners also read the facts the
+# catalog marks to measure (versions, defaults), and nothing else: no network call, no write outside a temp directory.
+PATTERNS = Path(__file__).resolve().parent / "patterns.json"
+LANGS = {"javascript": "pat_js", "python": "pat_py", "node": "pat_node", "powershell": "pat_ps"}
+
+
+def pattern_checks(path: Path = PATTERNS) -> dict[str, dict[str, dict]]:
+    """The catalog's checks by runner: {"pat_py": {"<id>": {"before": ..., "after": ...}}}; empty when no catalog."""
+    if not path.is_file():
+        return {}
+    out: dict[str, dict[str, dict]] = {}
+    for p in json.loads(path.read_text(encoding="utf-8")).get("patterns") or []:
+        c = p.get("check") or {}
+        key = LANGS.get(c.get("lang"))
+        if key and c.get("before") is not None and c.get("after") is not None:
+            out.setdefault(key, {})[p["id"]] = {"before": c["before"], "after": c["after"]}
+    return out
+
+
+PY_RUNNER = r'''import json, locale, ssl, sys
+
+
+CHECKS = json.loads(%s)
+
+
+def run(code):
+    ns = {}
+    try:
+        exec(code, ns)
+        return "ok: " + str(ns.get("result"))[:200]
+    except BaseException as e:  # noqa: BLE001
+        return "FAIL: %%s: %%s" %% (type(e).__name__, str(e)[:200])
+
+
+def fact(f):
+    try:
+        return f()
+    except BaseException as e:  # noqa: BLE001
+        return "FAIL: %%s: %%s" %% (type(e).__name__, str(e)[:160])
+
+
+def handler(context, inputs):
+    import importlib, multiprocessing, sysconfig, platform
+    out = {pid: {"before": run(c["before"]), "after": run(c["after"])} for pid, c in CHECKS.items()}
+    facts = {
+        "python": sys.version.split()[0],
+        "openssl": ssl.OPENSSL_VERSION,
+        "platform": sysconfig.get_platform(),
+        "libc": " ".join(platform.libc_ver()),
+        "preferred_encoding": locale.getpreferredencoding(False),
+        "filesystem_encoding": sys.getfilesystemencoding(),
+        "multiprocessing_start": fact(lambda: multiprocessing.get_start_method(allow_none=True)),
+        "import_distutils": fact(lambda: (importlib.import_module("distutils"), "ok")[1]),
+        "import_pkg_resources": fact(lambda: (importlib.import_module("pkg_resources"), "ok")[1]),
+        "default_context_class": fact(lambda: type(ssl.create_default_context()).__module__),
+    }
+    return json.dumps({"checks": out, "facts": facts})
+'''
+
+NODE_RUNNER = r'''const CHECKS = %s;
+async function run(body) {
+  try {
+    let v = new Function("require", body)(require);
+    if (v && typeof v.then === "function") v = await v;
+    return "ok: " + String(v).slice(0, 200);
+  } catch (e) {
+    return "FAIL: " + ((e && e.name) || "Error") + ": " + String((e && e.message) || e).slice(0, 200);
+  }
+}
+exports.handler = async (context, inputs, callback) => {
+  const out = {};
+  for (const id of Object.keys(CHECKS)) {
+    out[id] = { before: await run(CHECKS[id].before), after: await run(CHECKS[id].after) };
+  }
+  const util = require("util");
+  const facts = { versions: process.versions, navigator: typeof globalThis.navigator, util_log: typeof util.log };
+  const result = JSON.stringify({ checks: out, facts: facts });
+  if (typeof callback === "function") { callback(null, result); }
+  return result;
+};
+'''
+
+JS_RUNNER = r'''var CHECKS = %s;
+function run(code) {
+  try {
+    var v = eval(code);
+    return "ok: " + String(v).substring(0, 200);
+  } catch (e) {
+    return "FAIL: " + (e && e.name ? e.name : "Error") + ": " + String(e && e.message ? e.message : e).substring(0, 200);
+  }
+}
+function fact(f) {
+  try { return String(f()); } catch (e) { return "FAIL: " + (e && e.name ? e.name : "Error") + ": " + String(e && e.message ? e.message : e).substring(0, 160); }
+}
+var out = {};
+for (var id in CHECKS) { out[id] = { before: run(CHECKS[id].before), after: run(CHECKS[id].after) }; }
+var facts = {
+  command: fact(function () { return typeof Command; }),
+  system_sleep: fact(function () { return typeof System.sleep; }),
+  java_util: fact(function () { return String(new java.util.ArrayList().size()); }),
+  starts_with: fact(function () { return typeof String.prototype.startsWith; }),
+  array_find: fact(function () { return typeof Array.prototype.find; }),
+  key_order: fact(function () { return Object.keys({ b: 1, "2": 1, a: 1, "1": 1 }).join(","); })
+};
+return JSON.stringify({ checks: out, facts: facts });
+'''
+
+PS_RUNNER = r'''function Handler($context, $inputs) {
+    $checks = ConvertFrom-Json @'
+%s
+'@
+    $out = [ordered]@{}
+    foreach ($p in $checks.PSObject.Properties) {
+        $r = [ordered]@{}
+        foreach ($side in @("before", "after")) {
+            try {
+                $ErrorActionPreference = "Stop"
+                $v = & ([scriptblock]::Create($p.Value.$side)) | Select-Object -Last 1
+                $s = [string]$v
+                $r[$side] = "ok: " + $s.Substring(0, [Math]::Min(200, $s.Length))
+            } catch {
+                $m = $_.Exception.Message
+                $r[$side] = "FAIL: " + $_.Exception.GetType().Name + ": " + $m.Substring(0, [Math]::Min(200, $m.Length))
+            }
+        }
+        $out[$p.Name] = $r
+    }
+    $ErrorActionPreference = "Continue"
+    $cfg = try { (Get-PowerCLIConfiguration -Scope User -ErrorAction Stop | Select-Object -First 1).InvalidCertificateAction } catch { "FAIL: " + $_.Exception.Message }
+    $facts = [ordered]@{
+        powershell = $PSVersionTable.PSVersion.ToString()
+        framework = [System.Runtime.InteropServices.RuntimeInformation]::FrameworkDescription
+        culture = (Get-Culture).Name
+        invalid_certificate_action = [string]$cfg
+        home_writable = try { $f = Join-Path $HOME ("pca-probe-" + [guid]::NewGuid()); Set-Content $f "x" -ErrorAction Stop; Remove-Item $f; "yes" } catch { "no: " + $_.Exception.Message }
+    }
+    return (@{ checks = $out; facts = $facts } | ConvertTo-Json -Depth 5 -Compress)
+}
+'''
+
+
+def runner(key: str, checks: dict) -> str:
+    """One runner's source, its checks embedded as data the language reads without escaping trouble."""
+    data = json.dumps(checks, ensure_ascii=True)
+    if key == "pat_py":
+        return PY_RUNNER % repr(data)
+    if key == "pat_node":
+        return NODE_RUNNER % data
+    if key == "pat_js":
+        return JS_RUNNER % data
+    return PS_RUNNER % data
+
+
 # Error-bound attribute names, one per probe, so a probe that throws still lets the next one run.
 PROBES = ("js", "py_current", "py_stale", "powercli", "ps_stale", "node_current", "node_stale", "node_older",
-          "py_direct_current", "py_direct_stale", "ps_direct_stale", "node_direct_stale")
+          "py_direct_current", "py_direct_stale", "ps_direct_stale", "node_direct_stale",
+          "pat_js", "pat_py", "pat_node", "pat_ps")
 # Actions that name their runtime themselves, with no environment: the form much 8.x content takes. The stale ones carry
 # a selector the instance does not offer; py_direct_current is the control that shows the form itself is accepted.
 DIRECT = ("py_direct_current", "py_direct_stale", "ps_direct_stale", "node_direct_stale")
@@ -389,15 +547,15 @@ def action_zip(name: str, action_id: str, script: str, env_id: str | None, runti
     return buf.getvalue()
 
 
-def workflow_zip(wf_id: str, name: str, module: str) -> bytes:
-    """One workflow: four action elements, each with an error handler that records the error and
-    moves on, then a script that gathers every result into the output `report`."""
+def workflow_zip(wf_id: str, name: str, module: str, probes: tuple[str, ...] = PROBES) -> bytes:
+    """One workflow: an action element per probe this run created, each with an error handler that records the
+    error and moves on, then a script that gathers every result into the output `report`."""
     attribs = "".join(
         f'  <attrib name="{p}" type="string" read-only="false"><value encoded="n"><![CDATA[]]></value></attrib>\n'
         f'  <attrib name="{p}_error" type="string" read-only="false"><value encoded="n"><![CDATA[]]></value></attrib>\n'
-        for p in PROBES)
+        for p in probes)
     items, y = [], 50
-    for i, p in enumerate(PROBES):
+    for i, p in enumerate(probes):
         nxt = f"item{i + 1}"
         items.append(
             f'  <workflow-item name="item{i}" out-name="{nxt}" catch-name="{nxt}" throw-bind-name="{p}_error" '
@@ -408,10 +566,10 @@ def workflow_zip(wf_id: str, name: str, module: str) -> bytes:
             f'    <in-binding/>\n    <out-binding><bind name="actionResult" type="string" export-name="{p}"/></out-binding>\n'
             f'    <position y="{y}.0" x="{180 + 120 * i}.0"/>\n  </workflow-item>\n')
     binds = "".join(f'      <bind name="{p}" type="string" export-name="{p}"/>\n'
-                    f'      <bind name="{p}_error" type="string" export-name="{p}_error"/>\n' for p in PROBES)
+                    f'      <bind name="{p}_error" type="string" export-name="{p}_error"/>\n' for p in probes)
     gather = "var r = {};\n" + "".join(
-        f'r["{p}"] = {p} || null;\nr["{p}_error"] = {p}_error || null;\n' for p in PROBES) + "report = JSON.stringify(r);\n"
-    n = len(PROBES)
+        f'r["{p}"] = {p} || null;\nr["{p}_error"] = {p}_error || null;\n' for p in probes) + "report = JSON.stringify(r);\n"
+    n = len(probes)
     items.append(
         f'  <workflow-item name="item{n}" out-name="item{n + 1}" type="task">\n'
         f"    <display-name><![CDATA[gather]]></display-name>\n"
@@ -542,6 +700,8 @@ def main() -> int:
     ap.add_argument("--execute", action="store_true", help="create, run, report, delete (default: plan only)")
     ap.add_argument("--record", help="write the measured result as JSON to this file")
     ap.add_argument("--timeout", type=int, default=900, help="seconds to wait for the run (default 900)")
+    ap.add_argument("--no-patterns", dest="patterns", action="store_false",
+                    help="skip the pattern catalog's checks (by default they run when patterns.json sits beside this script)")
     a = ap.parse_args()
 
     _, about, _ = call("GET", "/about")
@@ -572,6 +732,8 @@ def main() -> int:
             ("action", f"{module}/probe_py_direct_stale", f"{stale}, named by the action"),
             ("action", f"{module}/probe_ps_direct_stale", f"{ps_stale}, named by the action"),
             ("action", f"{module}/probe_node_direct_stale", f"{node_stale}, named by the action"),
+            *[("action", f"{module}/probe_{key}", f"the catalog's {len(cs)} {lang} check(s)")
+              for lang, key in LANGS.items() for cs in [(pattern_checks() if a.patterns else {}).get(key)] if cs],
             ("workflow folder", prefix, None), ("workflow", f"{prefix} upgrade probe", None)]
     print("\nwould create, in this order:" if not a.execute else "\ncreating, in this order:")
     for kind, name, rt in plan:
@@ -640,12 +802,17 @@ def main() -> int:
                    "node_stale": (NODE_PROBE, envs.get("node_stale")), "node_older": (NODE_PROBE, envs.get("node_older"))}
         direct = {"py_direct_current": (PY_PROBE, py_cur), "py_direct_stale": (PY_PROBE, stale),
                   "ps_direct_stale": (PS_PROBE, ps_stale), "node_direct_stale": (NODE_PROBE, node_stale)}
+        runner_env = {"pat_js": None, "pat_py": envs.get("py_current"), "pat_node": envs.get("node_current"),
+                      "pat_ps": envs.get("powercli")}
+        for key, cs in (pattern_checks() if a.patterns else {}).items():
+            scripts[key] = (runner(key, cs), runner_env[key])
+        created: list[str] = []
         for key, (script, env_id, runtime) in [(k, (s, e, None)) for k, (s, e) in scripts.items()] + [
                 (k, (s, None, rt)) for k, (s, rt) in direct.items()]:
             if key in DIRECT and not runtime:
                 print(f"  action probe_{key:<17} skipped: no selector to test")
                 continue
-            if key != "js" and key not in DIRECT and env_id is None:
+            if key not in ("js", "pat_js") and key not in DIRECT and env_id is None:
                 print(f"  action probe_{key:<12} skipped: its environment was not created")
                 continue
             zbytes = action_zip(f"probe_{key}", str(uuid.uuid4()), script, env_id, runtime)
@@ -661,6 +828,7 @@ def main() -> int:
             if not found:
                 raise RuntimeError(f"action probe_{key} not visible after import")
             run.add(f"action probe_{key}", found[0]["id"], f"/actions/{found[0]['id']}")
+            created.append(key)
             _, ad, _ = call("GET", f"/actions/{found[0]['id']}")
             ad = ad if isinstance(ad, dict) else {}
             record.setdefault("actions", {})[key] = {"runtime": ad.get("runtime"),
@@ -675,7 +843,7 @@ def main() -> int:
             raise RuntimeError(f"workflow folder create answered {status}: {str(j)[:200]}")
         run.add("workflow folder", j["id"], f"/categories/{j['id']}")
         wf_id = str(uuid.uuid4())
-        body, ctype = multipart({}, "probe.workflow", workflow_zip(wf_id, f"{prefix} upgrade probe", module))
+        body, ctype = multipart({}, "probe.workflow", workflow_zip(wf_id, f"{prefix} upgrade probe", module, tuple(created)))
         status, jw, _ = write(owner, f"{prefix} upgrade probe", "POST", f"/workflows?categoryId={j['id']}", body, ctype)
         if status not in (200, 201, 202):
             raise RuntimeError(f"workflow import answered {status}: {str(jw)[:200]}")
@@ -713,6 +881,10 @@ def main() -> int:
             except json.JSONDecodeError:
                 record.setdefault("results", {})[p] = val
             record.setdefault("errors", {})[p] = parsed.get(f"{p}_error")
+            got = record["results"].get(p)
+            if p in LANGS.values() and isinstance(got, dict):  # a pattern runner: its checks and facts, by pattern id
+                record.setdefault("patterns", {}).update(got.get("checks") or {})
+                record.setdefault("facts", {})[p] = got.get("facts")
         print(f"  workflow run {state} in {record['run']['seconds']}s")
     except RuntimeError as e:  # Refused is a RuntimeError: a refused write stops the run and cleanup still runs
         print(f"  stopped: {e}")
@@ -774,11 +946,23 @@ def show(r: dict) -> None:
                                             "crypto_createCipheriv", "util_isString_call")))
         elif sel:
             print(f"  {key:<12} [{sel}] did not run: {not_run(r, err, key)}")
+    show_patterns(r)
 
 
 def not_run(r: dict, err: dict, key: str) -> object:
     """Why a probe has no result: its run error, or the refusal of the environment or the import it needed."""
     return err.get(key) or (r.get("environmentCreate") or {}).get(key) or (r.get("actionImport") or {}).get(key)
+
+
+def show_patterns(r: dict) -> None:
+    """The pattern catalog's checks as this instance answered them, and the facts the runners read."""
+    pats = r.get("patterns") or {}
+    if pats:
+        print(f"  pattern checks: {len(pats)} (the 8.18 form, then the fix)")
+        for pid, v in sorted(pats.items()):
+            print(f"    {pid:<38} {str(v.get('before'))[:58]:<58} | {str(v.get('after'))[:58]}")
+    for key, facts in (r.get("facts") or {}).items():
+        print(f"  facts {key}: {json.dumps(facts, sort_keys=True)[:400]}")
 
 
 def show_ps(key: str, r: dict, res: dict, err: dict) -> None:

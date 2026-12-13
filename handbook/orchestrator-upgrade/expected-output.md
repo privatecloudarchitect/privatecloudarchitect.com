@@ -1,6 +1,6 @@
 # Expected output
 
-Transcripts from the reference estate on 2026-10-16: an embedded Orchestrator on VCF 9.1.1 (9.1.1.0.25643527, inside VCF Automation 9.1.1.0100) and a standalone Orchestrator one release behind (9.1.0.0400.25545107). Scan transcripts redact object names with `--redact`; the counts and selectors are the estate's own. The qualification transcripts name the actions, which are the reference estate's sample content.
+Transcripts from the reference estate on 2026-10-16: an embedded Orchestrator on VCF 9.1.1 (9.1.1.0.25643527, inside VCF Automation 9.1.1.0100) and a standalone Orchestrator one release behind (9.1.0.0400.25545107). Scan transcripts redact object names with `--redact`; the counts and selectors are the estate's own. The qualification transcripts name the actions, which are the reference estate's sample content. Sections 1, 3 and 4 are those runs as they were taken: since then the probe also runs the pattern catalog's checks (on by default) and the scan prints the pattern rules after R12, which section 5 shows from a run of the current script.
 
 ## 1. probe.py on the 9.1.1 instance
 
@@ -392,7 +392,7 @@ summary: 0 BREAKS, 43 CHECK
 
 ## 5. Exported files, no instance needed
 
-`python3 upgrade_risk.py --target targets/9.1.1.json --source-probe records/probe-9.1.0.0400.json --files examples/at-risk/*`, then the same on `examples/fixed/*`. The fixed set leaves one CHECK: any use of getToken is worth one run on the target.
+`python3 upgrade_risk.py --target targets/9.1.1.json --source-probe records/probe-9.1.0.0400.json --files examples/at-risk/*`, then the same on `examples/fixed/*`. The at-risk set shows each R finding naming its catalog pattern, then the pattern findings by how they fail, each with its line; the comments that name PowerNSX and `VMware.PowerCLI` are not findings, since the pattern rules read code only. The fixed set leaves one CHECK, since any use of getToken is worth one run on the target, and one PATH finding marked `[the fix keeps this line]`: the connection stays, and the finding is the prompt to check the certificate vCenter presents.
 
 ```text
 files: 3 read against VCF 9.1.1.0 (Python 3.14.5, PowerShell 7.6.2)
@@ -400,32 +400,70 @@ files: 3 read against VCF 9.1.1.0 (Python 3.14.5, PowerShell 7.6.2)
 BREAKS R3 a Python module the target's Python removed: 1
   file examples/at-risk/port_check.py
       imports pipes (removed in Python 3.13), telnetlib (removed in Python 3.13); target Python 3.14
+      pattern: py-removed-dead-batteries
 
-BREAKS R4 the Command scripting object: 1
+CHECK  R4 the Command scripting object: 1
   file examples/at-risk/lookup_host.js
-      uses new Command(...); run the command over SSH or a polyglot action
+      uses new Command(...), which did not run on 8.18 (removed in 8.17); run the command over SSH or a polyglot action
+      pattern: js-command-object
 
 BREAKS R7 Python that calls getToken: 2
   file examples/at-risk/port_check.py
       calls context.getToken(): the Python context is a dict, so this raises AttributeError; call context["getToken"]()
+      pattern: py-context-gettoken
   [CHECK] file examples/at-risk/port_check.py
       uses getToken: run it on the target on a fresh token and again after the token refreshes; probe.py makes the same call
+      pattern: py-context-gettoken
 
 BREAKS R8 PowerShell modules by name and by version: 3
   file examples/at-risk/vm_report.ps1
       imports PowerNSX, which the target's PowerCLI runtime does not install
+      pattern: ps-powernsx-removed
   file examples/at-risk/vm_report.ps1
       imports VMware.PowerCLI, which the target's PowerCLI runtime does not install
+      pattern: ps-import-vmware-powercli
   [CHECK] file examples/at-risk/vm_report.ps1
       pins a module version; on the target VMware.VimAutomation.Core is 13.5.1.25581542: compare the pin with the target's modules
+      pattern: ps-powercli-module-version-pin
 
 CHECK  R9 JavaScript that may answer differently on the target engine: 2
   file examples/at-risk/lookup_host.js
       reaches Java classes: the engine and its class access change between releases; run it on the target
+      pattern: js-java-class-access
   file examples/at-risk/lookup_host.js
       uses spread_array: here 'FAIL: SyntaxError: syntax error', on the target 'ok: 3'
 
-summary: 5 BREAKS, 4 CHECK
+PATH   js-java-class-access Java classes called from scripts (`java.lang.System`, `java.net.URL`) [also R9]: 1
+  file examples/at-risk/lookup_host.js
+      line 7: var out = new java.io.File("/tmp/lookup.txt");
+
+PATH   js-command-object `new Command(...)` to run a local shell command [also R4]: 1
+  file examples/at-risk/lookup_host.js
+      line 5: var cmd = new Command("/usr/bin/nslookup " + hostname);
+
+PATH   py-context-gettoken `context.getToken()` called as an attribute in a Python handler [also R7]: 1
+  file examples/at-risk/port_check.py
+      line 16: token = context.getToken()
+
+PATH   ps-certificate-trust-runtime-state `Connect-VIServer` relying on the runtime's certificate settings [the fix keeps this line]: 1
+  file examples/at-risk/vm_report.ps1
+      line 8: $server = Connect-VIServer -Server $inputs.vcenter -User $inputs.user -Password $inputs.password
+
+LOAD   py-removed-dead-batteries `pipes`, `telnetlib`, `cgi` and the other modules PEP 594 removed [also R3]: 1
+  file examples/at-risk/port_check.py
+      line 5: import pipes
+      line 6: import telnetlib
+
+LOAD   ps-import-vmware-powercli `Import-Module VMware.PowerCLI` and checks on its version [also R8]: 1
+  file examples/at-risk/vm_report.ps1
+      line 6: Import-Module VMware.PowerCLI
+
+LOAD   ps-powernsx-removed PowerNSX cmdlets and `Connect-NsxServer -vCenterServer` [also R8]: 1
+  file examples/at-risk/vm_report.ps1
+      line 7: Import-Module PowerNSX
+
+summary: 4 BREAKS, 5 CHECK
+patterns: 0 SILENT, 0 DATA, 4 PATH, 3 LOAD, 0 WARNS (53 rules from the 55 patterns in patterns.json)
 ```
 
 ```text
@@ -434,8 +472,14 @@ files: 4 read against VCF 9.1.1.0 (Python 3.14.5, PowerShell 7.6.2)
 CHECK  R7 Python that calls getToken: 1
   file examples/fixed/port_check.py
       uses getToken: run it on the target on a fresh token and again after the token refreshes; probe.py makes the same call
+      pattern: py-context-gettoken
+
+PATH   ps-certificate-trust-runtime-state `Connect-VIServer` relying on the runtime's certificate settings [the fix keeps this line]: 1
+  file examples/fixed/vm_report.ps1
+      line 6: $server = Connect-VIServer -Server $inputs.vcenter -User $inputs.user -Password $inputs.password
 
 summary: 0 BREAKS, 1 CHECK
+patterns: 0 SILENT, 0 DATA, 1 PATH, 0 LOAD, 0 WARNS (53 rules from the 55 patterns in patterns.json)
 ```
 
 ## 6. qualify.py, the plan

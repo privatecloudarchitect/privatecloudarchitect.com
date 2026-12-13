@@ -10,12 +10,14 @@ not proven on the one you are about to get.
 
 | File | What it is |
 |---|---|
-| `upgrade_risk.py` | Read-only, stdlib Python. Reads every action environment, action, workflow definition, plug-in, plug-in host, scheduled task and policy on your Orchestrator and checks them against the release you are moving to (R1 to R12, below). With `--files` it runs the script checks on exported `.py`, `.ps1` and `.js` files, so content kept in source control is checked with no instance at all. With `--compare` it diffs two probe records. Exit 0 nothing at risk, 1 at least one finding, 2 a read failed, 5 unknown option. |
-| `probe.py` | Measures what each runtime actually provides, on throwaway objects. Plan by default. With `--execute` it creates up to six action environments, seven actions in a new action module and one workflow in a new folder, runs the workflow once, prints and records the Python version and distributions, the PowerShell version and modules (with an import test of the names older scripts use), the Node.js version and whether two calls older actions use still exist (`util.isString`, `crypto.createCipher`), which JavaScript constructs the engine accepts and what each returns, a fingerprint of the engine from constructs Rhino's release notes date (a script cannot read the engine's version while Java access is blocked), whether 8.x code a newer engine may refuse still runs (a polyfill on a built-in prototype, a reserved word as a variable name, a trailing comma in `JSON.parse`, a generator in Rhino's legacy form), and what an environment on a selector the instance no longer offers does. It touches only what it created: every create, run and delete is refused unless the object is named for this run (`pcaprobe_<stamp>`), and a delete reads the object back first. Then it deletes every object it created and reads each one back. Exit 0 clean, 1 an object it created is still there (its id is printed), 2 a call failed or a write was refused (cleanup still runs), 5 unknown option. |
+| `upgrade_risk.py` | Read-only, stdlib Python. Reads every action environment, action, workflow definition, plug-in, plug-in host, scheduled task and policy on your Orchestrator and checks them against the release you are moving to (R1 to R12, below), then against every pattern in `patterns.json` that carries a `detect` regex. With `--files` it runs the script checks on exported `.py`, `.ps1` and `.js` files, so content kept in source control is checked with no instance at all. With `--compare` it diffs two probe records. Exit 0 nothing at risk, 1 at least one finding, 2 a read failed, 5 unknown option. |
+| `probe.py` | Measures what each runtime actually provides, on throwaway objects. Plan by default. With `--execute` it creates up to seven action environments, sixteen actions in a new action module (twelve that measure the runtimes, and four, one per language, that run the checks in `patterns.json` unless `--no-patterns` is given) and one workflow in a new folder, runs the workflow once, prints and records the Python version and distributions, the PowerShell version and modules (with an import test of the names older scripts use), the Node.js version and whether two calls older actions use still exist (`util.isString`, `crypto.createCipher`), which JavaScript constructs the engine accepts and what each returns, a fingerprint of the engine from constructs Rhino's release notes date (a script cannot read the engine's version while Java access is blocked), whether 8.x code a newer engine may refuse still runs (a polyfill on a built-in prototype, a reserved word as a variable name, a trailing comma in `JSON.parse`, a generator in Rhino's legacy form), what an environment or an action on a selector the instance no longer offers does, and, for each pattern in `patterns.json`, what the 8.18 form and its fix do on this instance, with the versions and defaults the patterns turn on. It touches only what it created: every create, run and delete is refused unless the object is named for this run (`pcaprobe_<stamp>`), and a delete reads the object back first. Then it deletes every object it created and reads each one back. Exit 0 clean, 1 an object it created is still there (its id is printed), 2 a call failed or a write was refused (cleanup still runs), 5 unknown option. |
+| `patterns.json` | The pattern catalog field note 04 renders as "8.18 code breaks where it meets 9.1.2's newer runtimes: the patterns and their fixes": each way 8.18 code fails, changes or warns on 9.1.x, what to look for, the 8.18 form, the fix and its sources. `upgrade_risk.py` reads it at run time from its own folder, so keep the two together; without it the scan runs R1 to R12 and its `patterns:` line says the catalog was not found. |
+| `upstream.py` | Runs each pattern's check in the official images of the runtime versions 8.18 and 9.1.2 ship (Python 3.10 and 3.14, Node.js 20 and 24, PowerShell 7.4 and 7.6), with no instance: each container has no network and writes only to a temporary directory. Standard-library Python that drives Docker; `--colima` starts colima and stops it at the end. It records the version each image runs, read inside it, and both outcomes of every check (`records/upstream-*.json`). JavaScript checks run only in `probe.py`, since the Orchestrator's embedding of its engine cannot be reproduced outside it. |
 | `qualify.py` | Runs your own actions on the target runtime, on throwaway copies. Reads each named action from the source instance (script, inputs, its environment's packages), builds a throwaway environment on the target instance's newest runtime of that family with the same packages and reports whether the install settles, copies the actions there, compiles each one and resolves its imports on that runtime, runs the cases you give it, then deletes everything and reads each object back. Source and target can be one instance or two. `--without` and `--pin` try a candidate package set on the copies, never on the source. Plan by default. Exit 0 every action loaded and every case passed, 1 something did not or a throwaway survived, 2 a call failed, 5 unknown option. |
 | `targets/9.1.2.json`, `targets/9.1.1.json`, `targets/9.1.0.0400.json` | What each release offers, as `probe.py` measured it on an instance of that release, 9.1.2 on 2026-12-12 and the other two on 2026-10-16: runtime selectors, default memory, plug-ins, the Python distributions, the PowerCLI modules and the JavaScript constructs. `targets/9.1.2.json`'s `how` names the record it was built from. `upgrade_risk.py --target` reads one. For another release, run `probe.py` on an instance of it and build the file the same way, or point `--target-host` at that instance. |
-| `records/` | The three probe records, the two scan records (counts only) and the two qualification records behind the tables below. The 9.1.2 probe record also keeps the kind of identity that signed in, its organization and its role's rights (`signedInAs`), and every create, run and delete with its method, path and status, and each delete's read-back (`writes`). |
-| `examples/at-risk/`, `examples/fixed/` | Three scripts, a Python port check, a PowerCLI report and a JavaScript lookup, each as written for an older release and as fixed. `upgrade_risk.py --files` flags every at-risk one and clears the fixed ones. |
+| `records/` | The three probe records, the two scan records (counts only), the two qualification records behind the tables below, and `upstream.py`'s run of every pattern's check on the runtime versions. The 9.1.2 probe record holds each pattern's 8.18 form and fix as that instance ran them (`patterns`) and the facts its runners read (`facts`). The 9.1.2 probe record also keeps the kind of identity that signed in, its organization and its role's rights (`signedInAs`), and every create, run and delete with its method, path and status, and each delete's read-back (`writes`). |
+| `examples/at-risk/`, `examples/fixed/` | Three scripts, a Python port check, a PowerCLI report and a JavaScript lookup, each as written for an older release and as fixed. `upgrade_risk.py --files` flags every at-risk one; on the fixed ones it leaves only what a fix keeps on purpose (one run of getToken on the target, and the certificate the vCenter connection meets). |
 | `examples/cases.json` | The case file format `qualify.py --cases` reads, with two example cases: an action's own input names, and the fields its result must hold. |
 | `expected-output.md` | Example output: a transcript of one run of every command on this page. |
 
@@ -146,12 +148,20 @@ export TLS_VERIFY=false                         # only on a self-signed lab CA
 
    ```bash
    python3 probe.py                                   # plan: nothing is created
-   python3 probe.py --execute --record probe-source.json
+   python3 probe.py --execute --record probe-source.json    # with the catalog's checks; --no-patterns skips them
    python3 upgrade_risk.py --compare probe-source.json records/probe-9.1.1.json
    python3 upgrade_risk.py --target targets/9.1.1.json --source-probe probe-source.json
    ```
 
-5. **After the upgrade, scan again with the same target.** Every R1 line should now be an R2 line:
+5. **See each pattern on the runtimes themselves, no instance needed.** With Docker (or colima), run every
+   check in the catalog on the runtime versions 8.18 and 9.1.2 ship: the 8.18 form should run on the first and
+   fail or change on the second, and the fix should run on both.
+
+   ```bash
+   python3 upstream.py --colima                       # writes records/upstream-<stamp>.json
+   ```
+
+6. **After the upgrade, scan again with the same target.** Every R1 line should now be an R2 line:
    kept, flagged, and running on the new runtime. Repoint each one you qualified, and do not repoint one
    that failed: fix the code or the package first.
 
@@ -164,7 +174,7 @@ export TLS_VERIFY=false                         # only on a self-signed lab CA
 | R1 CHECK | A selector the target does not offer. The object will run on the target's runtime of that family; an action bound to the environment is listed under it. |
 | R2 CHECK | A selector this instance already does not offer: it already runs on the newest. |
 | R3 BREAKS | A Python import of a standard-library module the target's Python removed: `distutils`, `imp`, `asynchat`, `asyncore` and `smtpd` in 3.12; `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib` and `lib2to3` in 3.13. |
-| R4 BREAKS | `new Command(...)`: the Command scripting object was removed in Automation Orchestrator 8.17. |
+| R4 CHECK | `new Command(...)`: the Command scripting object was removed in Automation Orchestrator 8.17, so it did not run on 8.18 either. On 9.1.2 the object is present (`typeof Command` answers `function`, measured; no command was run). Run the command over SSH or in a polyglot action. |
 | R5 | BREAKS for a plug-in installed here that the target does not ship; CHECK for one the target deprecates (Auto Deploy, deprecated since 9.0). |
 | R6 CHECK | Environment dependencies to rebuild on the target selector, pinned and unpinned. A package with compiled parts pinned to an old release may publish no build for the new Python. |
 | R7 | BREAKS for `context.getToken()` in Python; CHECK for any use of getToken, to run once on a fresh token and again after it refreshes. |
@@ -173,6 +183,31 @@ export TLS_VERIFY=false                         # only on a self-signed lab CA
 | R10 CHECK | Plug-in hosts to re-test: VM Apps hosts (how each authenticates), PowerShell hosts (a Kerberos host needs krb5.conf on the target), SSH hosts (FIPS-compatible algorithms). |
 | R11 CHECK | Scheduled tasks and policies, to confirm each runs as its user after the upgrade. |
 | R12 CHECK | Scripts with characters outside ASCII: the 9.1.1.0 release notes list such characters as encoded on package export. |
+
+Each R finding then names, on a line of its own, the catalog patterns it covers (`pattern: py-removed-dead-batteries`).
+After R12 come the pattern findings: one rule for each pattern in `patterns.json` that carries a `detect` regex, run
+line by line over the code of every script of that pattern's runtime. Comments are left out (`//` and `/* */` in
+JavaScript and Node.js, `#` and docstrings in Python, `#` and `<# #>` in PowerShell), so a pattern named only in a
+comment is not a finding; a PowerShell `#Requires` line is code, since PowerShell runs it. Platform patterns read what
+they name: runtime selectors, environments and their dependencies, the types actions and workflows declare, and, for
+characters outside ASCII, the whole script with its comments, since a package export carries them. The findings are
+grouped by how the 8.18 code fails on the target, in this order:
+
+| Group | The 8.18 code on the target |
+|---|---|
+| SILENT | runs, and gives a different result |
+| DATA | fails only on some inputs |
+| PATH | fails when that line runs |
+| LOAD | fails before any of the script runs: at compile, import or module load |
+| WARNS | runs as before and prints a new warning; the card says what it warns of |
+
+Each group's header gives the pattern id, its title and the R rule that also finds it (`[also R4]`), then each object
+with its matching lines (`--redact` prints the line numbers only). `[the fix keeps this line]` marks a pattern whose fix
+keeps the flagged line, such as a connection that now checks its certificate: the finding is the prompt to check the
+certificate, key or input it uses, and it stays after the fix. Each pattern finding names a card in field note 04's
+"8.18 code breaks where it meets 9.1.2's newer runtimes: the patterns and their fixes", where the card for a pattern sits at the anchor `#pat-<id>`. The `summary:`
+line counts BREAKS and CHECK; the `patterns:` line after it counts the pattern findings by group and names any pattern
+that could not run.
 
 `qualify.py` reports per source environment the install it ended in (`UP_TO_DATE`, or the status it
 settled in, such as `STALE_BUNDLE`), and per action `loads pass on <runtime>` or why not, then `behaves
