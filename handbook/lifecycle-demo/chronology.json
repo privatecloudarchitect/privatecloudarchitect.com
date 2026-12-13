@@ -191,8 +191,8 @@
     {
      "step": "8/8",
      "title": "Persist state for sibling demo phases + capture lab/state actualization (D-022)",
-     "purpose": "Save deployment_id + namespace + identity + env so 02-day2-tour.sh / 03-cleanup.sh auto-discover. Capture lab/state/<bundle>/<env>/namespace.yaml so ArgoCD's root ApplicationSet picks up the actualized namespace.",
-     "file": "/tmp/hybrid-3tier-tiny-current-*.txt + lab/state/hybrid-3tier-tiny/dev/namespace.yaml",
+     "purpose": "Save deployment_id + namespace + identity + env so 02-day2-tour.sh / 03-cleanup.sh auto-discover. Capture {{repository-path}}<bundle>/<env>/namespace.yaml so ArgoCD's root ApplicationSet picks up the actualized namespace.",
+     "file": "/tmp/hybrid-3tier-tiny-current-*.txt + {{repository-path}}",
      "action": "echo > /tmp/... + scripts/live-validation/lib/lab_state.sh :: pca_lab_state_capture",
      "results": [
       {
@@ -201,7 +201,7 @@
       },
       {
        "mark": "✓",
-       "text": "lab/state captured: lab/state/hybrid-3tier-tiny/dev/namespace.yaml"
+       "text": "lab/state captured: {{repository-path}}"
       },
       {
        "mark": "ℹ",
@@ -209,7 +209,7 @@
       },
       {
        "mark": "ℹ",
-       "text": "git add lab/state/hybrid-3tier-tiny/dev/ && git commit -m 'lab(state): capture hybrid-3tier-tiny/dev {{namespace}}'"
+       "text": "git add {{repository-path}} && git commit -m 'lab(state): capture hybrid-3tier-tiny/dev {{namespace}}'"
       },
       {
        "mark": "✓",
@@ -316,13 +316,13 @@
     {
      "step": "3/4",
      "title": "Remove lab/state actualization (D-022)",
-     "purpose": "Delete lab/state/hybrid-3tier-tiny/dev/. ArgoCD's root ApplicationSet deregisters the corresponding Application on next sync.",
-     "file": "lab/state/hybrid-3tier-tiny/dev/",
+     "purpose": "Delete {{repository-path}}. ArgoCD's root ApplicationSet deregisters the corresponding Application on next sync.",
+     "file": "{{repository-path}}",
      "action": "scripts/live-validation/lib/lab_state.sh :: pca_lab_state_remove",
      "results": [
       {
        "mark": "✓",
-       "text": "lab/state removed: lab/state/hybrid-3tier-tiny/dev"
+       "text": "lab/state removed: {{repository-path}}"
       },
       {
        "mark": "ℹ",
@@ -330,7 +330,7 @@
       },
       {
        "mark": "ℹ",
-       "text": "git add lab/state/ && git commit -m 'lab(state): remove hybrid-3tier-tiny/dev'"
+       "text": "git add {{repository-path}} && git commit -m 'lab(state): remove hybrid-3tier-tiny/dev'"
       }
      ],
      "phase": "retire"
@@ -497,7 +497,7 @@
       },
       {
        "mark": "⚠",
-       "text": "(info) tenant in-namespace secrets/create is DENIED, expected on VCF 9.1; NOT a deploy blocker (the deploy runs under a different, server-side identity). See audit F-017 + docs/reference/vcf-auto/vra-blueprint-rbac.md."
+       "text": "(info) tenant in-namespace secrets/create is DENIED, expected on VCF 9.1; NOT a deploy blocker (the deploy runs under a different, server-side identity). See audit F-017 + {{repository-path}}."
       }
      ],
      "phase": "create"
@@ -645,8 +645,8 @@
     {
      "step": "8/8",
      "title": "Persist state for sibling demo phases + capture lab/state actualization (D-022)",
-     "purpose": "Save deployment_id + namespace + identity + env so 02-day2-tour.sh / 03-cleanup.sh auto-discover. Capture lab/state/<bundle>/<env>/namespace.yaml so ArgoCD's root ApplicationSet picks up the actualized namespace.",
-     "file": "/tmp/hybrid-3tier-tiny-current-*.txt + lab/state/hybrid-3tier-tiny/dev/namespace.yaml",
+     "purpose": "Save deployment_id + namespace + identity + env so 02-day2-tour.sh / 03-cleanup.sh auto-discover. Capture {{repository-path}}<bundle>/<env>/namespace.yaml so ArgoCD's root ApplicationSet picks up the actualized namespace.",
+     "file": "/tmp/hybrid-3tier-tiny-current-*.txt + {{repository-path}}",
      "action": "echo > /tmp/... + scripts/live-validation/lib/lab_state.sh :: pca_lab_state_capture",
      "results": [
       {
@@ -655,7 +655,7 @@
       },
       {
        "mark": "✓",
-       "text": "lab/state captured: lab/state/hybrid-3tier-tiny/dev/namespace.yaml"
+       "text": "lab/state captured: {{repository-path}}"
       },
       {
        "mark": "ℹ",
@@ -663,7 +663,7 @@
       },
       {
        "mark": "ℹ",
-       "text": "git add lab/state/hybrid-3tier-tiny/dev/ && git commit -m 'lab(state): capture hybrid-3tier-tiny/dev {{namespace}}'"
+       "text": "git add {{repository-path}} && git commit -m 'lab(state): capture hybrid-3tier-tiny/dev {{namespace}}'"
       },
       {
        "mark": "✓",
@@ -983,8 +983,8 @@
   {
    "step": "8/8",
    "title": "Persist state for sibling demo phases + capture lab/state actualization (D-022)",
-   "purpose": "Save deployment_id + namespace + identity + env so 02-day2-tour.sh / 03-cleanup.sh auto-discover. Capture lab/state/<bundle>/<env>/namespace.yaml so ArgoCD's root ApplicationSet picks up the actualized namespace.",
-   "file": "/tmp/hybrid-3tier-tiny-current-*.txt + lab/state/hybrid-3tier-tiny/dev/namespace.yaml",
+   "purpose": "Save deployment_id + namespace + identity + env so 02-day2-tour.sh / 03-cleanup.sh auto-discover. Capture {{repository-path}}<bundle>/<env>/namespace.yaml so ArgoCD's root ApplicationSet picks up the actualized namespace.",
+   "file": "/tmp/hybrid-3tier-tiny-current-*.txt + {{repository-path}}",
    "action": "echo > /tmp/... + scripts/live-validation/lib/lab_state.sh :: pca_lab_state_capture",
    "results": [
     {
@@ -993,7 +993,7 @@
     },
     {
      "mark": "✓",
-     "text": "lab/state captured: lab/state/hybrid-3tier-tiny/dev/namespace.yaml"
+     "text": "lab/state captured: {{repository-path}}"
     },
     {
      "mark": "ℹ",
@@ -1001,7 +1001,7 @@
     },
     {
      "mark": "ℹ",
-     "text": "git add lab/state/hybrid-3tier-tiny/dev/ && git commit -m 'lab(state): capture hybrid-3tier-tiny/dev {{namespace}}'"
+     "text": "git add {{repository-path}} && git commit -m 'lab(state): capture hybrid-3tier-tiny/dev {{namespace}}'"
     },
     {
      "mark": "✓",
@@ -1083,13 +1083,13 @@
   {
    "step": "3/4",
    "title": "Remove lab/state actualization (D-022)",
-   "purpose": "Delete lab/state/hybrid-3tier-tiny/dev/. ArgoCD's root ApplicationSet deregisters the corresponding Application on next sync.",
-   "file": "lab/state/hybrid-3tier-tiny/dev/",
+   "purpose": "Delete {{repository-path}}. ArgoCD's root ApplicationSet deregisters the corresponding Application on next sync.",
+   "file": "{{repository-path}}",
    "action": "scripts/live-validation/lib/lab_state.sh :: pca_lab_state_remove",
    "results": [
     {
      "mark": "✓",
-     "text": "lab/state removed: lab/state/hybrid-3tier-tiny/dev"
+     "text": "lab/state removed: {{repository-path}}"
     },
     {
      "mark": "ℹ",
@@ -1097,7 +1097,7 @@
     },
     {
      "mark": "ℹ",
-     "text": "git add lab/state/ && git commit -m 'lab(state): remove hybrid-3tier-tiny/dev'"
+     "text": "git add {{repository-path}} && git commit -m 'lab(state): remove hybrid-3tier-tiny/dev'"
     }
    ],
    "phase": "retire",
@@ -1130,7 +1130,7 @@
     },
     {
      "mark": "⚠",
-     "text": "(info) tenant in-namespace secrets/create is DENIED, expected on VCF 9.1; NOT a deploy blocker (the deploy runs under a different, server-side identity). See audit F-017 + docs/reference/vcf-auto/vra-blueprint-rbac.md."
+     "text": "(info) tenant in-namespace secrets/create is DENIED, expected on VCF 9.1; NOT a deploy blocker (the deploy runs under a different, server-side identity). See audit F-017 + {{repository-path}}."
     }
    ],
    "phase": "create",

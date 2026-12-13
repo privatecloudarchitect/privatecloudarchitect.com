@@ -53,12 +53,18 @@ a stale context prints the name it tried), and any hostname that is not the plat
 What that leaves is passed in with `--also-scrub value=label`, and a forgotten one is not silent: the
 survivor checks fail the run and say what to pass.
 
-Four things the script refuses to do:
+**A path into the source repository becomes `{{repository-path}}`.** The run prints where it wrote its state
+and which document a check cites, and those are files in a repository the reader cannot open, so the record
+cites what they can instead. `--remask <record>` applies the same rule to a record already written and changes
+nothing else; the published record was remasked that way on 2026-12-12.
+
+Five things the script refuses to do:
 
 - write a record in which an estate value survived, including the **stem** of a generated name (a suffix
   makes the full name unique, and matching only the full name lets the stem through);
 - write a record in which a hostname survived that is not the platform's own vocabulary, which is the
   case the check above it cannot see: a coordinate nobody registered is not in the list being checked;
+- write a record in which a path into the source repository survived;
 - write a record in which the platform's own vocabulary was eaten by the scrub, which is how a record
   stops teaching;
 - write a record at all when no deploy context resolved, because that silently makes the scrub a no-op

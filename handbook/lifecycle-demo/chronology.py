@@ -16,11 +16,15 @@ fictional example and is not one: it is the workload's name on this estate, so i
 anyway. The blueprint bundle's name is repository content, not an estate value, and stays.
 
 The script refuses to write a record in which an estate value survived, and refuses to write one in which
-the platform's own vocabulary was eaten by the scrub. Both have happened on this handbook before.
+the platform's own vocabulary was eaten by the scrub. Both have happened on this handbook before. A path into
+the source repository the run printed (a state file it wrote, a document a check cites) is replaced by
+`{{repository-path}}`: the reader cannot open that repository, so the record cites what they can.
 
 Usage:
     python3 chronology.py --transcript <create.log> [--transcript <story.log>] [--out chronology.json]
         [--bundle <name>] [--bundle-commit <sha>] [--blueprint-file-version <v>] [--requested-version <v>]
+    python3 chronology.py --remask chronology.json
+        applies the repository-path rule to a record already written, in place, changing nothing else
 
 The record opens with `captured`: where each step's `file` resolves. The commit is the repository's HEAD and the
 bundle's version is its blueprint.yaml at that commit, both read rather than typed; the script refuses a bundle with
@@ -72,6 +76,29 @@ def reserved_domain(host: str) -> bool:
 
 
 PLACEHOLDER = re.compile(r"(\{\{[^}]*\}\})")
+
+# A path into the source repository, as the site's page rule reads one (plane_lint.REPO_PATH, 2026-12-12): one of four
+# roots at the start of a path, or secrets/ with a file or a folder after it, so a Kubernetes permission such as
+# secrets/create stays. Kept in step with that rule by hand, since this script is standalone.
+REPO_PATH = re.compile(
+    r"(?<![\w./~-])(?:(?:lab/state|docs/design|docs/reference|\.agent)/[^\s\"'<>()\[\]]*"
+    r"|secrets/[\w-]+(?:/|\.[A-Za-z])[^\s\"'<>()\[\]]*)"
+)
+REPO_PLACEHOLDER = "{{repository-path}}"
+
+
+def mask_repo_paths(text: str) -> tuple[str, int]:
+    """Every source-repository path in TEXT replaced by the placeholder, a sentence's closing punctuation kept."""
+    count = 0
+
+    def one(m: re.Match) -> str:
+        nonlocal count
+        count += 1
+        path = m.group(0)
+        tail = path[len(path.rstrip(".,;:")):]
+        return REPO_PLACEHOLDER + tail
+
+    return REPO_PATH.sub(one, text), count
 
 
 def one_pass(text, known, edge="A-Za-z0-9-"):
@@ -215,8 +242,10 @@ def captured_from(repo_root: str, bundle: str, commit: str | None = None, file_v
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--transcript", action="append", required=True,
+    ap.add_argument("--transcript", action="append",
                     help="a captured run log; repeat for the create run and the story run")
+    ap.add_argument("--remask", metavar="RECORD",
+                    help="apply the repository-path rule to a record already written, in place, and change nothing else")
     ap.add_argument("--out", default="chronology.json")
     # Where the run's cited files resolve, written as the record's `captured` key (captured_from).
     ap.add_argument("--bundle", default="hybrid-3tier-tiny", help="the blueprint bundle the run deployed")
@@ -239,6 +268,10 @@ def main() -> int:
     ap.add_argument("--repo-root", default=os.path.abspath(
         os.path.join(os.path.dirname(os.path.abspath(__file__)), *([".."] * 6))))
     args = ap.parse_args()
+    if args.remask:
+        return remask(args.remask)
+    if not args.transcript:
+        ap.error("--transcript is required (or --remask RECORD)")
 
     L = Labels()
     ctx = deploy_context(args.repo_root)
@@ -328,7 +361,7 @@ def main() -> int:
     def undash(t):
         return t.replace(" \u2014 ", ", ").replace(" \u2013 ", ", ").replace("\u2014", "-").replace("\u2013", "-")
 
-    text = undash(L.scrub(json.dumps(payload, indent=1, ensure_ascii=False)))
+    text, _paths = mask_repo_paths(undash(L.scrub(json.dumps(payload, indent=1, ensure_ascii=False))))
 
     # Refuse to publish a record in which an estate value survived.
     bare = re.sub(r"\{\{[^}]*\}\}", "", text)
@@ -345,6 +378,8 @@ def main() -> int:
                         f"FATAL: the stem of a {label} value ({len(stem)} chars) reached the record")
     if UUID.search(bare) or VMI.search(bare) or IPV4.search(bare):
         raise SystemExit("FATAL: an identifier, image id or address reached the record")
+    if REPO_PATH.search(bare):
+        raise SystemExit("FATAL: a source-repository path reached the record")
     # The loop above can only check values the scrub was TOLD about, so it cannot see a coordinate
     # nobody registered. A hostname is the case where that matters and where the shape gives it away:
     # anything left that is not the platform's own vocabulary is an estate host that was never passed.
@@ -368,6 +403,20 @@ def main() -> int:
     stages = sum(len(r["stages"]) for r in payload["runs"])
     print(f"wrote {args.out}: {steps} step(s), {stages} stage(s) across {len(payload['runs'])} run(s); "
           f"{len(payload['estateCoordinatesReplaced'])} coordinate families replaced")
+    return 0
+
+
+def remask(path: str) -> int:
+    """The repository-path rule on a record already written: text-level, so every other byte stays as it was."""
+    text = open(path, encoding="utf-8").read()
+    masked, count = mask_repo_paths(text)
+    json.loads(masked)  # still a record
+    if REPO_PATH.search(re.sub(r"\{\{[^}]*\}\}", "", masked)):
+        raise SystemExit("FATAL: a source-repository path survived the remask")
+    if masked != text:
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(masked)
+    print(f"remasked {path}: {count} source-repository path(s) replaced by {REPO_PLACEHOLDER}")
     return 0
 
 
