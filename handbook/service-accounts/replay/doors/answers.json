@@ -1,7 +1,7 @@
 {
  "replay": 1,
  "about": "the reference estate's broker, NSX and three fleet-plane services on VCF 9.1.1 (X-126, 2026-10-15), each door answered with the status X-126 read; VCF Automation, vCenter and SDDC Manager were not configured, so their doors are skipped; every value a placeholder",
- "source": "lab/state/identity/2026-10-15T211204Z-X-126-token-facts.json (X-126, step 1), the committed record of a doors.py run on VCF 9.1.1",
+ "source": "the committed record of X-126 (step 1), a doors.py run on VCF 9.1.1 on 2026-10-15",
  "now": "2026-10-15T21:12:04Z",
  "env": {
   "OPS_HOST": "ops.example.test",

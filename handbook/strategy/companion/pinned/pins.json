@@ -3,9 +3,9 @@
  "written_by": "docs/design/enterprise-strategy-layer/generator/pin_companion.py",
  "register": {
   "source": "docs/design/enterprise-strategy-layer/register.yaml",
-  "source_sha256": "9f95cbb507df2835de74d3882c0ab0a45f8bfa9e76bd5178af2248b6a776a8c6",
+  "source_sha256": "341c7866869b17fefcc1d7f95e4117cb53114c91273946c566f3def2cbf2a57d",
   "copy": "docs/design/enterprise-strategy-layer/companion/pinned/register.yaml",
-  "copy_sha256": "9f95cbb507df2835de74d3882c0ab0a45f8bfa9e76bd5178af2248b6a776a8c6"
+  "copy_sha256": "341c7866869b17fefcc1d7f95e4117cb53114c91273946c566f3def2cbf2a57d"
  },
  "policy": {
   "source": "docs/design/enterprise-strategy-layer/policy.yaml",
@@ -15,9 +15,9 @@
  },
  "portfolio": {
   "source": "docs/design/enterprise-strategy-layer/portfolio.example.yaml",
-  "source_sha256": "a959d2321ea977c6da0cc3acf604babe1066bb8e70143f6e305d68393df0c649",
+  "source_sha256": "cc2ca0b6b47f0686cfcf730bcbadea826c97e661068f381e3d01576a7f0b97dc",
   "copy": "docs/design/enterprise-strategy-layer/companion/pinned/portfolio.example.yaml",
-  "copy_sha256": "eff4b5ca5e3b3530571bfa726085dccaa92b0a1d09493290d3da0d237f217c59",
+  "copy_sha256": "0411f24cc0d555b6d6ea500c6910f4f55c604046b849064854d76d712878e1e6",
   "projection": "the served projection: the approved nodes, every withheld node removed, the approvals left out, and the initiatives the projection holds off the board left out with the decision-log entries that name them"
  }
 }

@@ -1,7 +1,7 @@
 {
  "replay": 1,
  "about": "the reference estate's broker on VCF 9.1.1 (X-126, 2026-10-15) trading a VCF single sign-on user's api-token for a bearer, every value a placeholder",
- "source": "lab/state/identity/2026-10-15T211204Z-X-126-token-facts.json (X-126, step 1), the committed record of a doors.py run on VCF 9.1.1",
+ "source": "the committed record of X-126 (step 1), a doors.py run on VCF 9.1.1 on 2026-10-15",
  "now": "2026-10-15T21:12:04Z",
  "env": {
   "OPS_HOST": "ops.example.test",

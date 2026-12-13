@@ -129,6 +129,8 @@ READS = (
     "deploy/privatecloudarchitect/companion/staging/handbook/platform-map",  # fleet-patch-window's appliance drift read and its loop's carrier (the patch window's appliance half, R1)
     "deploy/privatecloudarchitect/companion/staging/handbook/day2-pathways",  # workload-day2's (step 4, batch 4)
     "deploy/privatecloudarchitect/companion/staging/handbook/identity-lifecycle",  # access-lifecycle's (step 4, batch 5)
+    "deploy/privatecloudarchitect/companion/staging/handbook/strategy/generator/check.py",  # the architecture office's
+    # five drift reads name the companion a reader runs (lane 64, 2026-12-13), so clause 3.4 reads it in the export
     "docs/design/content-libraries/evidence",  # the catalog sweep's dry run, self-service-provisioning's released-versions read (1b)
     "lab/state/images",  # the catalog sweep's dated records, the pinned copy self-service-provisioning's drift read reads (1b, step 7)
     "platform/tests/test_enterprise_strategy_generator.py",

@@ -1,7 +1,7 @@
 {
  "replay": 1,
  "about": "the reference estate's federation watch as watch.json recorded it on 2026-10-16, every name a placeholder: four throwaway organizations federated to one Entra tenant (an All Apps and a classic organization over OIDC, one of each over SAML), read through the tenant's read-only app, beside the provider's own System organization, which signs in through VCF single sign-on and is left out",
- "source": "watch.json beside watch.py (the committed, scrubbed record of 2026-10-16, written by the run lab/state/identity/2026-10-16T224356Z-X-297-watch-refresh.json records): each answer is built so the checks read the states and measures it records; the System organization, the watch's own provider API token and every id, host and name are built",
+ "source": "watch.json beside watch.py (the committed, scrubbed record of 2026-10-16, written by X-297's run on VCF Automation 9.1.1): each answer is built so the checks read the states and measures it records; the System organization, the watch's own provider API token and every id, host and name are built",
  "now": "2026-10-16T22:44:10Z",
  "env": {
   "VCFA_HOST": "vcfa.example.test",

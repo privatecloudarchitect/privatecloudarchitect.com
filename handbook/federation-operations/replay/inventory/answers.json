@@ -1,7 +1,7 @@
 {
  "replay": 1,
  "about": "the reference estate's organizations as the provider's inventory read them on 2026-10-16 (X-280), every name a placeholder: ten listed, four federated to one Entra tenant (two over OIDC, two over SAML), one over OIDC to another provider, one on VCF single sign-on, three never federated, and the provider's own consumption organization; INVENTORY_FILE names the inventory beside this set (files/inventory.json)",
- "source": "lab/state/identity/2026-10-16T173023Z-X-280-provider-inventory.json (the scrubbed record of X-280): each organization's settings built to read as the state the record holds; ids, hosts and names built",
+ "source": "the scrubbed record of X-280, a provider inventory read on VCF Automation 9.1.1 on 2026-10-16: each organization's settings built to read as the state the record holds; ids, hosts and names built",
  "now": "2026-10-16T17:30:33Z",
  "env": {
   "VCFA_HOST": "vcfa.example.test",

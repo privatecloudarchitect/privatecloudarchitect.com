@@ -17,7 +17,7 @@ python -m companion.adopt --root ROOT --run RUN --portfolio PATH --records DIR -
 
 | Input | What it is |
 |---|---|
-| `--root` | the layer's folder the code and files are read from: `docs/design/enterprise-strategy-layer` in this repository, `handbook/strategy/` in the companion repository's mirror; never derived from where this file sits |
+| `--root` | the layer's folder the code and files are read from: `handbook/strategy/` in the companion repository; never derived from where this file sits |
 | `--run` | the run folder, the one place the run writes: `views/` (index, adoption, drift, board), `gates.json`, `private/` (the department briefs, the raw drift lines, the import's values, `provenance.json` with the paths as given); the run writes `private/` into the folder's own `.gitignore` |
 | `--portfolio` | the estate's portfolio (schema 5, or the schema before it; an older one is told so and refused, exit 3) |
 | `--records` | a folder holding `pins.yaml` and the record copies it names, flat, each found by its basename (`fixtures/adopter/records/` is the form); a companion the estate did not run gives its declarations not covered, never a failed check |

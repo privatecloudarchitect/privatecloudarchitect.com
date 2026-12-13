@@ -1297,9 +1297,12 @@ def gate_3(s: Sources) -> list[Finding]:
             if c.get("drift_reads")
             else [((*p, "drift_read", "companion"), c.get("drift_read") or {})]
         )
+        # a drift read names the companion a reader runs, so it must be in staging: a path in this repository alone
+        # is one the reader of the page it renders on cannot open (lane 64, 2026-12-12, on lane 1b's repo-path check;
+        # the layer's own check named by its repository path until then, which the companion holds as the same file)
         for at, r in reads:
             dr = (r or {}).get("companion")
-            if dr and not _layer_reader(s, dr):
+            if dr:
                 texts.append((at, f"deploy/privatecloudarchitect/companion/staging/{dr}"))
         for path, text in texts if s.judges("3.4") else []:  # staging is this repository's
             for m in STAGING_PATH.finditer(text):
@@ -1316,19 +1319,6 @@ def gate_3(s: Sources) -> list[Finding]:
                         )
                     )
     return out
-
-
-LAYER_READERS = (
-    "docs/design/enterprise-strategy-layer/generator/",
-    "docs/design/enterprise-strategy-layer/instrument/",
-)
-
-
-def _layer_reader(s: Sources, companion: str) -> bool:
-    """A drift read the strategy layer's own code makes (the strategy check over the register, the portfolio and the
-    policy, for the layer's own practice; 40-BREADTH.md step 4), named by its repository path: a companion beside the
-    staging ones, accepted when the file exists under the generator or the instrument folder."""
-    return companion.startswith(LAYER_READERS) and (s.root / companion).is_file()
 
 
 def _published_pages(s: Sources) -> set[str] | None:
