@@ -2427,7 +2427,10 @@ def _how_to_read(levels: list[tuple[int, str]] | None, bar: str | None, terms: l
     ladder = ""
     if levels:  # the levels drawn once, as every capability page draws them (S10), the bar's ordinal from the policy
         ladder = adoption_ladder([i for _o, i in levels], next((o for o, i in levels if i == bar), -1))
-    return (f'<h2 id="{GLOSSARY_ANCHOR}">How to read these pages</h2>'
+    # The site's own section anchor, so the outline and the search index take this heading under the id every strategy
+    # page's eyebrow links to (/strategy#how-to-read); a bare <h2> would be re-anchored by the builder under another id
+    return (f'<h2 id="{GLOSSARY_ANCHOR}">How to read these pages'
+            f'<a class="hanchor" href="#{GLOSSARY_ANCHOR}" aria-label="Link to this section">#</a></h2>'
             "<p>The words these pages use, as the strategy layer's charter defines them.</p>"
             f'<dl class="glossary">{rows}</dl>{ladder}')
 
