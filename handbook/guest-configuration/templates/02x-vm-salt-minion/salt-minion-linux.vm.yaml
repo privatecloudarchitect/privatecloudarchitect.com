@@ -1,5 +1,5 @@
 # =============================================================================
-# Template 02x-b (EXTRA CREDIT) - salt-minion-linux, a Linux minion on the VM Service
+# Template 02x-b (GUEST CONFIGURATION) - salt-minion-linux, a Linux minion on the VM Service
 # =============================================================================
 # Stage 02's VM, with an optional operator login, plus the two
 # lines that make it a minion: the master's address and its own id. Salt installs from the same pinned package location as the master; the minion

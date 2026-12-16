@@ -2117,6 +2117,7 @@ class Run:
         started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         outcome, code = "complete", 0
         teardown_record = None
+        interrupted = None  # ^C or SIGTERM: torn down and recorded like any failure, then raised again, never swallowed
         try:
             self.step_master()
             if self.plan["proveSourceRanges"]:
@@ -2143,6 +2144,8 @@ class Run:
             else:
                 say("  nothing this run created is still here")
         except BaseException as ex:
+            if isinstance(ex, (KeyboardInterrupt, SystemExit)):
+                interrupted = ex
             outcome, code = "failed", 2
             reason = _reason(ex)
             self.record_failure = reason
@@ -2151,6 +2154,8 @@ class Run:
             try:
                 teardown_record = self.retire()
             except BaseException as ex2:
+                if interrupted is None and isinstance(ex2, (KeyboardInterrupt, SystemExit)):
+                    interrupted = ex2  # a stop during the teardown is recorded, then goes on like one before it
                 teardown_record = {"clean": False, "error": _reason(ex2)}
                 say(f"the teardown itself failed: {_reason(ex2)}")
             residue = teardown_record.get("residue") if isinstance(teardown_record, dict) else None
@@ -2159,6 +2164,11 @@ class Run:
                 say("SOMETHING REMAINS; run guestcfg.py teardown --execute")
         if not write_record(self.record(started, outcome, teardown_record), self) and code == 0:
             code = 2
+        if interrupted is not None:
+            # The teardown ran and the record is written; the stop itself goes on to whoever sent it, so a caller that
+            # interrupted the run (a person's ^C, a scheduler's SIGTERM, a test runner's budget) sees it stopped, not a
+            # failure it must read as one: the process exits 130 or 143 rather than 2.
+            raise interrupted
         return code
 
     def retire(self):
@@ -2762,4 +2772,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)  # ^C: the run's teardown and its record came first; SIGTERM already exits 143

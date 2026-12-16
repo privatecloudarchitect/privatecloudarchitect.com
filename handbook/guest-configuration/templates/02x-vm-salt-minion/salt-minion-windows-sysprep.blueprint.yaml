@@ -1,5 +1,5 @@
 # =============================================================================
-# Template 02x-d as a blueprint (EXTRA CREDIT) - salt-minion-win, a Windows minion
+# Template 02x-d as a blueprint (GUEST CONFIGURATION) - salt-minion-win, a Windows minion
 # through Sysprep, through VCF Automation
 # =============================================================================
 # salt-minion-windows-sysprep.vm.yaml beside this file, in stage 02's blueprint shape:

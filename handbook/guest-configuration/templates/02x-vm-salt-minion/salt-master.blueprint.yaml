@@ -1,5 +1,5 @@
 # =============================================================================
-# Template 02x-a as a blueprint (EXTRA CREDIT) - salt-master, a Salt master
+# Template 02x-a as a blueprint (GUEST CONFIGURATION) - salt-master, a Salt master
 # through VCF Automation
 # =============================================================================
 # salt-master.vm.yaml beside this file, as a VCF Automation blueprint in stage 02's

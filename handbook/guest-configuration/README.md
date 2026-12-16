@@ -1,14 +1,15 @@
 # Guest configuration with Salt
 
 Companion to the handbook's [guest configuration chapter](https://privatecloudarchitect.com/handbook/guest-configuration),
-extra credit that nothing later in the handbook depends on. Stage 02 of the [day-1 series](../day1-provisioning/README.md)
+the handbook's recommendation for configuring virtual machines, Windows Server and Linux, in All Apps and VM Apps
+organizations alike. Stage 02 of the [day-1 series](../day1-provisioning/README.md)
 ends with a machine that configures itself once, at first boot. This folder takes you from there to a Salt master you
 run yourself, minions you trust one at a time, states that keep each guest configured, and the same three machines as
 VCF Automation blueprints, on the free, community-driven Salt Project's path.
 
 **Which Salt.** This is Salt Project, the free community tool, run by you, on your own master. It is not VMware Salt
 (a licensed VCF Advanced Service) and it is not the Salt that VCF runs for its own components, which is not a master
-for your workloads. Nothing later in the handbook depends on this track.
+for your workloads. No later chapter depends on this track, and pods do not take minions.
 
 ## Start here: the walkthrough
 
@@ -30,6 +31,11 @@ did and where it goes in a pipeline. Page 00 says what you need; every later pag
 The hand-applied templates carry an optional login, `salt-operator`, which pages 01 to 06 use to sign in to the master
 and the Linux minion. The blueprints carry none: a master no one signs in to is the shape to run.
 
+**Past one master.** [08 The master at scale](08-the-master-at-scale.md) follows the eight: the state tree moved into
+git, then a second master, hot or on failover, for Linux and Windows minions alike, with a master cluster's
+prerequisites beside them. It is written from Salt's documentation, and the run that proves it is not yet recorded,
+so it shows no output.
+
 **Your organization is VM Apps?** [`vm-apps/README.md`](vm-apps/README.md) takes these eight pages through the VM Apps
 dialect by difference, with three blueprints proven there: the master at its own address, the same key checks, the
 same states. Read this walkthrough's pages as you go; the VM Apps page says only what changes.
@@ -39,6 +45,7 @@ same states. Read this walkthrough's pages as you go; the VM Apps page says only
 | What | Where |
 |---|---|
 | `00-before-you-start.md` to `07-the-same-as-blueprints.md` | The walkthrough, above. |
+| `08-the-master-at-scale.md` | The master at scale, after the walkthrough: written from Salt's documentation, its run not yet recorded. |
 | `vm-apps/` | The walkthrough on a VM Apps organization, by difference, and its three `Cloud.vSphere.Machine` blueprints: `salt-master.blueprint.yaml`, `salt-minion-linux.blueprint.yaml` and `salt-minion-windows.blueprint.yaml`, each machine's first boot rendered by `guestcfg.py` and held to it by a test. |
 | `guestcfg.py` | Stands up an independent Salt master, a Linux minion and a Windows minion on the VM Service, directly at the namespace endpoint or through VCF Automation blueprints, walks the guest-configuration lifecycle, removes every object it made, and writes a scrubbed record. Standard library; no token, password or private key is printed or written. |
 | `states/guestcfg/` | The three small Salt states a run applies: `init.sls`, one managed file for Linux and Windows; `drift.sls`, the drift for step 6; and `probe.sls`, reads that change nothing (the minion's own public key and its fingerprints, the directory it keeps its key pair in, and on Windows the signed-in sessions). |
@@ -122,7 +129,8 @@ claim, an hour where measured. The runs in
 `expected-output.md` predate this line.
 
 Exit codes: 0 done; 2 a sign-in was refused, a precondition was not met, or a step failed and the teardown ran; 3
-something this run created could not be removed; 5 an unknown argument. An unknown argument is refused before any
+something this run created could not be removed; 5 an unknown argument; 130 or 143 the run was interrupted (`^C`, or a
+SIGTERM from whatever runs it), after its teardown ran and its record was written. An unknown argument is refused before any
 client opens; `--help` prints the usage and does nothing else.
 
 ### What a run does

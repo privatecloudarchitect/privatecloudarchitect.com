@@ -167,6 +167,8 @@ treat it as your own change, and prove it before you rely on it.
 
 - **Run the harness end to end** on the supervisor path too, with a key generated on the master
   (`GUESTCFG_KEYS=preseed`): the [harness section](README.md#the-harness-guestcfgpy) lists every setting.
+- **Grow past one master:** [08-the-master-at-scale](./08-the-master-at-scale.md) moves the state tree into git and
+  adds a second master, hot or on failover. Its run is not yet recorded.
 - **When the free path's cost outgrows it,** with reporting, governance and integrations you would otherwise build
   yourself, read about VMware Salt, the licensed Advanced Service, in the
   [chapter](https://privatecloudarchitect.com/handbook/guest-configuration).

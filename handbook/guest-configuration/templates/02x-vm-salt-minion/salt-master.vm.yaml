@@ -1,5 +1,5 @@
 # =============================================================================
-# Template 02x-a (EXTRA CREDIT) - salt-master, a Salt master on the VM Service
+# Template 02x-a (GUEST CONFIGURATION) - salt-master, a Salt master on the VM Service
 # =============================================================================
 # This branches off stage 02 (one VM that configures itself once) and stands up what
 # keeps a guest configured afterwards: an independent Salt master. It is the master

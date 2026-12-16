@@ -1,5 +1,5 @@
 # =============================================================================
-# VM Apps (EXTRA CREDIT) - salt-minion-win, a Windows minion as a Cloud.vSphere.Machine
+# VM Apps (GUEST CONFIGURATION) - salt-minion-win, a Windows minion as a Cloud.vSphere.Machine
 # =============================================================================
 # The Windows minion in the VM Apps dialect. On All Apps the companion's Windows minion
 # goes through the VM Service's Sysprep path; here it is the VM Apps organization's own

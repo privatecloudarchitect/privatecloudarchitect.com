@@ -1,5 +1,5 @@
 # =============================================================================
-# Template 02x-d (EXTRA CREDIT) - salt-minion-win, a Windows minion through Sysprep
+# Template 02x-d (GUEST CONFIGURATION) - salt-minion-win, a Windows minion through Sysprep
 # =============================================================================
 # The Windows bootstrap that completed on the stock Windows Server 2022 image the proof runs
 # used, and the companion's default:

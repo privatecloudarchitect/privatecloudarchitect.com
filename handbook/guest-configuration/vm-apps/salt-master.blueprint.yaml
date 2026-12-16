@@ -1,5 +1,5 @@
 # =============================================================================
-# VM Apps (EXTRA CREDIT) - salt-master, a Salt master as a Cloud.vSphere.Machine
+# VM Apps (GUEST CONFIGURATION) - salt-master, a Salt master as a Cloud.vSphere.Machine
 # =============================================================================
 # The All Apps master (../templates/02x-vm-salt-minion/salt-master.blueprint.yaml) in
 # the VM Apps dialect: one Ubuntu 24.04 machine, Salt Project 3008 LTS pinned, the API on

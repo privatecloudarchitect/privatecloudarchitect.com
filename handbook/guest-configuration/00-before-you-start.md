@@ -1,8 +1,9 @@
 # Before you start: which Salt, and the shape of what you build
 
-This folder is extra credit. Stage 02 of the [day-1 series](../day1-provisioning/README.md) ends with a machine that
-configures itself once, at first boot, through cloud-init. Nothing in the series keeps that guest configured
-afterwards. These pages do, with Salt, and nothing later in the handbook depends on them.
+This folder is the handbook's recommended path for configuring virtual machines, Windows Server and Linux, in either
+organization type. Stage 02 of the [day-1 series](../day1-provisioning/README.md) ends with a machine that configures
+itself once, at first boot, through cloud-init. Nothing in the series keeps that guest configured afterwards. These
+pages do, with Salt; no later chapter depends on them.
 
 Read this page once. It answers the question that causes the most confusion, says what you need, and ends with one
 read-only command that tells you whether your namespace can host the lessons.

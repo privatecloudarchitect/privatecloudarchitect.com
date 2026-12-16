@@ -1,5 +1,5 @@
 # =============================================================================
-# VM Apps (EXTRA CREDIT) - salt-minion-linux, a Linux minion as a Cloud.vSphere.Machine
+# VM Apps (GUEST CONFIGURATION) - salt-minion-linux, a Linux minion as a Cloud.vSphere.Machine
 # =============================================================================
 # The All Apps Linux minion in the VM Apps dialect, rendered by guestcfg.py and held to
 # it by a test: Salt 3008 LTS pinned, the master's address and the minion's own id. The

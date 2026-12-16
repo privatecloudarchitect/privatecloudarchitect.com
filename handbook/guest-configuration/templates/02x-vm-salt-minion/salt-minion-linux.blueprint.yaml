@@ -1,5 +1,5 @@
 # =============================================================================
-# Template 02x-b as a blueprint (EXTRA CREDIT) - salt-minion-linux, a Linux minion
+# Template 02x-b as a blueprint (GUEST CONFIGURATION) - salt-minion-linux, a Linux minion
 # through VCF Automation
 # =============================================================================
 # Stage 02's blueprint without its operator login (no user or password is set), plus what

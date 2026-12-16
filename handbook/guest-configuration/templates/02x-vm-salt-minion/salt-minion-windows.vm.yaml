@@ -1,5 +1,5 @@
 # =============================================================================
-# Template 02x-c (EXTRA CREDIT) - salt-minion-win, a Windows minion on the VM Service
+# Template 02x-c (GUEST CONFIGURATION) - salt-minion-win, a Windows minion on the VM Service
 # =============================================================================
 # The same idea as the Linux minion, in the bootstrap Windows offers: the VM Service's
 # cloud-init provider, which on Windows is Cloudbase-Init. The user-data below starts with
