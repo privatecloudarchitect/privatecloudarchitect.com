@@ -103,30 +103,29 @@ The path that has worked:
 Each layer references the previous one by id, so the order matters. Importing in the VCF Operations UI, with no CLI
 or API, is walked screen by screen in [IMPORTING.md](../../IMPORTING.md) at the top of this repository.
 
-1. `supermetrics/availability-slis.contentpkg.zip`: the five L1 reachability SLI super metrics
-   (per-check packet delivery, endpoint count, reachable, unreachable, reachability SLI) as an
-   **id-preserving content package**. This is the format the VCF Operations **content-import**
-   mechanism reads, and the way super metrics travel between environments (a different path than
-   the *Manage ▸ Import* used for views and dashboards). It carries each metric's id, so the views
-   and dashboard that reference them by `Super Metric|sm_<id>` resolve on your instance; a plain
-   `POST /api/supermetrics` would mint new ids and break those references.
-   In the UI, import the readable `supermetrics/availability-slis.import.json` below through
-   **Operate ▸ Administration ▸ Configurations ▸ Super Metrics ▸ ⋯ ▸ Import** (default **Skip import**); or this
-   package through **Operate ▸ Administration ▸ Control Panel ▸ Content Management ▸ Import** (choose
-   **Skip item(s)**; that tab's default overwrites); or
-   `POST /suite-api/api/content/operations/import` (multipart field `contentFile`; poll
-   `GET /api/content/operations/import` for `state=FINISHED`). The import **creates** any metric
-   that is absent, with its shipped id, so a first import into a fresh environment needs nothing
-   more. The `force` flag affects only a metric that **already exists**: `force=false` skips it
-   (safe and non-destructive, and how you re-run without clobbering local edits); `force=true`
-   **overwrites** it, which you want only to push an update to an environment that already has an
-   earlier version. The API defaults the flag to `true`/overwrite, so pass `force=false`
-   explicitly when you want the skip-existing behavior.
-   Built as a verbatim filter of an instance's own export, so what ships is the export format
-   exactly.
-   - `supermetrics/availability-slis.import.json`: the same five metrics in readable, id-keyed
-     form (names, formulas, object types, units), which the **Super Metrics ▸ ⋯ ▸ Import** route
-     above takes, keeping each id.
+1. `supermetrics/availability-slis.import.json`: the five L1 reachability SLI super metrics
+   (per-check packet delivery, endpoint count, reachable, unreachable, reachability SLI) in readable, id-keyed form
+   (names, formulas, object types, units), exactly as an export holds them. Import it through
+   **Operate ▸ Administration ▸ Configurations ▸ Super Metrics ▸ ⋯ ▸ Import** (default **Skip import**), which keeps
+   each id, so the views and dashboard that reference them by `Super Metric|sm_<id>` resolve on your instance; a
+   plain `POST /api/supermetrics` would mint new ids and break those references.
+   - `build_packages.py`: builds the **id-preserving content packages** for the **Content Management** route, on
+     your own instance. A content package carries a `.v1` marker that holds the id of the local admin user of the
+     instance it was exported from, so a package is built for one instance and none ships here. The script runs one
+     super metrics content export on your instance (it writes an export archive there and changes no content, and it
+     refuses while another export runs), takes that export's marker, and writes
+     `built/supermetrics/availability-slis.contentpkg.zip` (the entries above) and
+     `built/views/availability-views.contentpkg.zip` (the views bundle below, as is). It signs in as `promise.py`
+     does, through `opslib.py` (`OPS_HOST`, `OPS_API_TOKEN_FILE`), as an identity allowed to export content. Import a
+     built package through **Operate ▸ Administration ▸ Control Panel ▸ Content Management ▸ Import** (choose
+     **Skip item(s)**; that tab's default overwrites), or `POST /suite-api/api/content/operations/import`
+     (multipart field `contentFile`; poll `GET /api/content/operations/import` for `state=FINISHED`), the super
+     metrics before the views. The import **creates** any item that is absent, with its shipped id, so a first
+     import into a fresh environment needs nothing more. The `force` flag affects only an item that **already
+     exists**: `force=false` skips it (safe and non-destructive, and how you re-run without clobbering local edits);
+     `force=true` **overwrites** it, which you want only to push an update to an environment that already has an
+     earlier version. The API defaults the flag to `true`/overwrite, so pass `force=false` explicitly when you want
+     the skip-existing behavior.
    - `supermetrics/editor-formulas.yaml`: the by-hand path: editor-syntax formulas with the two
      id substitutions the composition metrics need if you mint your own ids.
 2. `views/availability-views.import.zip`: all thirteen views in the **Views ▸ Manage ▸ ⋯ ▸ Import** shape
@@ -136,8 +135,6 @@ or API, is walked screen by screen in [IMPORTING.md](../../IMPORTING.md) at the 
    Layer two now carries a VM platform-floor view beside the cluster, host, and datastore floors:
    each VM's own power state and uptime, reported by the hypervisor independent of VMware Tools, so
    a Powered On VM whose Tools is silent is read as running rather than misread as down.
-   - `views/availability-views.contentpkg.zip`: the same thirteen views for the content-import API
-     path, if you prefer one mechanism for metrics and views.
 3. `dashboard/availability-service-levels.import.zip`: the dashboard, via **Dashboards ▸ Manage ▸ ⋯ ▸
    Import**, after the views. Twenty-three widgets: a collapsed Setup panel on top (expand it once:
    it is the from-scratch runbook), then education beside evidence for every layer. The two

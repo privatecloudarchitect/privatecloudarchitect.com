@@ -1,0 +1,38 @@
+{
+ "2c04970e-48ea-455c-b477-715786cd8366": {
+  "resourceKinds": [
+   {
+    "resourceKindKey": "PCA_APPLICATION",
+    "adapterKindKey": "PCA_APPLICATION_FLEET"
+   }
+  ],
+  "name": "PCA - Application Fleet - Application - Machines With Cost (count)",
+  "formula": "count(${adaptertype=VMWARE, objecttype=VirtualMachine, metric=cost|allocation|allocationBasedTotalMTDCost, depth=1})",
+  "description": "The application's machines (its children, which the fleet's feed sets) that carry a month-to-date allocation cost key, counted by that key's presence. A machine made today carries none until VCF Operations next computes cost, so this can trail the feed's machine count; the gap is shown, never folded into the cost as zero.",
+  "unitId": ""
+ },
+ "9c24ba64-2a58-4630-92b7-b40b53d844ff": {
+  "resourceKinds": [
+   {
+    "resourceKindKey": "PCA_APPLICATION",
+    "adapterKindKey": "PCA_APPLICATION_FLEET"
+   }
+  ],
+  "name": "PCA - Application Fleet - Application - Machines Without Cost (count)",
+  "formula": "(${this, metric=application|machines} - ${this, metric=Super Metric|sm_2c04970e-48ea-455c-b477-715786cd8366})",
+  "description": "The application's machines with no cost yet: its machines, as the fleet's feed counts and pushes them (application|machines, every child whatever its power state), less Machines With Cost (null-safe counting, the doctrine's section 2.4). Read beside the cost of goods, so a figure that leaves machines out says so.",
+  "unitId": ""
+ },
+ "b603c877-0225-40bc-aebf-8b2c86f6bebb": {
+  "resourceKinds": [
+   {
+    "resourceKindKey": "PCA_APPLICATION",
+    "adapterKindKey": "PCA_APPLICATION_FLEET"
+   }
+  ],
+  "name": "PCA - Application Fleet - Application - Cost Month to Date (USD)",
+  "formula": "sum(${adaptertype=VMWARE, objecttype=VirtualMachine, metric=cost|allocation|allocationBasedTotalMTDCost, depth=1})",
+  "description": "The application's cost of goods this month: the sum of its machines' month-to-date allocation cost, VCF Operations' own costing in the instance's currency (USD). Covers only the machines that carry a cost (Machines With Cost); read with Machines Without Cost beside it. Allocation basis: what the application holds, whatever it uses.",
+  "unitId": ""
+ }
+}

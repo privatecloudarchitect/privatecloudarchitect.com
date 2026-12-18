@@ -23,7 +23,7 @@ files themselves: each `.zip` is exactly what an import screen expects.
 | `supermetrics/*.import.json` | the folder's super metrics, one readable JSON file | **Super Metrics ▸ ⋯ ▸ Import** |
 | `views/*.import.zip` | the folder's views | **Views ▸ Manage ▸ ⋯ ▸ Import** |
 | `dashboard/*.import.zip` | the dashboard | **Dashboards ▸ Manage ▸ ⋯ ▸ Import** |
-| `*/*.contentpkg.zip` | the same super metrics or views as content packages | **Content Management ▸ Import** (bulk route, below) |
+| `build_packages.py` | builds the same super metrics and views as content packages, on your own instance | **Content Management ▸ Import** (bulk route, below) |
 
 ## The order, and why it matters
 
@@ -79,7 +79,9 @@ judge. A dashboard whose rows stay blank after that is almost always step 4.
 ## Two ways in, and why this page uses the list screens
 
 VCF Operations offers a second route for super metrics and views: **Operate ▸ Administration ▸ Control Panel ▸ Content
-Management ▸ Import** (a tile, then its tab), with a folder's `*.contentpkg.zip`. It is built for moving content between
+Management ▸ Import** (a tile, then its tab), with the content packages a folder's `build_packages.py` builds on your
+own instance: a package carries a marker holding the id of the local admin user of the instance it was exported from,
+so it is built for one instance, and none ships here. That route is built for moving content between
 instances, which is what you are doing, and for super metrics and views it gives the same result: on 9.1.1 a package
 imported there kept each id and assigned the object types, and its results table counts what was imported, skipped and
 failed. This page uses the list screens for three reasons:

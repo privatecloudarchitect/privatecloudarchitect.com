@@ -197,6 +197,7 @@ Converge desired state you intend to keep; versioned as a unit.
 | [`frameworks/cartography/flow/`](frameworks/cartography/flow/) | [Cartography: the method](https://privatecloudarchitect.com/handbook/cartography) | The flow lens: the east-west flow graph from VCF Operations for Networks, shared services set aside, and the rest clustered into candidate applications. Read-only |
 | [`frameworks/collect-once/`](frameworks/collect-once/) | [Collect once, decide at source](https://privatecloudarchitect.com/handbook/metrics-collection) | The Collection Strategy Guide dashboard for VCF Operations, with the verified PromQL reference for the real-time plane |
 | [`frameworks/standup-ladder/`](frameworks/standup-ladder/) | [Field note 05](https://privatecloudarchitect.com/notes/standup-dependency-ladder) | A dependency-ordered preflight you run against your target namespace before deploying, so a missing prerequisite fails fast with its remedy |
+| [`frameworks/application-fleet/`](frameworks/application-fleet/) | No page yet | Dashboards over your applications of record in VCF Operations: a feed that adds each application as an object of its own from a file you write, the super metrics and views it reads, and four dashboards (Overview, Platform Engineer, CIO, CISO), each panel naming its source and its gaps |
 
 ## Reading this repository against the site
 

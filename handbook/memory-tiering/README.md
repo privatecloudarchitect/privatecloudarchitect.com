@@ -33,9 +33,9 @@ to right. Download the files and import each zip as it is, without unzipping it.
 5. **Set your price** in **PCA - MemTier - Host - Price Delta (USD/GB)** (the section below), then give it two
    collection cycles and open the dashboard.
 
-Importing again later? Keep **Skip import**, or the shipped Price Delta replaces yours. The same super metrics and
-views also ship as content packages (`*.contentpkg.zip`) for **Content Management ▸ Import**; choose **Skip
-item(s)** there, because its default overwrites.
+Importing again later? Keep **Skip import**, or the shipped Price Delta replaces yours. To bring the same super
+metrics and views in through **Content Management ▸ Import** instead, build their content packages on your own
+instance first with `build_packages.py` (below), and choose **Skip item(s)** there, because its default overwrites.
 
 ## The three metrics
 
@@ -57,22 +57,27 @@ each layer references the previous one by id):
   cold DRAM); the cost chain (price delta, tiering uplift, capex and DRAM avoided, per host and per
   fleet); and the cluster's HA headroom. Id-keyed; the ids are what the views bind to. A unit rides as
   `unitId` where one is declared, because an import is how a unit gets set.
-- `supermetrics/memory-tiering-supermetrics.contentpkg.zip`: the same 19 metrics as an
-  **id-preserving content package**, importable in the UI through **Content Management ▸ Import** (the steps
-  above) or through `POST /suite-api/api/content/operations/import` (multipart field `contentFile`). The import
-  creates any absent metric with its shipped id; the `force` flag affects only a metric that
-  already exists: `force=false` skips it (safe, non-destructive), `force=true` overwrites it (only
-  to push an update). The API defaults the flag to `true`/overwrite, so pass `force=false` for a
-  non-destructive import; the UI's import tab likewise defaults to **Overwrite existing content**, and its
-  **Skip item(s)** is the same non-destructive choice. Built by filtering a live instance's own export, so what ships is
-  the export format verbatim. A no-force test-import on VCF Operations 9.1.1 (2026-10-08) skipped all 19 and failed
-  none, and every field of all 19 read the same before and after.
+- `supermetrics/memory-tiering-supermetrics.package-entries.json`: the same 19 metrics exactly as a VCF Operations
+  export holds them, its modification stamps included, filtered from a live instance's own export. These are the
+  entries `build_packages.py` puts in the super metrics content package.
 - `views/memory-tiering-views.import.zip`: the lens's three views in the **Views ▸ Manage ▸ ⋯ ▸ Import** shape,
   the UI route above. Id-preserving, so the dashboard finds them.
-- `views/memory-tiering-views.contentpkg.zip`: the lens's three views (host candidates, capex
-  avoidance, cluster readiness) as the same kind of id-preserving package; a no-force test-import
-  (2026-10-08) reported all three skipped and none failed. The views reference the metrics by id, which is why the
-  package pair imports in order.
+- `build_packages.py`: builds the **id-preserving content packages** for the **Content Management ▸ Import** route,
+  on your own VCF Operations instance. A content package carries a `.v1` marker that holds the id of the local admin
+  user of the instance it was exported from, so a package is built for one instance and none ships here. The script
+  runs one super metrics content export on your instance (it writes an export archive there and changes no content,
+  and it refuses while another export runs), takes that export's marker, and writes
+  `built/supermetrics/memory-tiering-supermetrics.contentpkg.zip` (the entries above) and
+  `built/views/memory-tiering-views.contentpkg.zip` (the views bundle above, as is). It signs in as `candidacy.py`
+  does, through `opslib.py` (`OPS_HOST`, `OPS_API_TOKEN_FILE`), as an identity allowed to export content. Import a
+  built package through **Content Management ▸ Import** or `POST /suite-api/api/content/operations/import`
+  (multipart field `contentFile`), the super metrics before the views, which reference them by id. The import
+  creates any absent item with its shipped id; the `force` flag affects only an item that already exists:
+  `force=false` skips it (safe, non-destructive), `force=true` overwrites it (only to push an update). The API
+  defaults the flag to `true`/overwrite, so pass `force=false` for a non-destructive import; the UI's import tab
+  likewise defaults to **Overwrite existing content**, and its **Skip item(s)** is the same non-destructive choice.
+  The packages this builds hold the same entries the earlier shipped pair held, whose no-force test-import on VCF
+  Operations 9.1.1 (2026-10-08) skipped all 19 metrics and all three views and failed none.
 - `dashboard/memory-tiering-readiness.import.zip`: the readiness dashboard in the **Dashboards ▸
   Manage ▸ ⋯ ▸ Import** shape (dashboard import is UI-only on this build; import the zip directly, do
   not unzip it). It is deployed exactly as committed, through **Manage ▸ ⋯ ▸ Import**. It

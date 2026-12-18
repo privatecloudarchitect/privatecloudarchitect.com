@@ -1,0 +1,186 @@
+{
+ "entries": {
+  "resource": [
+   {
+    "resourceKindKey": "Environment",
+    "internalId": "resource:id:0_::_",
+    "adapterKindKey": "Container",
+    "identifiers": [],
+    "name": "PCA - Application Fleet - fleet (Applications)"
+   }
+  ]
+ },
+ "dashboards": [
+  {
+   "shared": false,
+   "hidden": false,
+   "creationTime": 1797602400000,
+   "autoswitchEnabled": false,
+   "importAttempts": 0,
+   "columnProportion": "1-1",
+   "importComplete": true,
+   "description": "For the platform team: each application of record's service level, version currency and image locks, with the panels still to come named as gaps.",
+   "states": [],
+   "editAllowed": true,
+   "homeTab": false,
+   "rank": 0,
+   "disabled": false,
+   "id": "4c9e2b71-8d3a-4f6e-a1b5-2e7c9d0f3a11",
+   "adapterName": "",
+   "locked": false,
+   "dashboardNavigations": {},
+   "widgetInteractions": [],
+   "namePath": "Custom Dashboards",
+   "lastUpdateUserId": "",
+   "columnCount": 12,
+   "userId": "",
+   "name": "PCA - Application Fleet - Platform Engineer",
+   "gridsterMaxColumns": 12,
+   "lastUpdateTime": 1797602400000,
+   "widgets": [
+    {
+     "tabId": "9a2c4e6f-1b3d-4f5a-8c7e-0d2b4a6c8e33",
+     "collapsed": false,
+     "id": "4c9e2b71-8d3a-4f6e-a1b5-2e7c9d0f3a12",
+     "gridsterCoords": {
+      "x": 1,
+      "y": 1,
+      "w": 12,
+      "h": 11
+     },
+     "state": "",
+     "type": "TextDisplay",
+     "title": "About this dashboard",
+     "height": 0,
+     "states": [],
+     "config": {
+      "locationFile": "",
+      "locationUrl": "",
+      "editorData": "<div style=\"font-family:Metropolis,'Segoe UI',Arial,sans-serif;color:#22303f;font-size:13px;line-height:1.55;padding:6px 4px\">\n  <div style=\"font-size:18px;font-weight:700;color:#16283f;letter-spacing:.2px\">PCA - Application Fleet - Platform Engineer</div>\n  <div style=\"font-size:12.5px;color:#5c6b7a;margin-top:3px;margin-bottom:12px\">For the platform team that runs the applications of record: are they answering, are they on their qualified blueprints, and do their images still hold? One row per application.</div>\n\n  <div style=\"background:#f4f7fa;border:1px solid #dbe4ec;border-left:3px solid #2f6fb0;border-radius:5px;padding:11px 13px;margin-bottom:12px\">\n    <div style=\"font-size:13.5px;font-weight:700;color:#16283f;margin-bottom:5px\">On this page</div>\n    <table style=\"border-collapse:collapse;width:100%;font-size:12.5px\">\n      <thead>\n        <tr style=\"background:#e9eff5\">\n          <th style=\"text-align:left;padding:5px 9px;border-bottom:1px solid #cdd8e2;font-weight:600;color:#2f4256\">Panel</th>\n          <th style=\"text-align:left;padding:5px 9px;border-bottom:1px solid #cdd8e2;font-weight:600;color:#2f4256\">The question</th>\n          <th style=\"text-align:left;padding:5px 9px;border-bottom:1px solid #cdd8e2;font-weight:600;color:#2f4256\">Source</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6;\">Service Level (PE-1, PE-2)</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6;\">Is each application meeting its availability objective, and is the probe running?</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6;\">Your SLI emitter, every 5 minutes. Attainment is good intervals over the window's expected intervals (8,640 in 30 days, objective 99.0%), never samples; the window fills from your emitter's first interval. A missing heartbeat is the emitter's outage.</td></tr>\n        <tr><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6;\">Version Currency (PE-3)</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6;\">Is each deployment on its bundle's qualified blueprint?</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6;\">The version your application runs against the version its bundle qualifies, from your applications.yaml, judged by the fleet's feed.</td></tr>\n        <tr><td style=\"padding:5px 9px;\">Image Locks (PE-4)</td><td style=\"padding:5px 9px;\">Does every pinned image still resolve to what was qualified?</td><td style=\"padding:5px 9px;\">Your image-lock check, per application's bundle: entries to re-qualify over entries compared, as your applications.yaml records them.</td></tr>\n      </tbody>\n    </table>\n  </div>\n\n  <div style=\"font-size:12.5px;font-weight:700;color:#16283f;margin-bottom:4px\">Not on this page yet, and why</div>\n  <ul style=\"font-size:12.5px;color:#3b4b5b;margin:0 0 10px 18px;padding:0\">\n    <li style=\"margin-bottom:3px\"><b>Delivery (PE-5)</b>: request to ready and failed requests wait on a reader of your automation platform's requests.</li>\n    <li style=\"margin-bottom:3px\"><b>Day-2 hygiene (PE-6)</b>: your Day-2 audit holds it; the feed does not carry it yet.</li>\n    <li style=\"margin-bottom:3px\"><b>Ownership (PE-7)</b>: no instrument records an application's owning team yet.</li>\n    <li style=\"margin-bottom:3px\"><b>Headroom (PE-8)</b>: waits for each application's measured capacity against its namespace's quota.</li>\n  </ul>\n  <div style=\"font-size:11px;color:#7a8794;border-top:1px solid #eef2f6;padding-top:8px\">Source: frameworks/application-fleet/ in the companion repository: its README names each panel's measure, its instrument and, where it has none yet, the gap; a gap is never shown as a zero.</div>\n</div>\n"
+     }
+    },
+    {
+     "tabId": "9a2c4e6f-1b3d-4f5a-8c7e-0d2b4a6c8e33",
+     "collapsed": false,
+     "id": "4c9e2b71-8d3a-4f6e-a1b5-2e7c9d0f3a13",
+     "gridsterCoords": {
+      "x": 1,
+      "y": 12,
+      "w": 12,
+      "h": 7
+     },
+     "state": "",
+     "type": "View",
+     "title": "Service Level (PE-1, PE-2): is each application answering, and is the probe running?",
+     "height": 0,
+     "states": [],
+     "config": {
+      "refreshInterval": 300,
+      "resource": {
+       "resourceId": "resource:id:0_::_",
+       "traversalSpecId": "",
+       "resourceName": "PCA - Application Fleet - fleet (Applications)",
+       "resourceKindId": "002009ContainerEnvironment",
+       "id": "Ext.vcops.chrome.model.Resource-24"
+      },
+      "traversalSpecId": null,
+      "refreshContent": {
+       "refreshContent": false
+      },
+      "isUpdatedView": true,
+      "chartViewItems": [],
+      "selectFirstRow": {
+       "selectFirstRow": false
+      },
+      "selfProvider": {
+       "selfProvider": true
+      },
+      "title": "Service Level (PE-1, PE-2): is each application answering, and is the probe running?",
+      "viewDefinitionId": "70e23691-0853-4543-be6c-5dec576b5f12"
+     }
+    },
+    {
+     "tabId": "9a2c4e6f-1b3d-4f5a-8c7e-0d2b4a6c8e33",
+     "collapsed": false,
+     "id": "4c9e2b71-8d3a-4f6e-a1b5-2e7c9d0f3a14",
+     "gridsterCoords": {
+      "x": 1,
+      "y": 19,
+      "w": 6,
+      "h": 8
+     },
+     "state": "",
+     "type": "View",
+     "title": "Version Currency (PE-3): is each deployment on its bundle's qualified blueprint?",
+     "height": 0,
+     "states": [],
+     "config": {
+      "refreshInterval": 300,
+      "resource": {
+       "resourceId": "resource:id:0_::_",
+       "traversalSpecId": "",
+       "resourceName": "PCA - Application Fleet - fleet (Applications)",
+       "resourceKindId": "002009ContainerEnvironment",
+       "id": "Ext.vcops.chrome.model.Resource-24"
+      },
+      "traversalSpecId": null,
+      "refreshContent": {
+       "refreshContent": false
+      },
+      "isUpdatedView": true,
+      "chartViewItems": [],
+      "selectFirstRow": {
+       "selectFirstRow": false
+      },
+      "selfProvider": {
+       "selfProvider": true
+      },
+      "title": "Version Currency (PE-3): is each deployment on its bundle's qualified blueprint?",
+      "viewDefinitionId": "df216bd8-2a0d-4d16-bb21-8be311eca269"
+     }
+    },
+    {
+     "tabId": "9a2c4e6f-1b3d-4f5a-8c7e-0d2b4a6c8e33",
+     "collapsed": false,
+     "id": "4c9e2b71-8d3a-4f6e-a1b5-2e7c9d0f3a15",
+     "gridsterCoords": {
+      "x": 7,
+      "y": 19,
+      "w": 6,
+      "h": 8
+     },
+     "state": "",
+     "type": "View",
+     "title": "Image Locks (PE-4): does every pinned image still resolve to what was qualified?",
+     "height": 0,
+     "states": [],
+     "config": {
+      "refreshInterval": 300,
+      "resource": {
+       "resourceId": "resource:id:0_::_",
+       "traversalSpecId": "",
+       "resourceName": "PCA - Application Fleet - fleet (Applications)",
+       "resourceKindId": "002009ContainerEnvironment",
+       "id": "Ext.vcops.chrome.model.Resource-24"
+      },
+      "traversalSpecId": null,
+      "refreshContent": {
+       "refreshContent": false
+      },
+      "isUpdatedView": true,
+      "chartViewItems": [],
+      "selectFirstRow": {
+       "selectFirstRow": false
+      },
+      "selfProvider": {
+       "selfProvider": true
+      },
+      "title": "Image Locks (PE-4): does every pinned image still resolve to what was qualified?",
+      "viewDefinitionId": "d6995049-a714-4d50-a33c-a29926e7ace0"
+     }
+    }
+   ]
+  }
+ ],
+ "uuid": "6f1a3c8e-2b4d-4a9f-8e7c-5d0b2a9c1e22"
+}

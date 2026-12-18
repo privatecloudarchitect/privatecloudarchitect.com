@@ -1,0 +1,40 @@
+# Your applications of record: copy this file to applications.yaml and describe your own. fleet_feed.py reads it and
+# keeps one application object per entry in VCF Operations. Every value is yours; leave a field out and the object
+# says "none declared", never a made-up value.
+applications:
+  - name: orders                          # the application, as your teams name it: the object and each row carry it
+    project: orders-team                  # the tenant project that runs it
+    bundle: three-tier-web                # the blueprint bundle it deploys
+    environment: production
+    blueprint_declared: 2.3.0             # the blueprint version this application runs
+    blueprint_current: 2.4.0              # the version its bundle qualifies now; unequal reads as Behind 1
+    deployment_name: orders-prod          # the deployment's name in your automation platform
+    standing: true                        # false while its lasting deployment does not stand
+    machines:                             # each machine's exact name in VCF Operations, related as a child
+      - orders-db-01
+      - orders-web-01
+      - orders-web-02
+    jobs:                                 # each job's identity by name, never a credential
+      deploy: svc-orders-deployer
+      health: svc-orders-health
+      watch: svc-capacity-reader          # a share your design allows is named on the dashboards, never judged
+    images:                               # from your image-lock check's latest record
+      lock_state: HELD                    # HELD, RE-QUALIFY or NOT CHECKED
+      origin: provider                    # whose images the bundle pins: provider, ours, or provider and ours
+      qualified_on: 2026-01-15            # the oldest qualification among the lock's entries
+      entries: 1                          # the entries the lock holds
+      compared: 1                         # the entries the check compared
+      to_requalify: 0                     # the entries that moved
+      read: image-lock check of 2026-01-20
+
+  - name: catalog
+    project: web-team
+    bundle: simple-web
+    environment: test
+    blueprint_declared: 1.0.0
+    blueprint_current: 1.0.0
+    standing: false                       # declared, not deployed: its panels say so
+    machines: []
+    jobs:
+      deploy: svc-web-deployer
+      watch: svc-capacity-reader

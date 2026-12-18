@@ -1,0 +1,226 @@
+{
+ "entries": {
+  "resource": [
+   {
+    "resourceKindKey": "Environment",
+    "internalId": "resource:id:0_::_",
+    "adapterKindKey": "Container",
+    "identifiers": [],
+    "name": "PCA - Application Fleet - fleet (Applications)"
+   }
+  ]
+ },
+ "dashboards": [
+  {
+   "shared": false,
+   "hidden": false,
+   "creationTime": 1797602400000,
+   "autoswitchEnabled": false,
+   "importAttempts": 0,
+   "columnProportion": "1-1",
+   "importComplete": true,
+   "description": "The application fleet: each application of record's service level, cost of goods, version currency and image locks, every figure with its source.",
+   "states": [],
+   "editAllowed": true,
+   "homeTab": false,
+   "rank": 0,
+   "disabled": false,
+   "id": "a3f04d1e-6b2c-4e7a-9c5d-1e8f2a7b3c90",
+   "adapterName": "",
+   "locked": false,
+   "dashboardNavigations": {},
+   "widgetInteractions": [],
+   "namePath": "Custom Dashboards",
+   "lastUpdateUserId": "",
+   "columnCount": 12,
+   "userId": "",
+   "name": "PCA - Application Fleet - Overview",
+   "gridsterMaxColumns": 12,
+   "lastUpdateTime": 1797602400000,
+   "widgets": [
+    {
+     "tabId": "5d0b6a4e-2c1f-4a8e-9b3d-7f1e2a6c4b10",
+     "collapsed": false,
+     "id": "b7e1f0a2-4c3d-4e5f-8a9b-0c1d2e3f4a01",
+     "gridsterCoords": {
+      "x": 1,
+      "y": 1,
+      "w": 12,
+      "h": 9
+     },
+     "state": "",
+     "type": "TextDisplay",
+     "title": "About this dashboard",
+     "height": 0,
+     "states": [],
+     "config": {
+      "locationFile": "",
+      "locationUrl": "",
+      "editorData": "<div style=\"font-family:Metropolis,'Segoe UI',Arial,sans-serif;color:#22303f;font-size:13px;line-height:1.55;padding:6px 4px\">\n  <div style=\"font-size:18px;font-weight:700;color:#16283f;letter-spacing:.2px\">PCA - Application Fleet</div>\n  <div style=\"font-size:12.5px;color:#5c6b7a;margin-top:3px;margin-bottom:12px\">The applications of record, not the infrastructure under them. Each row below is one application: its service level, what it costs this month, whether its deployment runs its bundle's qualified blueprint, and whether the images it pins still resolve to what was qualified. Every figure names its source, and a figure that leaves something out names what it leaves out beside it.</div>\n\n  <div style=\"background:#f4f7fa;border:1px solid #dbe4ec;border-left:3px solid #2f6fb0;border-radius:5px;padding:11px 13px;margin-bottom:12px\">\n    <div style=\"font-size:13.5px;font-weight:700;color:#16283f;margin-bottom:5px\">How to read it</div>\n    <table style=\"border-collapse:collapse;width:100%;font-size:12.5px\">\n      <thead>\n        <tr style=\"background:#e9eff5\">\n          <th style=\"text-align:left;padding:5px 9px;border-bottom:1px solid #cdd8e2;font-weight:600;color:#2f4256\">Panel</th>\n          <th style=\"text-align:left;padding:5px 9px;border-bottom:1px solid #cdd8e2;font-weight:600;color:#2f4256\">The question</th>\n          <th style=\"text-align:left;padding:5px 9px;border-bottom:1px solid #cdd8e2;font-weight:600;color:#2f4256\">Source</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6\">Service Level</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6\">Is each application answering its probe, and is the probe itself running?</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6\">Your SLI emitter, every 5 minutes (the README names the three keys it pushes). A missing heartbeat is the emitter's outage, never the application's.</td></tr>\n        <tr><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6\">Cost of Goods</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6\">What does each application cost this month?</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6\">VCF Operations' own costing (USD, allocation basis), summed over the application's machines. Machines Without Cost says what the sum leaves out.</td></tr>\n        <tr><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6\">Version Currency</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6\">Is each deployment on its bundle's qualified blueprint?</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6\">The application's record against its bundle; a 1 is an application its bundle has moved past.</td></tr>\n        <tr><td style=\"padding:5px 9px\">Image Locks</td><td style=\"padding:5px 9px\">Does every pinned image still resolve to what was qualified?</td><td style=\"padding:5px 9px\">The weekly image-lock check, per application's bundle; whose images they are and when they were qualified.</td></tr>\n      </tbody>\n    </table>\n  </div>\n\n  <div style=\"font-size:12.5px;color:#3b4b5b;margin-bottom:8px\"><b>Not on this page yet, and why.</b> Delivery time and failed requests wait on a reader of your automation platform's requests. A unit cost waits on an instrument that counts units served. Unattributed cost and ownership have no instrument yet. Each is a named gap in the fleet's data contract, not a zero.</div>\n  <div style=\"font-size:11px;color:#7a8794;border-top:1px solid #eef2f6;padding-top:8px\">Source: frameworks/application-fleet/ in the companion repository: its README gives the import order and each panel's measure and instrument. The objects are pushed by the fleet's feed from your applications.yaml; the group admits only applications of record.</div>\n</div>\n"
+     }
+    },
+    {
+     "tabId": "5d0b6a4e-2c1f-4a8e-9b3d-7f1e2a6c4b10",
+     "collapsed": false,
+     "id": "b7e1f0a2-4c3d-4e5f-8a9b-0c1d2e3f4a02",
+     "gridsterCoords": {
+      "x": 1,
+      "y": 10,
+      "w": 12,
+      "h": 7
+     },
+     "state": "",
+     "type": "View",
+     "title": "Service Level: is each application answering, and is the probe running?",
+     "height": 0,
+     "states": [],
+     "config": {
+      "refreshInterval": 300,
+      "resource": {
+       "resourceId": "resource:id:0_::_",
+       "traversalSpecId": "",
+       "resourceName": "PCA - Application Fleet - fleet (Applications)",
+       "resourceKindId": "002009ContainerEnvironment",
+       "id": "Ext.vcops.chrome.model.Resource-24"
+      },
+      "traversalSpecId": null,
+      "refreshContent": {
+       "refreshContent": false
+      },
+      "isUpdatedView": true,
+      "chartViewItems": [],
+      "selectFirstRow": {
+       "selectFirstRow": false
+      },
+      "selfProvider": {
+       "selfProvider": true
+      },
+      "title": "Service Level: is each application answering, and is the probe running?",
+      "viewDefinitionId": "70e23691-0853-4543-be6c-5dec576b5f12"
+     }
+    },
+    {
+     "tabId": "5d0b6a4e-2c1f-4a8e-9b3d-7f1e2a6c4b10",
+     "collapsed": false,
+     "id": "b7e1f0a2-4c3d-4e5f-8a9b-0c1d2e3f4a03",
+     "gridsterCoords": {
+      "x": 1,
+      "y": 17,
+      "w": 6,
+      "h": 8
+     },
+     "state": "",
+     "type": "View",
+     "title": "Cost of Goods: what does each application cost this month? (USD)",
+     "height": 0,
+     "states": [],
+     "config": {
+      "refreshInterval": 300,
+      "resource": {
+       "resourceId": "resource:id:0_::_",
+       "traversalSpecId": "",
+       "resourceName": "PCA - Application Fleet - fleet (Applications)",
+       "resourceKindId": "002009ContainerEnvironment",
+       "id": "Ext.vcops.chrome.model.Resource-24"
+      },
+      "traversalSpecId": null,
+      "refreshContent": {
+       "refreshContent": false
+      },
+      "isUpdatedView": true,
+      "chartViewItems": [],
+      "selectFirstRow": {
+       "selectFirstRow": false
+      },
+      "selfProvider": {
+       "selfProvider": true
+      },
+      "title": "Cost of Goods: what does each application cost this month? (USD)",
+      "viewDefinitionId": "3b62856c-bbf3-4e11-991a-52c4b5145a67"
+     }
+    },
+    {
+     "tabId": "5d0b6a4e-2c1f-4a8e-9b3d-7f1e2a6c4b10",
+     "collapsed": false,
+     "id": "b7e1f0a2-4c3d-4e5f-8a9b-0c1d2e3f4a04",
+     "gridsterCoords": {
+      "x": 7,
+      "y": 17,
+      "w": 6,
+      "h": 8
+     },
+     "state": "",
+     "type": "View",
+     "title": "Version Currency: is each deployment on its bundle's qualified blueprint?",
+     "height": 0,
+     "states": [],
+     "config": {
+      "refreshInterval": 300,
+      "resource": {
+       "resourceId": "resource:id:0_::_",
+       "traversalSpecId": "",
+       "resourceName": "PCA - Application Fleet - fleet (Applications)",
+       "resourceKindId": "002009ContainerEnvironment",
+       "id": "Ext.vcops.chrome.model.Resource-24"
+      },
+      "traversalSpecId": null,
+      "refreshContent": {
+       "refreshContent": false
+      },
+      "isUpdatedView": true,
+      "chartViewItems": [],
+      "selectFirstRow": {
+       "selectFirstRow": false
+      },
+      "selfProvider": {
+       "selfProvider": true
+      },
+      "title": "Version Currency: is each deployment on its bundle's qualified blueprint?",
+      "viewDefinitionId": "df216bd8-2a0d-4d16-bb21-8be311eca269"
+     }
+    },
+    {
+     "tabId": "5d0b6a4e-2c1f-4a8e-9b3d-7f1e2a6c4b10",
+     "collapsed": false,
+     "id": "b7e1f0a2-4c3d-4e5f-8a9b-0c1d2e3f4a05",
+     "gridsterCoords": {
+      "x": 1,
+      "y": 25,
+      "w": 12,
+      "h": 7
+     },
+     "state": "",
+     "type": "View",
+     "title": "Image Locks: does every pinned image still resolve to what was qualified?",
+     "height": 0,
+     "states": [],
+     "config": {
+      "refreshInterval": 300,
+      "resource": {
+       "resourceId": "resource:id:0_::_",
+       "traversalSpecId": "",
+       "resourceName": "PCA - Application Fleet - fleet (Applications)",
+       "resourceKindId": "002009ContainerEnvironment",
+       "id": "Ext.vcops.chrome.model.Resource-24"
+      },
+      "traversalSpecId": null,
+      "refreshContent": {
+       "refreshContent": false
+      },
+      "isUpdatedView": true,
+      "chartViewItems": [],
+      "selectFirstRow": {
+       "selectFirstRow": false
+      },
+      "selfProvider": {
+       "selfProvider": true
+      },
+      "title": "Image Locks: does every pinned image still resolve to what was qualified?",
+      "viewDefinitionId": "d6995049-a714-4d50-a33c-a29926e7ace0"
+     }
+    }
+   ]
+  }
+ ],
+ "uuid": "c81d2e4f-7a3b-4c6d-8e9f-0a1b2c3d4e5f"
+}

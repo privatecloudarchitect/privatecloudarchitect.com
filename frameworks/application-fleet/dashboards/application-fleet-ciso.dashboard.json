@@ -1,0 +1,146 @@
+{
+ "entries": {
+  "resource": [
+   {
+    "resourceKindKey": "Environment",
+    "internalId": "resource:id:0_::_",
+    "adapterKindKey": "Container",
+    "identifiers": [],
+    "name": "PCA - Application Fleet - fleet (Applications)"
+   }
+  ]
+ },
+ "dashboards": [
+  {
+   "shared": false,
+   "hidden": false,
+   "creationTime": 1797602400000,
+   "autoswitchEnabled": false,
+   "importAttempts": 0,
+   "columnProportion": "1-1",
+   "importComplete": true,
+   "description": "For the CISO: who acts on each application of record and how old and whose its images are, with the panels still to come named as gaps.",
+   "states": [],
+   "editAllowed": true,
+   "homeTab": false,
+   "rank": 0,
+   "disabled": false,
+   "id": "3e5a7c9b-2d4f-4b6a-8c1e-9f2b4d6a8c71",
+   "adapterName": "",
+   "locked": false,
+   "dashboardNavigations": {},
+   "widgetInteractions": [],
+   "namePath": "Custom Dashboards",
+   "lastUpdateUserId": "",
+   "columnCount": 12,
+   "userId": "",
+   "name": "PCA - Application Fleet - CISO",
+   "gridsterMaxColumns": 12,
+   "lastUpdateTime": 1797602400000,
+   "widgets": [
+    {
+     "tabId": "b5d7f9a1-3c5e-4d7b-9f2a-4c6e8b0d2f93",
+     "collapsed": false,
+     "id": "3e5a7c9b-2d4f-4b6a-8c1e-9f2b4d6a8c72",
+     "gridsterCoords": {
+      "x": 1,
+      "y": 1,
+      "w": 12,
+      "h": 11
+     },
+     "state": "",
+     "type": "TextDisplay",
+     "title": "About this dashboard",
+     "height": 0,
+     "states": [],
+     "config": {
+      "locationFile": "",
+      "locationUrl": "",
+      "editorData": "<div style=\"font-family:Metropolis,'Segoe UI',Arial,sans-serif;color:#22303f;font-size:13px;line-height:1.55;padding:6px 4px\">\n  <div style=\"font-size:18px;font-weight:700;color:#16283f;letter-spacing:.2px\">PCA - Application Fleet - CISO</div>\n  <div style=\"font-size:12.5px;color:#5c6b7a;margin-top:3px;margin-bottom:12px\">Who acts on each application of record, and how old and whose are the images it runs. One row per application; identities are named, never a credential.</div>\n\n  <div style=\"background:#f4f7fa;border:1px solid #dbe4ec;border-left:3px solid #2f6fb0;border-radius:5px;padding:11px 13px;margin-bottom:12px\">\n    <div style=\"font-size:13.5px;font-weight:700;color:#16283f;margin-bottom:5px\">On this page</div>\n    <table style=\"border-collapse:collapse;width:100%;font-size:12.5px\">\n      <thead>\n        <tr style=\"background:#e9eff5\">\n          <th style=\"text-align:left;padding:5px 9px;border-bottom:1px solid #cdd8e2;font-weight:600;color:#2f4256\">Panel</th>\n          <th style=\"text-align:left;padding:5px 9px;border-bottom:1px solid #cdd8e2;font-weight:600;color:#2f4256\">The question</th>\n          <th style=\"text-align:left;padding:5px 9px;border-bottom:1px solid #cdd8e2;font-weight:600;color:#2f4256\">Source</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6;\">Security Posture (CS-1, CS-2, CS-5)</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6;\">Does every job act as its own identity, and how old and whose are the images?</td><td style=\"padding:5px 9px;border-bottom:1px solid #eef2f6;\">Your applications.yaml's jobs and image locks, carried by the fleet's feed. A share your design allows is named here, never judged.</td></tr>\n        <tr><td style=\"padding:5px 9px;\">Image Locks (CS-1)</td><td style=\"padding:5px 9px;\">Where did each application's images come from, and do they still hold?</td><td style=\"padding:5px 9px;\">Your image-lock check and each lock's qualification date.</td></tr>\n      </tbody>\n    </table>\n  </div>\n\n  <div style=\"font-size:12.5px;font-weight:700;color:#16283f;margin-bottom:4px\">Not on this page yet, and why</div>\n  <ul style=\"font-size:12.5px;color:#3b4b5b;margin:0 0 10px 18px;padding:0\">\n    <li style=\"margin-bottom:3px\"><b>Patch currency (CS-5)</b>: days since qualification is shown; the newest qualified image per OS, the other half, is not carried yet.</li>\n    <li style=\"margin-bottom:3px\"><b>Identity rotation (CS-2)</b>: credentials past their rotation date wait on a record that holds the dates and never a secret.</li>\n    <li style=\"margin-bottom:3px\"><b>Day-2 policy coverage (CS-3)</b>: your tenant's binding and policy reads hold it; the feed does not carry them yet.</li>\n    <li style=\"margin-bottom:3px\"><b>Exposure (CS-4)</b>: front doors and their TLS, from the reach and health reads, are not carried yet.</li>\n  </ul>\n  <div style=\"font-size:11px;color:#7a8794;border-top:1px solid #eef2f6;padding-top:8px\">Source: frameworks/application-fleet/ in the companion repository: its README names each panel's measure, its instrument and, where it has none yet, the gap; a gap is never shown as a zero.</div>\n</div>\n"
+     }
+    },
+    {
+     "tabId": "b5d7f9a1-3c5e-4d7b-9f2a-4c6e8b0d2f93",
+     "collapsed": false,
+     "id": "3e5a7c9b-2d4f-4b6a-8c1e-9f2b4d6a8c73",
+     "gridsterCoords": {
+      "x": 1,
+      "y": 12,
+      "w": 12,
+      "h": 8
+     },
+     "state": "",
+     "type": "View",
+     "title": "Security Posture (CS-1, CS-2, CS-5): does every job act as its own identity, and how old and whose are the images?",
+     "height": 0,
+     "states": [],
+     "config": {
+      "refreshInterval": 300,
+      "resource": {
+       "resourceId": "resource:id:0_::_",
+       "traversalSpecId": "",
+       "resourceName": "PCA - Application Fleet - fleet (Applications)",
+       "resourceKindId": "002009ContainerEnvironment",
+       "id": "Ext.vcops.chrome.model.Resource-24"
+      },
+      "traversalSpecId": null,
+      "refreshContent": {
+       "refreshContent": false
+      },
+      "isUpdatedView": true,
+      "chartViewItems": [],
+      "selectFirstRow": {
+       "selectFirstRow": false
+      },
+      "selfProvider": {
+       "selfProvider": true
+      },
+      "title": "Security Posture (CS-1, CS-2, CS-5): does every job act as its own identity, and how old and whose are the images?",
+      "viewDefinitionId": "0e0e7b09-5270-4115-80f0-2b9ab5d5d791"
+     }
+    },
+    {
+     "tabId": "b5d7f9a1-3c5e-4d7b-9f2a-4c6e8b0d2f93",
+     "collapsed": false,
+     "id": "3e5a7c9b-2d4f-4b6a-8c1e-9f2b4d6a8c74",
+     "gridsterCoords": {
+      "x": 1,
+      "y": 20,
+      "w": 12,
+      "h": 7
+     },
+     "state": "",
+     "type": "View",
+     "title": "Image Locks (CS-1): do the images each application pins still hold?",
+     "height": 0,
+     "states": [],
+     "config": {
+      "refreshInterval": 300,
+      "resource": {
+       "resourceId": "resource:id:0_::_",
+       "traversalSpecId": "",
+       "resourceName": "PCA - Application Fleet - fleet (Applications)",
+       "resourceKindId": "002009ContainerEnvironment",
+       "id": "Ext.vcops.chrome.model.Resource-24"
+      },
+      "traversalSpecId": null,
+      "refreshContent": {
+       "refreshContent": false
+      },
+      "isUpdatedView": true,
+      "chartViewItems": [],
+      "selectFirstRow": {
+       "selectFirstRow": false
+      },
+      "selfProvider": {
+       "selfProvider": true
+      },
+      "title": "Image Locks (CS-1): do the images each application pins still hold?",
+      "viewDefinitionId": "d6995049-a714-4d50-a33c-a29926e7ace0"
+     }
+    }
+   ]
+  }
+ ],
+ "uuid": "8a0c2e4b-6d1f-4a3c-9e5b-7c9e1a3d5f82"
+}
