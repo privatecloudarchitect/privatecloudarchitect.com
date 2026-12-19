@@ -5,8 +5,9 @@ This folder adds the application as an object of its own, one per application yo
 read those objects: an Overview, and one each for a Platform Engineer, a CIO and a CISO. Every panel names its
 measure and its source, and a panel that has no source yet names what is missing instead of showing a zero.
 
-**Provenance:** built and imported on VCF Operations 9.1.1, where the views, super metrics and the four dashboards
-render on two applications of record.
+**Provenance:** the same content renders on VCF Operations 9.1.1, on two applications of record, imported there by
+the instance's API and by ops-cli on the appliance. These files are that content in the form the instance exports;
+they were not themselves imported there.
 
 ## What you need
 
@@ -53,7 +54,8 @@ Each step reads what the one before it made, so the order matters.
    [IMPORTING.md](../../IMPORTING.md) step 4 walks it. Until then their columns stay blank, and nothing reports why.
 6. **Import the views.** Import `views/application-fleet-views.import.zip` through **Views ▸ Manage ▸ ⋯ ▸ Import**.
 7. **Import the dashboards.** Import each `dashboards/*.dashboard.json` through **Dashboards ▸ Manage ▸ ⋯ ▸ Import**,
-   after the views, since each panel names its view by id. Each binds the group by its name.
+   after the views, since each panel names its view by id. Each names the group by its name, as the instance's own
+   export does, so it is expected to bind to your group on import; that binding has not been tested from these files.
 8. **Wait, then reload.** The import finishes the dashboard's configuration in the background. Read here, a dashboard
    imported minutes earlier showed "The widget is not configured" on every panel until a reload a few minutes later,
    and then rendered. The super metrics read their first values after a collection cycle or two; the cost ones carry
