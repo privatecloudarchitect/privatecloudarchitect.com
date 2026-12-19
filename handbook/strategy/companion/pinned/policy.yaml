@@ -393,7 +393,8 @@ entries:
       "/strategy/workload-day2",
       "/strategy/roles/architecture-office", "/strategy/roles/platform-team", "/strategy/roles/security-team",
       "/strategy/roles/risk-team", "/strategy/roles/observability-team", "/strategy/roles/identity-team",
-      "/strategy/roles/application-team",
+      "/strategy/roles/application-team", "/strategy/roles/network-team", "/strategy/roles/finance-team",
+      "/strategy/roles/ai-team",
       "/strategy/agents", "/strategy/drivers",
     ]
     decided_by: [DEC-07]

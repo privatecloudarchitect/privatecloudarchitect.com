@@ -18,6 +18,9 @@ roles:                                   # generic; a portfolio assigns each to 
   - {id: observability-team, name: "Observability team", owns: "your estate's signals: each collected once from the plane that holds it, every alert reaching the right person once, each threat signal proven to fire, every paged alert handled as an incident, and the content kept as code"}
   - {id: identity-team, name: "Identity team", owns: "every identity your estate trusts: a leaver closed through one action at the provider, every role reached through an imported group, and every automation's credential with a named owner and a rotation date"}
   - {id: application-team, name: "Application team", owns: "the application side of the inventory: each workload resolved to an application with an owning team, the classifier's proposals ratified by a person and kept as governed tags"}
+  - {id: network-team, name: "Network team", owns: "the network every workload crosses: the flow exporters and their collector, configured once at the source, and the segmentation each VPC realizes, written to the design the security team sets"}
+  - {id: finance-team, name: "Finance", owns: "the price of the platform: the cost drivers' values each workload's showback is computed from, set from the books and corrected wherever one is left at its reference value"}
+  - {id: ai-team, name: "AI team", owns: "the agents your estate runs: what each one runs, inventoried and verified before use, what it may send to an outside model, declared and kept to its task, and its accuracy read before its autonomy widens"}
 
 # The front door (schema 6; DEC-06, 50-FRONT-DOOR.md sections 8 and 9): the three readers the layer serves (charter
 # section 6), in the order the landing page shows them, each with the door the page draws for them in both layers. The
@@ -796,7 +799,7 @@ capabilities:
     parent: null
     outcome: "An agent runs only models and tools whose origin is inventoried, signed or hash-pinned, and verified before use"
     scope: platform
-    accountable: platform-team
+    accountable: ai-team
     jobs: [automation]
     taught_by: []
     links: []
@@ -806,7 +809,7 @@ capabilities:
         message: {sent: "2026-10-30", answer: "held by 64 in the interim (R-10, DEC-10, 2026-10-25): no part of the curriculum teaches it; a chapter follows the initiative that establishes it (charter section 10, 2026-10-30)", answered: "2026-10-30"}
     relates_to: []
     declarations:
-      - {system: agent-config, system_name: "the agent's configuration store", object: "inventory of the agent's models, adapters, tool servers and configuration, each pinned by signature or hash", writer: platform-team}
+      - {system: agent-config, system_name: "the agent's configuration store", object: "inventory of the agent's models, adapters, tool servers and configuration, each pinned by signature or hash", writer: ai-team}
       - {system: agent-config, system_name: "the agent's configuration store", object: "verification rule: the registries and signatures that count as verified", writer: security-team}
     drift_read: {not_covered: "no companion reads an agent's inventory against the registries its verification rule names; the rung is untaught and its instrument follows the chapter"}
     agent_entries: []
@@ -836,7 +839,7 @@ capabilities:
     parent: null
     outcome: "Where an agent's model runs outside your estate's trust domain, what leaves for the provider is declared, minimized to the task and recorded, and nothing leaves that the declaration does not name"
     scope: platform
-    accountable: platform-team
+    accountable: ai-team
     jobs: [automation]
     taught_by: []
     links: []
@@ -846,7 +849,7 @@ capabilities:
         message: {sent: "2026-10-30", answer: "held by 64 in the interim (R-10, DEC-10, 2026-10-25): no part of the curriculum teaches it; a chapter follows the initiative that establishes it (charter section 10, 2026-10-30)", answered: "2026-10-30"}
     relates_to: []
     declarations:
-      - {system: agent-config, system_name: "the agent's configuration store", object: "egress declaration per agent: the data classes that may leave, the provider and where the provider holds them", writer: platform-team}
+      - {system: agent-config, system_name: "the agent's configuration store", object: "egress declaration per agent: the data classes that may leave, the provider and where the provider holds them", writer: ai-team}
       - {system: agent-config, system_name: "the agent's configuration store", object: "provider allow-list", writer: security-team}
     drift_read: {not_covered: "no companion reads what left an agent for its provider against the agent's declaration; the rung is untaught and its instrument follows the chapter"}
     agent_entries:
@@ -916,7 +919,7 @@ capabilities:
     parent: null
     outcome: "An agent's accuracy is read before its autonomy widens: how far its proposals agree with the human decision, how often its actions are reversed or overridden, and its false-action rate, each against a threshold the sponsor set"
     scope: platform
-    accountable: platform-team
+    accountable: ai-team
     jobs: [automation]
     taught_by: []
     links: []
@@ -926,7 +929,7 @@ capabilities:
         message: {sent: "2026-10-30", answer: "held by 64 in the interim (R-10, DEC-10, 2026-10-25): no part of the curriculum teaches it; a chapter follows the initiative that establishes it (charter section 10, 2026-10-30)", answered: "2026-10-30"}
     relates_to: []
     declarations:
-      - {system: agent-config, system_name: "the agent's configuration store", object: "accuracy measure and widening threshold per agent", writer: platform-team}
+      - {system: agent-config, system_name: "the agent's configuration store", object: "accuracy measure and widening threshold per agent", writer: ai-team}
     drift_read: {not_covered: "no companion reads an agent's proposals against the decisions taken; the rung is untaught and its instrument follows the chapter"}
     agent_entries: []
     establish:
@@ -934,7 +937,7 @@ capabilities:
       - {id: baseline-read, step: "The agent's accuracy read over a window while it only proposes, before any autonomy is granted", requires: [step:measure-declared], proven_by: "a dated baseline record per agent over its window", investment_unit: person-days, handoff: [{kind: untaught, what: "no published page teaches the baseline", category: "measured accuracy for an agent", lane: "64", message: {sent: "2026-10-30", answer: "held by 64 in the interim (R-10, DEC-10, 2026-10-25): no part of the curriculum teaches it; a chapter follows the initiative that establishes it (charter section 10, 2026-10-30)", answered: "2026-10-30"}}]}
       - {id: widening-rule, step: "The threshold at which the sponsor widens the agent's autonomy fixed, the widening itself a change the gate holds for a person", requires: [step:baseline-read, capability:safe-actuation], proven_by: "the threshold in the agent's configuration store and the sponsor's decision in the portfolio's log", investment_unit: person-days, handoff: [{kind: untaught, what: "no published page teaches the rule", category: "measured accuracy for an agent", lane: "64", message: {sent: "2026-10-30", answer: "held by 64 in the interim (R-10, DEC-10, 2026-10-25): no part of the curriculum teaches it; a chapter follows the initiative that establishes it (charter section 10, 2026-10-30)", answered: "2026-10-30"}}]}
     sustain:
-      - {id: accuracy-read, loop: "Read each agent's proposals of the month against the decisions taken, and the actions reversed or overridden", runner: platform-team, cadence: P1M, trigger: [schedule], toil: engineering, toil_reason: "the count is instrumented once a reader exists; judging a reversal is a person's", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: untaught, what: "no published page teaches the read", category: "measured accuracy for an agent", lane: "64", message: {sent: "2026-10-30", answer: "held by 64 in the interim (R-10, DEC-10, 2026-10-25): no part of the curriculum teaches it; a chapter follows the initiative that establishes it (charter section 10, 2026-10-30)", answered: "2026-10-30"}}]}
+      - {id: accuracy-read, loop: "Read each agent's proposals of the month against the decisions taken, and the actions reversed or overridden", runner: ai-team, cadence: P1M, trigger: [schedule], toil: engineering, toil_reason: "the count is instrumented once a reader exists; judging a reversal is a person's", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: untaught, what: "no published page teaches the read", category: "measured accuracy for an agent", lane: "64", message: {sent: "2026-10-30", answer: "held by 64 in the interim (R-10, DEC-10, 2026-10-25): no part of the curriculum teaches it; a chapter follows the initiative that establishes it (charter section 10, 2026-10-30)", answered: "2026-10-30"}}]}
       - {id: drift-read, loop: "Read each agent's granted autonomy against its threshold and its newest accuracy reading", runner: platform-team, cadence: P1W, trigger: [schedule], toil: engineering, toil_reason: "a read no companion makes yet", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: untaught, what: "no published page teaches the read", category: "measured accuracy for an agent", lane: "64", message: {sent: "2026-10-30", answer: "held by 64 in the interim (R-10, DEC-10, 2026-10-25): no part of the curriculum teaches it; a chapter follows the initiative that establishes it (charter section 10, 2026-10-30)", answered: "2026-10-30"}}]}
       - {id: instrument-upkeep, loop: "Keep the accuracy reader running against each new agent", runner: platform-team, cadence: P1M, trigger: [schedule], toil: engineering, toil_reason: "an automation's own sustain loop (research/r2 G2)", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: untaught, what: "no published page teaches the instrument", category: "measured accuracy for an agent", lane: "64", message: {sent: "2026-10-30", answer: "held by 64 in the interim (R-10, DEC-10, 2026-10-25): no part of the curriculum teaches it; a chapter follows the initiative that establishes it (charter section 10, 2026-10-30)", answered: "2026-10-30"}}]}
     value:
@@ -948,7 +951,7 @@ capabilities:
         paired_with: null
         instrument: {not_covered: "no companion reads an agent's proposals against the decisions taken; the rung is untaught, and the instrument follows the chapter", lane: "64"}
         direction: higher
-        target_owner: platform-team
+        target_owner: ai-team
 
   - id: telemetry-collection
     object_in_focus: "the hypervisor signals, logs and flows of every vCenter and host"
@@ -972,7 +975,7 @@ capabilities:
       - {system: vcenter, system_name: "vCenter", object: "the statistics level per instance", writer: platform-team}
       - {system: vcf-ops, system_name: "VCF Operations", object: "the vCenter adapter instances and their intervals", writer: observability-team}
       - {system: log-management, system_name: "VCF Operations for Logs", object: "the forwarding and each source's path", writer: observability-team}
-      - {system: flow-exporters, system_name: "the vDS and NSX flow exporters", object: "the flow exporters and their collector", writer: platform-team}
+      - {system: flow-exporters, system_name: "the vDS and NSX flow exporters", object: "the flow exporters and their collector", writer: network-team}
     drift_read: {companion: handbook/metrics-collection, check: "the adapter instances, their intervals and retention (collection_planes.py, its kept run the harness's expected output) and the collection topology, collector by collector (topology.py); the statistics level is not read by the companion"}
     agent_entries:
       - {stack: operating, layer: observability, acts: "correlate alerts, summarize incidents"}
@@ -1516,7 +1519,7 @@ capabilities:
           sent, with the coverage, the groups without a key, the inputs at the reference and the unattributed share
           counted, which the route states and does not measure.
     declarations:
-      - {system: vcf-ops, system_name: "VCF Operations", object: "the price inputs: the cost drivers' values", writer: platform-team}
+      - {system: vcf-ops, system_name: "VCF Operations", object: "the price inputs: the cost drivers' values", writer: finance-team}
       - {system: vcf-ops, system_name: "VCF Operations", object: "the custom group tree that carries cost", writer: platform-team}
     drift_read: {companion: handbook/cost-showback, check: "the coverage gate (coverage.py): object type, coverage fraction per key, composition, price inputs set or at the reference, populated groups with a cost key"}
     agent_entries: []
@@ -1565,7 +1568,7 @@ capabilities:
           - {kind: untaught, what: "no published page teaches what each owner receives and on what schedule; cost-showback teaches what travels with each figure, and an owner and a review cadence for the build", category: "the showback report per owner", lane: "3c", message: {sent: "2026-10-30", answer: "partly taught; what each owner receives and on what schedule is untaught under 3c, queued for cost-showback's next revision with no date (3c, 2026-10-30)", answered: "2026-10-30"}}
     sustain:
       - {id: coverage-gate-run, loop: "Run the coverage gate before any figure leaves: object type, coverage, composition, price inputs, groups", runner: platform-team, cadence: P1M, trigger: [schedule], toil: engineering, toil_reason: "carried by a companion; a person reads only its findings", carried_by: "deploy/privatecloudarchitect/companion/staging/handbook/cost-showback/coverage.py", effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/cost-showback"], what: "[[ch:cost-showback]]'s plate 03: the gate, run before each figure leaves"}]}
-      - {id: price-input-review, loop: "Read each price input as set or at its reference value, and correct the ones left at the reference", runner: platform-team, cadence: P3M, trigger: [schedule], toil: toil, toil_reason: "manual: the record says which inputs match the reference; a person decides and enters each value", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/cost-showback"], what: "[[ch:cost-showback]]'s plate 04: the price inputs read again each quarter"}]}
+      - {id: price-input-review, loop: "Read each price input as set or at its reference value, and correct the ones left at the reference", runner: finance-team, cadence: P3M, trigger: [schedule], toil: toil, toil_reason: "manual: the record says which inputs match the reference; a person decides and enters each value", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/cost-showback"], what: "[[ch:cost-showback]]'s plate 04: the price inputs read again each quarter"}]}
       - {id: showback-publish, loop: "Assemble and send each owner's report on its schedule", runner: platform-team, cadence: P1M, trigger: [schedule], toil: toil, toil_reason: "manual until the report is generated; repetitive and automatable", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: untaught, what: "no published page teaches what each owner receives and on what schedule", category: "the showback report per owner", lane: "3c", message: {sent: "2026-10-30", answer: "partly taught; what each owner receives and on what schedule is untaught under 3c, queued for cost-showback's next revision with no date (3c, 2026-10-30)", answered: "2026-10-30"}}]}
       - {id: drift-read, loop: "Read the coverage, the composition, the price inputs and the groups' cost keys", runner: platform-team, cadence: P1W, trigger: [schedule], toil: engineering, toil_reason: "carried by a companion; a person reads only its findings", carried_by: "deploy/privatecloudarchitect/companion/staging/handbook/cost-showback/coverage.py", effort_unit: "person-hours per month", handoff: [{kind: taught, pages: ["/handbook/cost-showback"], what: "[[ch:cost-showback]]'s plate 02: the coverage read on the cadence"}]}
       - {id: instrument-upkeep, loop: "Keep the coverage gate running and check it against each release's cost keys", runner: platform-team, cadence: P1M, trigger: [schedule, release], toil: engineering, toil_reason: "the upkeep an automation carries as its own sustain loop (research/r2 G2)", carried_by: null, effort_unit: "person-hours per month", handoff: [{kind: untaught, what: "the strategy layer's own instruments, which no handbook page teaches", category: "the strategy layer's instrument upkeep", lane: "64", message: {sent: "2026-10-30", answer: "the strategy pages of PH4; the upkeep stays each capability's sustain loop (DEC-18)", answered: "2026-10-30"}}]}
@@ -2215,7 +2218,7 @@ capabilities:
           sections read by name, the category and owner per promise, the rules landed disabled and proven, which the
           route states and does not measure.
     declarations:
-      - {system: vcf-automation, system_name: "VCF Automation", object: "segmentation posture realized: the firewall capabilities entitled, each VPC's profile attached with a strategy the platform runs, and each section's enabled rules realized, landed over named groups in the categories the platform owns (a tenant writes in the lowest category only)", writer: security-team}
+      - {system: vcf-automation, system_name: "VCF Automation", object: "segmentation posture realized: the firewall capabilities entitled, each VPC's profile attached with a strategy the platform runs, and each section's enabled rules realized, landed over named groups in the categories the platform owns (a tenant writes in the lowest category only)", writer: network-team}
       - {system: repo, system_name: "the repository", object: "security strategy approved for each VPC, with its approver", writer: security-team}
       - {system: repo, system_name: "the repository", object: "promise table: the policy category and the owner that enforce each isolation promise", writer: security-team}
     drift_read: {companion: handbook/microsegmentation, check: "the four reads: the region's capability list, the strategy ladder, the posture per VPC with its profile and attachment, and each section's rules read by name (posture.py)"}
