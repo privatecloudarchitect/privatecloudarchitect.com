@@ -48,6 +48,7 @@ import os
 import sys
 from datetime import datetime, timezone
 
+import opslib  # the broker exchange beside this script, and the replay set its requests are answered from
 from opslib import _replay_check  # noqa: F401  the replay block's check of a set, so a set can be checked from here
 
 EXIT_UNREAD, EXIT_USAGE = 3, 5
@@ -138,7 +139,6 @@ def main(argv: list[str] | None = None) -> int:
                     help="answer every request from the recorded set in DIR (replay/claims beside this script is one): "
                          "nothing is sent and no credential is read")
     a = ap.parse_args(argv)
-    import opslib  # the broker exchange beside this script, and the replay set its requests are answered from
 
     try:
         if a.replay:
@@ -168,9 +168,8 @@ def _run():
             print(f"FATAL: {os.environ['JWT_ENV']} is empty", file=sys.stderr)
             return EXIT_USAGE
     else:
-        from opslib import bearer, secret
         try:
-            held = secret("OPS_API_TOKEN")
+            held = opslib.secret("OPS_API_TOKEN")
         except OSError as e:   # the refusal of a file open to group or other (no errno) names the variable and the fix
             refused = isinstance(e, PermissionError) and e.errno is None
             print(f"FATAL: {e}" if refused else f"FATAL: OPS_API_TOKEN_FILE could not be read: {type(e).__name__}",
@@ -182,7 +181,7 @@ def _run():
             return EXIT_USAGE
         source = "the bearer exchanged from your api-token at the broker"
         try:
-            jwt = bearer()
+            jwt = opslib.bearer()
         except Exception as e:  # noqa: BLE001 - the harness reports, it does not retry
             print(f"FATAL: the broker exchange failed: {type(e).__name__}: {e}")
             print("       the broker refused the api-token; a deleted API client token was refused with HTTP 400 on 9.1.1 "
