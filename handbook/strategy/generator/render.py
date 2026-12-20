@@ -240,11 +240,29 @@ def register_names(register) -> list[str]:
     return [named(register, x.id) for x in [*register.capabilities, *register.initiatives, *register.watch_list]]
 
 
+def _term_re(term: str, forms: tuple[str, ...]) -> re.Pattern:
+    """One term's forms as one compiled pattern, built once per term and its forms: link_terms ran re.escape over
+    every form of every pending term for every text run of every page, 55% of a render (lane 64's profile of
+    2026-12-19, W-0066: 264,228 escapes in three renders)."""
+    key = (term, forms)
+    pat = _TERM_RES.get(key)
+    if pat is None:
+        alts = "|".join(re.escape(f) for f in forms)
+        pat = _TERM_RES[key] = re.compile(rf"(?<![\w-])({alts})(?![\w-])", re.IGNORECASE if term != "CD3" else 0)
+    return pat
+
+
+_TERM_RES: dict[tuple[str, tuple[str, ...]], re.Pattern] = {}
+
+
 def link_terms(body: str, terms: list[dict], hub: str = "/strategy", names: list[str] | None = None) -> str:
     """Each defined term's first use on a page, linked to its entry in the hub's block with its definition as the
     link's title; later uses stay plain. Never inside a heading, a link, code, a figure's wrapper, its label or the
     illustrative inputs list, so no figure's kind, no gate's text and no heading changes (the educator review, S5)."""
     pending = {e["term"]: e["definition"] for e in terms if e["term"] in TERM_FORMS}
+    # longest form first, sorted once: a stable sort of the terms still pending is this order with the linked ones
+    # skipped, so sorting per text run (as it was) and once per call give the same order
+    order = sorted(list(pending), key=lambda x: -max(len(f) for f in TERM_FORMS[x]))
     out, stack = [], []   # one flag per open element: True where its words are never linked
     for tok in re.split(r"(<[^>]+>)", body):
         if tok.startswith("<"):
@@ -261,12 +279,10 @@ def link_terms(body: str, terms: list[dict], hub: str = "/strategy", names: list
             out.append(tok)
             continue
         names_in = None  # the register names in this run, found only once a term matches in it
-        for term in sorted(list(pending), key=lambda x: -max(len(f) for f in TERM_FORMS[x])):
+        for term in order:
             if term not in pending:
                 continue
-            forms = "|".join(re.escape(f) for f in TERM_FORMS[term])
-            flags = re.IGNORECASE if term != "CD3" else 0
-            hits = list(re.finditer(rf"(?<![\w-])({forms})(?![\w-])", tok, flags))
+            hits = list(_term_re(term, tuple(TERM_FORMS[term])).finditer(tok))
             if not hits:
                 continue
             # a defined word inside a name ("Fleet patch instrument") is the name's, and inside a phrase the world

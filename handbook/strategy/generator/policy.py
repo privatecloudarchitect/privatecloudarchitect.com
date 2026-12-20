@@ -83,7 +83,18 @@ def load_data(text: str) -> Any:
 
 
 def read_yaml(path: Path) -> Any:
-    return load_data(path.read_text(encoding="utf-8"))
+    """A data file, parsed once per distinct text: the file is read every time and its parse is reused only for the
+    same text, so an edited file is never served stale; each caller gets its own copy, since the migration step may
+    change what it is given. The register and the portfolio were parsed again on every render, about a fifth of one
+    (lane 64's measure of 2026-12-19, W-0066)."""
+    text = path.read_text(encoding="utf-8")
+    parsed = _PARSED.get(text)
+    if parsed is None:
+        parsed = _PARSED[text] = load_data(text)
+    return copy.deepcopy(parsed)
+
+
+_PARSED: dict[str, Any] = {}
 
 
 class Loaded:
