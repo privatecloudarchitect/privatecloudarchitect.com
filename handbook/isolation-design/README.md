@@ -34,7 +34,9 @@ identity may do in a project as the platform itself computes it, and how many de
 many it owns. Without a flag it only reads, and it refuses an argument it does not recognise. With
 `--probe-membership` it also sends one write to the REST membership arrays, reads it back and restores anything
 that persisted. With `--probe-writes` it also proves the naming rule by creating bindings against a principal
-that exists in no identity provider, so the platform judges the name and nothing is granted.
+that exists in no identity provider, so the platform judges the name and nothing is granted. Both write flags
+need `--project <name>`, and both refuse unless the identity sees that one project alone: run them as a
+throwaway identity bound administrator in a project made for the probe, never as one that holds real projects.
 
 **Running it again without a flag does not erase what a flag captured.** A run that did not probe has
 nothing to say about that section of the record, which is not the same as having found it empty. So when the

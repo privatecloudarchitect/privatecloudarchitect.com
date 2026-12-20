@@ -168,7 +168,13 @@ def is_live(g, now):
 
 # ---------------------------------------------------------------- bindings (the scope axis)
 def binding_name(kind, subject):
-    return f"cci:{kind.lower()}:{subject}"
+    """The binding's name by the subject's shape, the rule the platform enforces on VCF Automation 9.1: a group drops
+    its trailing @ (cci:group:<name>); a user whose subject carries a domain, <user>@<domain>, takes
+    cci:user:<domain>:<user>; a user with none, cci:user:<user>. Any other spelling is refused at admission."""
+    if kind.lower() == "group":
+        return f"cci:group:{subject[:-1] if subject.endswith('@') else subject}"
+    local, at, domain = subject.partition("@")
+    return f"cci:user:{domain}:{local}" if at and domain else f"cci:user:{local}"
 
 
 def binding_path(project, kind, subject):

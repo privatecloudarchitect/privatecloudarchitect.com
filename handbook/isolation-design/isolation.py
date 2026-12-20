@@ -37,6 +37,7 @@ Run:
   python3 isolation.py --probe-writes        # also step 7: name-shape bindings against nobody, then deleted
 """
 import argparse
+import atexit
 import base64
 import collections
 import http.client
@@ -191,6 +192,21 @@ class Vcfa:
         st, body = self.k8s("GET", p)
         return st, ((body.get("items") or []) if st == 200 and isinstance(body, dict) else [])
 
+    def sign_out(self):
+        """Close this run's own session, so it does not stay open until it idles out: DELETE sessions/current, which
+        answers 204 for a session login's bearer and a token-exchanged one alike, and 406 without version 40.0 in
+        Accept. Returns the status, or None when the request did not complete."""
+        req = urllib.request.Request(f"https://{self.host}/cloudapi/1.0.0/sessions/current", method="DELETE",
+                                     headers={"Authorization": f"Bearer {self.bearer}",
+                                              "Accept": "application/json;version=40.0"})
+        try:
+            with urllib.request.urlopen(req, context=ctx(), timeout=30) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+        except (urllib.error.URLError, OSError):
+            return None
+
 
 def msg(r):
     if isinstance(r, dict):
@@ -215,6 +231,8 @@ def probe_writes(c, L, project):
         ("name lowercased, subject mixed case", "cci:group:probenosuchgroup", "Group", "ProbeNoSuchGroup@"),
         ("name has the four segments the error advertises", "cci:group:example.invalid:ProbeNoSuchGroup",
          "Group", "ProbeNoSuchGroup@"),
+        # the domain user's two shapes (cci:user:<domain>:<user> accepted, the subject kept whole refused; W-0059's
+        # run of 2026-12-20 on 9.1.2) join this list with plate 03's R24, beside the record that carries their answers
     ]
     out, made = [], []
     print("\n  the naming rule, proved against a principal that exists nowhere")
@@ -223,11 +241,13 @@ def probe_writes(c, L, project):
                     subjects=[{"kind": kind, "name": subject}])
         st, r = c.k8s("POST", f"/apis/{AUTHZ}/namespaces/{project}/projectrolebindings", body)
         m = msg(r)
+        # two wordings say the name passed and the principal did not: "not present in the Identity provider" for a
+        # group, "Missing principals" for a user (the platform's 400 for a user it cannot find)
         verdict = ("created" if st in (200, 201)
                    else "format accepted, refused later because the principal is in no identity provider"
-                   if "not present in the Iden" in m
+                   if "not present in the Iden" in m or "Missing principals" in m
                    else "format refused")
-        out.append({"case": label, "nameShape": name.replace("ProbeNoSuchUser", "<subject>").replace("ProbeNoSuchGroup", "<subject>").replace("probenosuchgroup", "<subject lowercased>"),
+        out.append({"case": label, "nameShape": name.replace("example.invalid:ProbeNoSuchUser", "<domain>:<user>").replace("ProbeNoSuchUser@example.invalid", "<user>@<domain>").replace("ProbeNoSuchUser", "<subject>").replace("ProbeNoSuchGroup", "<subject>").replace("probenosuchgroup", "<subject lowercased>"),
                     "status": st, "verdict": verdict, "message": L.scrub(m)})
         print(f"     {label:<48} HTTP {st}  {verdict}")
         if st in (200, 201):
@@ -247,7 +267,10 @@ def probe_writes(c, L, project):
     for name in made:
         c.k8s("DELETE", f"/apis/{AUTHZ}/namespaces/{project}/projectrolebindings/{urllib.parse.quote(name, safe='')}")
     st, left = c.items(AUTHZ, "projectrolebindings", project)
-    residue = [b["metadata"]["name"] for b in left if "probe" in b["metadata"]["name"].lower()]
+    # residue is a name this probe sent, and only that: the project's own bindings stay, whatever they are called
+    # (a group named for its probe job contains "probe", and a substring test read its binding as residue)
+    sent = {name for _label, name, _kind, _subject in cases} | {"cci:user:ProbeNoSuchUser"}
+    residue = [b["metadata"]["name"] for b in left if b["metadata"]["name"] in sent]
     print(f"     {'cleanup':<48} {len(made)} created, {len(residue)} left behind")
     if residue:
         print("     WARNING: a probe binding is still present; remove it before trusting the list above.")
@@ -273,14 +296,22 @@ def main():
                     help="step 6: send one membership-array write, read it back, restore anything that persisted")
     ap.add_argument("--probe-writes", action="store_true",
                     help="step 7: create bindings under each candidate name shape against a principal that exists "
-                         "nowhere, then delete them")
+                         "nowhere, then delete them; needs --project")
+    ap.add_argument("--project", default=None,
+                    help="the project steps 6 and 7 write into, named, never taken from a listing's order; the "
+                         "identity must see that project alone, so a probe never holds admin anywhere else")
     args = ap.parse_args()
+    if (args.probe_writes or args.probe_membership) and not args.project:
+        ap.error("--probe-writes and --probe-membership need --project: a write's target is named, never the first "
+                 "project a listing returns")
     host, org = os.environ["VCFA_HOST"], os.environ["VCFA_ORG"]
     user = os.environ.get("VCFA_USER")
     password = read_secret("VCFA_PASSWORD_FILE") if user and os.environ.get("VCFA_PASSWORD_FILE") else None
     refresh = None if password else read_secret("VCFA_REFRESH_TOKEN_FILE")
     out_dir = os.environ.get("OUT_DIR", ".")
     c = Vcfa(host, org, refresh, user, password)
+    # The run's own session is closed however the run ends, a refusal included (sys.exit runs this too).
+    atexit.register(lambda: print(f"\n  session signed out: HTTP {c.sign_out()}"))
     L = Labels()
     print("isolation.py: the assembled design, checked rather than described\n")
 
@@ -424,6 +455,11 @@ def main():
     st, rp = c.api("GET", "/project-service/api/projects?size=50")
     content = (rp.get("content") or []) if st == 200 and isinstance(rp, dict) else []
     if content and args.probe_membership:
+        listed = sorted(p.get("name") for p in content)
+        if listed != [args.project]:
+            raise SystemExit(f"--probe-membership writes only as an identity that sees one project, the one --project "
+                             f"names; the project service lists {len(listed)} for this identity, so no membership "
+                             "write was sent")
         p0 = content[0]
         before = {k: list(p0.get(k) or []) for k in ARRAYS}
         probe = "probe-isolation-nonexistent@example.invalid"
@@ -449,7 +485,10 @@ def main():
               "and restore anything that persisted")
 
     # ---- 7. the naming rule, proved
-    naming = probe_writes(c, L, home) if args.probe_writes else None
+    if args.probe_writes and sorted(projects) != [args.project]:
+        raise SystemExit(f"--probe-writes writes only as an identity that sees one project, the one --project names; "
+                         f"this identity sees {len(projects)}, so no write was sent")
+    naming = probe_writes(c, L, args.project) if args.probe_writes else None
     if naming is None:
         print("\n  naming rule: not probed; pass --probe-writes to have the platform judge each name shape "
               "(it binds a principal that exists nowhere, then deletes)")
