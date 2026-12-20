@@ -9,8 +9,9 @@ because the Ops-to-vCenter projection of new categories proved unreliable:
   • category DEFINITION -> ensure_tag_definitions.py  (native, fleet-wide)
   • tag ASSIGNMENT       -> your estate's own change process, applying vCenter tags (not a step this folder
                            ships; apply.py explains why)
-Only the read-only parity gate remains here (plus the shared `Ctx` dry-run/execute helper the reconcilers
-import). The F-TAGLOGIC + the catalog SM-scoping proofs it once ran are subsumed by the working Model-A estate.
+Only the read-only parity gate remains here; the `Ctx` dry-run/execute helper it shares with the reconcilers is
+lib/_ctx.py, so nothing imports this script. The F-TAGLOGIC + the catalog SM-scoping proofs it once ran are
+subsumed by the working Model-A estate.
 
 A member resolving to another policy is SHADOWED by precedence — a broader policy ranked above the WTPC
 policy wins entirely, silently breaking SM compute AND alert firing on that member. This read-only check
@@ -25,6 +26,7 @@ import argparse
 import sys
 
 from lib._client import ops_client
+from lib._ctx import Ctx  # the dry-run/execute helper, shared with the reconcilers
 from lib._names import is_tier_group, is_tier_policy, posture_group, posture_policy, same
 from lib._groups import list_groups
 
@@ -36,22 +38,6 @@ class Posture:
         self.name = name
         self.policy = posture_policy(name)
 
-
-class Ctx:
-    """Dry-run/execute helper shared by the WTPC reconcilers (`from validate_live import Ctx`). `act` prints
-    the intended mutation and either runs it (execute) or reports it (dry-run)."""
-
-    def __init__(self, client: VcfOpsClient, execute: bool, posture: "Posture | None" = None) -> None:
-        self.c = client
-        self.execute = execute
-        self.p = posture
-
-    def act(self, desc: str, fn):
-        if not self.execute:
-            print(f"  DRY-RUN would: {desc}")
-            return None
-        print(f"  {desc}")
-        return fn()
 
 
 def resolve_group_id(c, name: str) -> str:

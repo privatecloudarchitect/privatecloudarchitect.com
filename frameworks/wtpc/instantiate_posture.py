@@ -23,8 +23,8 @@ import sys
 import yaml
 from lib import _taxonomy
 from lib._client import ops_client
+from lib._ctx import Ctx  # dry-run/execute helper
 from lib._groups import GROUPS_ENDPOINT, group_names, make_tag_rule_group
-from validate_live import Ctx  # dry-run/execute helper
 
 
 def main() -> int:

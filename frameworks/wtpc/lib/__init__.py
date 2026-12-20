@@ -16,6 +16,7 @@ how to reach Operations.
   _taxonomy - the concept -> live category-name resolver over taxonomy.yaml
   _alerts   - the paginated adopt-by-name lookup for symptom/alert definitions
   _evidence - the shared latest-stat read for the read-only estate rollups
+  _ctx      - Ctx, the dry-run/execute helper the reconcilers and the parity gate share
   _postures - posture discovery + the content-identity seam (postures/<P>.yaml)
 
 Import convention (works because the estate dir is sys.path[0] when a script is run directly):
