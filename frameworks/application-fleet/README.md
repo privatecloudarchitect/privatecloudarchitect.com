@@ -5,9 +5,11 @@ This folder adds the application as an object of its own, one per application yo
 read those objects: an Overview, and one each for a Platform Engineer, a CIO and a CISO. Every panel names its
 measure and its source, and a panel that has no source yet names what is missing instead of showing a zero.
 
-**Provenance:** the same content renders on VCF Operations 9.1.1, on two applications of record, imported there by
-the instance's API and by ops-cli on the appliance. These files are that content in the form the instance exports;
-they were not themselves imported there.
+**Provenance:** the same content renders on VCF Operations 9.1.2, on two applications of record, imported there by
+the instance's API and by ops-cli on the appliance. Two of these files were then imported there as shipped, with only
+their ids and names changed so the live content stayed untouched, and removed again: the Overview's dashboard file,
+whose import completed with the group and every panel bound as the live Overview's are, and the super metrics file,
+each super metric reading back with its name and formula. The views file has not been imported that way yet.
 
 ## What you need
 
@@ -52,10 +54,14 @@ Each step reads what the one before it made, so the order matters.
 5. **Switch them on in a policy.** Enable the three super metrics for the object type **PCA_APPLICATION** in the policy
    that governs the application objects (the **Default Policy** if you have made none of your own), as
    [IMPORTING.md](../../IMPORTING.md) step 4 walks it. Until then their columns stay blank, and nothing reports why.
+   Importing the file does not do this for you: after an import on VCF Operations 9.1.2, none of the policies that
+   could be read had them switched on (the built-in Base Settings policy cannot be exported, so it was not read).
 6. **Import the views.** Import `views/application-fleet-views.import.zip` through **Views ▸ Manage ▸ ⋯ ▸ Import**.
 7. **Import the dashboards.** Import each `dashboards/*.dashboard.json` through **Dashboards ▸ Manage ▸ ⋯ ▸ Import**,
    after the views, since each panel names its view by id. Each names the group by its name, as the instance's own
-   export does, so it is expected to bind to your group on import; that binding has not been tested from these files.
+   export does, so it binds to your group on import: imported from its file on VCF Operations 9.1.2, the Overview bound
+   to the group by its name, every panel to the same view and group as the live Overview's. The other three dashboards
+   name the group the same way; they were not imported from their files.
 8. **Wait, then reload.** The import finishes the dashboard's configuration in the background. Read here, a dashboard
    imported minutes earlier showed "The widget is not configured" on every panel until a reload a few minutes later,
    and then rendered. The super metrics read their first values after a collection cycle or two; the cost ones carry
