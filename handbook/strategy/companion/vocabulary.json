@@ -11,7 +11,7 @@
   },
   "pages": {
    "path": "deploy/privatecloudarchitect/site/src/pages.json",
-   "sha256": "b5777e643db8c99f1c8c5376ab27b5c716fc9a3345bdb2cabbf2df3d36237335"
+   "sha256": "6ba256baa9915e1aef848d3f1318292b848476fd74c084bbb82c0d453f11c5c9"
   },
   "ladder": {
    "path": "docs/design/standup-dependency-ladder/00-CHARTER.md",
@@ -1580,6 +1580,10 @@
   {
    "path": "/playbooks/vsphere-8-and-aria-automation-8-18-to-vcf-9-1",
    "title": "From vSphere 8 and Aria Automation 8.18 to VCF 9.1.1: converge first, upgrade Automation inside the fleet, move identity last · Private Cloud Architect"
+  },
+  {
+   "path": "/practice/",
+   "title": "Practice: playbooks, solutions and demos · Private Cloud Architect"
   },
   {
    "path": "/solutions/",
