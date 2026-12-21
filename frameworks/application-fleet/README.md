@@ -9,7 +9,10 @@ measure and its source, and a panel that has no source yet names what is missing
 the instance's API and by ops-cli on the appliance. Two of these files were then imported there as shipped, with only
 their ids and names changed so the live content stayed untouched, and removed again: the Overview's dashboard file,
 whose import completed with the group and every panel bound as the live Overview's are, and the super metrics file,
-each super metric reading back with its name and formula. The views file has not been imported that way yet.
+each super metric reading back with its name and formula. The views file was then brought in there through the
+**Content Management ▸ Import** route below: one of its views, with only its id and title changed, packaged by
+`build_packages.py` on that instance, reading back with the live view's columns and rows, and a second import of
+the same package changing nothing.
 
 ## What you need
 
