@@ -620,6 +620,28 @@ SELF_JS = (
 )
 
 
+HEADER_NAV_ITEMS: tuple[tuple[str, str, str], ...] = (
+    ("handbook", "/handbook/", "Handbook"),
+    ("strategy", "/strategy/", "Strategy"),
+    ("notes", "/notes/", "Field notes"),
+    ("practice", "/practice/", "Practice"),
+    ("method", "/method", "Method"),
+)
+
+
+def is_strategy_path(path: str) -> bool:
+    """True for the strategy index (/strategy or /strategy/) and every page under it."""
+    return path == "/strategy" or path.startswith("/strategy/")
+
+
+def render_header_nav_links(active_key: str) -> str:
+    """Render the H2 header links from HEADER_NAV_ITEMS with the active item marked."""
+    return "\n    ".join(
+        f'<a href="{href}"' + (' class="on"' if key == active_key else "") + f">{label}</a>"
+        for key, href, label in HEADER_NAV_ITEMS
+    )
+
+
 def wrap(title: str, description: str, path: str, content: str) -> str:
     """The site's layout, filled as the site's build fills it."""
     page = parsed(
@@ -631,6 +653,8 @@ def wrap(title: str, description: str, path: str, content: str) -> str:
         .replace("{{path}}", path)
     )
     page = page.replace("{{og_image}}", "").replace("{{og_title}}", E(title))
+    active = "strategy" if is_strategy_path(path) else ""
+    page = page.replace("{{header_nav_links}}", render_header_nav_links(active))
     page = re.sub(r"\{\{nav_[a-z]+\}\}", "", page)
     return page.replace(
         "{{content}}", "<!-- strategy-content -->" + content
@@ -640,7 +664,7 @@ def wrap(title: str, description: str, path: str, content: str) -> str:
 def _not_strategy(cap_id: str, paths) -> None:
     """A capability's links and hand-offs point at the site's own pages: a strategy page is reached from the routes
     that own its jobs and from the index, never from the register, so one named there refuses the render."""
-    named = sorted({p for p in paths if p == "/strategy" or p.startswith("/strategy/")})
+    named = sorted({p for p in paths if is_strategy_path(p)})
     if named:
         raise ValueError(
             f"{cap_id} links or hands off to a strategy page ({', '.join(named)}); point it at a chapter, a note or a "
