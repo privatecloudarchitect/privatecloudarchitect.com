@@ -1,7 +1,7 @@
 <title>The Collection Planes Atlas</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{
+:root{--measure:52ch;
   --paper:#f3f5f7; --paper-2:#e9edf1; --ink:#16212b; --ink-2:#4a5866; --ink-3:#7b8894; --grid:#d5dbe1; --rule:#c3cbd3;
   --steel:#4b6a8a; --teal:#0f8a86; --amber:#c9861c; --plum:#7a4d8f; --olive:#6b7d2a; --rose:#c2453f;
   --steel-bg:#e3eaf1; --teal-bg:#dcefee; --amber-bg:#f6ead6; --plum-bg:#ece2f1; --olive-bg:#e8ecd8; --rose-bg:#f6e0de;
@@ -30,7 +30,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);f
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:32px 32px;background-position:-1px -1px}
 .wrap{max-width:1200px;margin:0 auto;padding-inline:20px;padding-block:32px 96px}
-.measure{max-width:70ch}
+.measure{max-width:var(--measure)}
 h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin:0}
 h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;font-variation-settings:"opsz" 144}
 h2{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.15}
@@ -39,7 +39,7 @@ p{margin:0 0 1em}
 a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}
 a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 .eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.lede{font-size:1.15rem;color:var(--ink-2);max-width:62ch}
+.lede{font-size:1.15rem;color:var(--ink-2);max-width:var(--measure)}
 .hero{padding-block:24px 8px;border-bottom:1px solid var(--rule);margin-bottom:28px}
 .hero .who{display:flex;flex-wrap:wrap;gap:8px 24px;font-family:var(--mono);font-size:.8rem;color:var(--ink-3);margin-top:16px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 6px;font-size:.9rem}
