@@ -1,7 +1,7 @@
 {
  "release": "9.1.1",
  "source": "Broadcom TechDocs, VMware Cloud Foundation 9.1.1.0 Release Notes, Bill of Materials (https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/release-notes/vmware-cloud-foundation-9-1-1-0-release-notes/vmware-cloud-foundation-9-1-1-0-bill-of-material.html)",
- "read": "2026-10-28",
+ "read": "2026-12-23",
  "note": "Every row of the bill's four tables, in the page's order. read_as names what inventory.py prints for a component whose version it reads; appliance names the OVF products, and service the Supervisor service IDs, that show a row deployed when its version is not compared. Written by the site's platform_catalog.py --write-companion-bom from the catalog; for another release, re-read the bill and re-place every row.",
  "rows": [
   {
@@ -53,7 +53,7 @@
   {
    "table": "core",
    "bom_name": "vSAN File Services *",
-   "version": "9.1.1.0",
+   "version": "9.1.1.0200",
    "build": "25846901",
    "read_as": [],
    "appliance": [],
